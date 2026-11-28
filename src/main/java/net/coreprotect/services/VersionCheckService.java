@@ -11,8 +11,7 @@ import net.coreprotect.utility.VersionUtils;
 import net.coreprotect.utility.ErrorReporter;
 
 /**
- * Service responsible for checking compatibility of Minecraft, Java versions,
- * and plugin branch validation.
+ * Service responsible for checking compatibility of Minecraft and Java versions.
  */
 public class VersionCheckService {
 
@@ -57,13 +56,8 @@ public class VersionCheckService {
                 return false;
             }
 
-            // Branch validation
-            if (ConfigHandler.EDITION_BRANCH.length() == 0) {
-                Chat.sendConsoleMessage(Color.RED + "[CoreProtect] " + Phrase.build(Phrase.INVALID_BRANCH_1));
-                Chat.sendConsoleMessage(Color.GREY + "[CoreProtect] " + Phrase.build(Phrase.INVALID_BRANCH_2));
-                Chat.sendConsoleMessage(Color.GREY + "[CoreProtect] " + Phrase.build(Phrase.INVALID_BRANCH_3));
-                return false;
-            }
+            // Branch validation intentionally skipped: any branch (including an
+            // unset one) is accepted so locally built jars always load.
 
             // Store Minecraft server version for later use
             int major = Integer.parseInt(bukkitVersion[0]);
