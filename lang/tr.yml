@@ -1,4 +1,4 @@
-# CoreProtect Language File (tr)
+# ServerProtect Language File (tr)
 
 ACTION_NOT_SUPPORTED: "Bu işlem desteklenmiyor."
 AMOUNT_BLOCK: "{0} {blok|bloklar}"
@@ -27,7 +27,7 @@ DIRT_BLOCK: "Altına bir toprak bloğu yerleştirdi."
 DISABLE_SUCCESS: "Başarı! Engelli {0}"
 ENABLE_FAILED: "{0} başlayamadı."
 ENABLE_SUCCESS: "{0} şimdi etkinleştirildi!"
-ENJOY_COREPROTECT: "Eğlence {0}? Bize katılın Discord!"
+ENJOY_SERVERPROTECT: "Eğlence {0}? Bize katılın Discord!"
 FINISHING_CONVERSION: "Veri dönüştürme işlemi tamamlanıyor. Lütfen bekle..."
 FINISHING_LOGGING: "Veri kaydının tamamlanması. Lütfen bekle..."
 FIRST_VERSION: "İlk Veri Tabanı: {0}"
@@ -133,7 +133,7 @@ NO_RESULTS_PAGE: "Numara {sonuçlar|veri} o sayfa için bulundu."
 NO_ROLLBACK: "Numara {beklemede|önceki} geri alma/geri yükleme bulundu."
 PATCH_INTERRUPTED: "Yükseltme kesintiye uğradı. Yeniden başlatıldığında tekrar deneyecek."
 PATCH_OUTDATED_1: "Daha eski veritabanları yükseltilemiyor {0}."
-PATCH_OUTDATED_2: "Lütfen desteklenen bir sürümle yükseltin CoreProtect."
+PATCH_OUTDATED_2: "Lütfen desteklenen bir sürümle yükseltin ServerProtect."
 PATCH_PROCESSING: "Yeni veriler işleniyor. Lütfen bekle..."
 PATCH_SKIP_UPDATE: "Atlama {tablo|dizin} {güncelleme|oluşturma|kaldırma} üzerinde {0}."
 PATCH_STARTED: "performans {0} Yükselt. Lütfen bekle..."

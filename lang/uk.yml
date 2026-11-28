@@ -1,4 +1,4 @@
-# CoreProtect Language File (uk)
+# ServerProtect Language File (uk)
 
 ACTION_NOT_SUPPORTED: "Ця дія не підтримується."
 AMOUNT_BLOCK: "{0} {блок|блоки}"
@@ -27,7 +27,7 @@ DIRT_BLOCK: "Поклали під себе брудний блок."
 DISABLE_SUCCESS: "Успіху! Інвалід {0}"
 ENABLE_FAILED: "{0} не вдалося почати."
 ENABLE_SUCCESS: "{0} тепер увімкнено!"
-ENJOY_COREPROTECT: "Насолоджуйтесь {0}? Приєднуйтесь до наших Discord!"
+ENJOY_SERVERPROTECT: "Насолоджуйтесь {0}? Приєднуйтесь до наших Discord!"
 FINISHING_CONVERSION: "Завершення перетворення даних. Будь ласка, зачекайте..."
 FINISHING_LOGGING: "Завершення реєстрації даних. Будь ласка, зачекайте..."
 FIRST_VERSION: "Початкова БД: {0}"
@@ -133,7 +133,7 @@ NO_RESULTS_PAGE: "Ні {результати|дані} знайдено для �
 NO_ROLLBACK: "Ні {в очікуванні|попередній} відкат/відновлення знайдено."
 PATCH_INTERRUPTED: "Оновлення перервано. Спробую ще раз при перезавантаженні."
 PATCH_OUTDATED_1: "Не вдається оновити бази даних старші {0}."
-PATCH_OUTDATED_2: "Оновіть підтримувану версію CoreProtect."
+PATCH_OUTDATED_2: "Оновіть підтримувану версію ServerProtect."
 PATCH_PROCESSING: "Обробка нових даних. Будь ласка, зачекайте..."
 PATCH_SKIP_UPDATE: "Пропуск {таблиця|індекс} {оновлення|створення|видалення} на {0}."
 PATCH_STARTED: "Виконання {0} оновлення. Будь ласка, зачекайте..."

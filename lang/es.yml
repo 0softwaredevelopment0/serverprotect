@@ -1,4 +1,4 @@
-# CoreProtect Language File (es)
+# ServerProtect Language File (es)
 
 ACTION_NOT_SUPPORTED: "Está acción no es compatible con el comando."
 AMOUNT_BLOCK: "{0} {bloque|bloques}"
@@ -28,7 +28,7 @@ DIRT_BLOCK: "Se ha colocado un bloque de tierra debajo de tí."
 DISABLE_SUCCESS: "¡Se ha desactivado exitosamente {0}!"
 ENABLE_FAILED: "Imposible de iniciar {0}."
 ENABLE_SUCCESS: "¡{0} ha sido exitosamente activado!"
-ENJOY_COREPROTECT: "¿Disfrutando {0}? ¡Ingrese a nuestro Discord!"
+ENJOY_SERVERPROTECT: "¿Disfrutando {0}? ¡Ingrese a nuestro Discord!"
 FINISHING_CONVERSION: "Terminando la conversión de datos. Espere..."
 FINISHING_LOGGING: "Terminando el registro de datos. Espere..."
 FIRST_VERSION: "Base de datos inicial: {0}"
@@ -136,7 +136,7 @@ NO_RESULTS_PAGE: "Sin {resultados|datos} encontados para esta página."
 NO_ROLLBACK: "No hay rollbacks {pendientes|previos} encontrados."
 PATCH_INTERRUPTED: "Mejora interrumpida. Se intentará nuevamente en el reinicio."
 PATCH_OUTDATED_1: "No se puede mejorar base de datos más antiguas de {0}."
-PATCH_OUTDATED_2: "Actualice con una versión soportada de CoreProtect."
+PATCH_OUTDATED_2: "Actualice con una versión soportada de ServerProtect."
 PATCH_PROCESSING: "Procesando nueva información. Espere un momento..."
 PATCH_SKIP_UPDATE: "Saltando {tabla|índice} {actualización|creación|remoción} en {0}."
 PATCH_STARTED: "Intentando actualizar {0}. Espere..."

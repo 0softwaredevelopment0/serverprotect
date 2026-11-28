@@ -1,4 +1,4 @@
-# CoreProtect Language File (zh-CN)
+# ServerProtect Language File (zh-CN)
 # Origin: Intelli, Translator: DreamVoid, StarWishsama, YuanYuanOwO, Halogly
 
 ACTION_NOT_SUPPORTED: "此命令不支持该操作。"
@@ -30,7 +30,7 @@ DISABLE_SUCCESS: "已成功禁用 {0}！"
 DONATION_KEY_REQUIRED: "需要有效的捐赠密钥才能执行此命令。"
 ENABLE_FAILED: "无法启用 {0}。"
 ENABLE_SUCCESS: "已成功启用 {0}！"
-ENJOY_COREPROTECT: "对 {0} 感到满意吗？请加入我们的 Discord 频道！"
+ENJOY_SERVERPROTECT: "对 {0} 感到满意吗？请加入我们的 Discord 频道！"
 FINISHING_CONVERSION: "正在完成数据转换，请稍候..."
 FINISHING_LOGGING: "正在完成数据记录，请稍候..."
 FIRST_VERSION: "初始化数据库：{0}"
@@ -138,7 +138,7 @@ NO_RESULTS_PAGE: "没有在指定页面找到{结果|数据}。"
 NO_ROLLBACK: "未找到{待处理的|上一个}回滚/恢复。"
 PATCH_INTERRUPTED: "升级已中断，将在服务器重新启动时重试。"
 PATCH_OUTDATED_1: "无法升级早于 {0} 的数据库。"
-PATCH_OUTDATED_2: "请升级到受支持的 CoreProtect 版本。"
+PATCH_OUTDATED_2: "请升级到受支持的 ServerProtect 版本。"
 PATCH_PROCESSING: "正在处理新数据，请稍候..."
 PATCH_SKIP_UPDATE: "正在跳过 {0} 的{表格|索引}{更新|创建|删除}操作。"
 PATCH_STARTED: "正在进行 {0} 升级，请稍候..."

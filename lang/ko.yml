@@ -1,4 +1,4 @@
-# CoreProtect Language File (ko)
+# ServerProtect Language File (ko)
 
 ACTION_NOT_SUPPORTED: "이 명령어는 해당 작업을 지원하지 않습니다."
 AMOUNT_BLOCK: "{0}개의 {블록|블록}"
@@ -29,7 +29,7 @@ DISABLE_SUCCESS: "성공! {0} 비활성화됨"
 DONATION_KEY_REQUIRED: "해당 명령어를 사용하려면 유효한 후원 키가 필요합니다."
 ENABLE_FAILED: "{0}을(를) 시작할 수 없습니다."
 ENABLE_SUCCESS: "{0}이(가) 성공적으로 활성화되었습니다!"
-ENJOY_COREPROTECT: "{0}을(를) 잘 사용하고 계신가요? 그렇다면 저희의 Discord 서버에 참여하세요!"
+ENJOY_SERVERPROTECT: "{0}을(를) 잘 사용하고 계신가요? 그렇다면 저희의 Discord 서버에 참여하세요!"
 FINISHING_CONVERSION: "데이터 변환을 완료하는 중입니다. 잠시 기다려 주세요..."
 FINISHING_LOGGING: "데이터 로깅을 완료하는 중입니다. 잠시 기다려 주세요..."
 FIRST_VERSION: "초기 DB: {0}"
@@ -137,7 +137,7 @@ NO_RESULTS_PAGE: "해당 페이지에 대한 {결과|데이터}를 찾을 수 �
 NO_ROLLBACK: "{보류 중인|이전} 롤백/복원을 찾을 수 없습니다."
 PATCH_INTERRUPTED: "업그레이드가 중단되었습니다. 서버를 재시작하면 재시도합니다."
 PATCH_OUTDATED_1: "{0}보다 오래된 데이터베이스를 업그레이드할 수 없습니다."
-PATCH_OUTDATED_2: "지원되는 CoreProtect 버전으로 업그레이드하세요."
+PATCH_OUTDATED_2: "지원되는 ServerProtect 버전으로 업그레이드하세요."
 PATCH_PROCESSING: "새 데이터를 처리 중입니다. 잠시 기다려 주세요..."
 PATCH_SKIP_UPDATE: "{0}에서 {테이블|인덱스} {업데이트|생성|제거}를 건너뜁니다."
 PATCH_STARTED: "{0} 업그레이드를 수행 중입니다. 잠시 기다려 주세요..."

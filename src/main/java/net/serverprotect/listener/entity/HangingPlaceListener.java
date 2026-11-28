@@ -1,0 +1,43 @@
+package net.serverprotect.listener.entity;
+
+import org.bukkit.block.Block;
+import org.bukkit.entity.Hanging;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.hanging.HangingPlaceEvent;
+
+import net.serverprotect.config.Config;
+import net.serverprotect.config.ConfigHandler;
+import net.serverprotect.consumer.Queue;
+import net.serverprotect.utility.entity.HangingUtil;
+
+public final class HangingPlaceListener implements Listener {
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    protected void onInspectHangingPlace(HangingPlaceEvent event) {
+        Player player = event.getPlayer();
+        if (player != null && HangingUtil.isSupportedDecoration(event.getEntity())
+                && Boolean.TRUE.equals(ConfigHandler.inspecting.get(player.getName()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    protected void onHangingPlace(HangingPlaceEvent event) {
+        if (event.isCancelled() || event.getPlayer() == null) {
+            return;
+        }
+        Hanging entity = event.getEntity();
+        Player player = event.getPlayer();
+
+        if (HangingUtil.isSupportedDecoration(entity)) {
+            Block blockEvent = entity.getLocation().getBlock();
+            if (Config.getConfig(blockEvent.getWorld()).BLOCK_PLACE) {
+                Queue.queueBlockPlace(player.getName(), blockEvent.getState(), blockEvent.getType(), null, HangingUtil.getMaterial(entity), HangingUtil.getArtId(entity), 1,
+                        HangingUtil.getFacingData(entity));
+            }
+        }
+    }
+}

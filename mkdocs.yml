@@ -1,7 +1,7 @@
-site_name: CoreProtect Documentation
-site_url: https://docs.coreprotect.net
+site_name: ServerProtect Documentation
+site_url: https://docs.serverprotect.net
 theme: readthedocs
-repo_url: https://github.com/PlayPro/CoreProtect
+repo_url: https://github.com/0softwaredevelopment0/serverprotect
 docs_dir: 'docs'
 extra_css:
      - css/extra.css

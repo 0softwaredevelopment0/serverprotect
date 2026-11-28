@@ -1,4 +1,4 @@
-# CoreProtect Language File (en)
+# ServerProtect Language File (en)
 
 ACTION_NOT_SUPPORTED: "That action is not supported by the command."
 AMOUNT_BLOCK: "{0} {block|blocks}"
@@ -36,7 +36,7 @@ DISABLE_SUCCESS: "Success! Disabled {0}"
 DONATION_KEY_REQUIRED: "A valid donation key is required for that command."
 ENABLE_FAILED: "{0} was unable to start."
 ENABLE_SUCCESS: "{0} has been successfully enabled!"
-ENJOY_COREPROTECT: "Enjoy {0}? Join our Discord!"
+ENJOY_SERVERPROTECT: "Enjoy {0}? Join our Discord!"
 FINISHING_CONVERSION: "Finishing up data conversion. Please wait..."
 FINISHING_LOGGING: "Finishing up data logging. Please wait..."
 FIRST_VERSION: "Initial DB: {0}"
@@ -161,7 +161,7 @@ NO_RESULTS_PAGE: "No {results|data} found for that page."
 NO_ROLLBACK: "No {pending|previous} rollback/restore found."
 PATCH_INTERRUPTED: "Upgrade interrupted. Will try again on restart."
 PATCH_OUTDATED_1: "Unable to upgrade databases older than {0}."
-PATCH_OUTDATED_2: "Please upgrade with a supported version of CoreProtect."
+PATCH_OUTDATED_2: "Please upgrade with a supported version of ServerProtect."
 PATCH_PROCESSING: "Processing new data. Please wait..."
 PATCH_SKIP_UPDATE: "Skipping {table|index} {update|creation|removal} on {0}."
 PATCH_STARTED: "Performing {0} upgrade. Please wait..."

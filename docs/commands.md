@@ -103,7 +103,7 @@ For example, `/co purge t:30d` will delete all data older than one month, and on
 > If used from the console, only data older than 24 hours can be purged.
 
 **Purging Worlds**  
-You can optionally specify a world in CoreProtect v19+.  
+You can optionally specify a world in ServerProtect v19+.  
 For example, `/co purge t:30d r:#world_nether` will delete all data older than one month in the Nether, without removing data in any other worlds.
 
 **Purging by Radius**  
@@ -111,7 +111,7 @@ A radius can limit a purge of specific block types or entity kills to the area a
 For example, `/co purge t:30d r:50 i:zombie` will delete zombie kills older than one month within 50 blocks of you, without removing any other data. Use `r:50x10` to also limit the height to 10 blocks above and below you.
 
 **Purging Blocks**  
-You can optionally specify block types in CoreProtect v23+.  
+You can optionally specify block types in ServerProtect v23+.  
 For example, `/co purge t:30d i:stone,dirt` will delete all stone and dirt data older than one month, without removing other block data.
 
 **Purging Entity Kills**  
@@ -126,7 +126,7 @@ Entity kill logs can be purged separately from other data on SQLite, MySQL, and 
 
 **Database Optimization**
 
-In CoreProtect v2.15+, adding `#optimize` to the end of the command (for example, `/co purge t:30d #optimize`) will also optimize supported database tables and reclaim unused disk space. How this option is handled depends on the database backend:
+In ServerProtect v2.15+, adding `#optimize` to the end of the command (for example, `/co purge t:30d #optimize`) will also optimize supported database tables and reclaim unused disk space. How this option is handled depends on the database backend:
 
 * SQLite already rebuilds the database from retained data and reclaims unused file space as part of a manual purge, so `#optimize` is not needed.
 * MySQL normally deletes matching rows. Adding `#optimize` also removes saved entity data in the purged time range that no entity kill references anymore (this requires the `CREATE TEMPORARY TABLES` privilege), then optimizes its tables to reclaim unused space.
@@ -158,9 +158,9 @@ Migrate data from the active database backend to a different backend. This is a 
 
 By default, migration validates all table statistics and compares approximately 1% of each large history table, with full comparisons for small and reference tables. Add `--full-validation` to compare every copied row.
 
-The target namespace must contain no CoreProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, CoreProtect automatically updates `database-type` in `config.yml` before queued writes resume.
+The target namespace must contain no ServerProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, ServerProtect automatically updates `database-type` in `config.yml` before queued writes resume.
 
-> **Note:** Migrations between SQLite and MySQL require a CoreProtect 23.0+ Patreon build. Any migration involving DuckDB or ClickHouse requires CoreProtect 25.0+.
+> **Note:** Migrations between SQLite and MySQL require a ServerProtect 23.0+ Patreon build. Any migration involving DuckDB or ClickHouse requires ServerProtect 25.0+.
 
 For complete migration instructions, safety guidelines, and troubleshooting information, see the [Database Migration documentation](/database-migration/).
 
@@ -243,8 +243,8 @@ ___
 * Example: `i:stone` *(only include stone)*
 * Example: `i:stone,oak_wood,bedrock` *(specify multiple blocks)*
 
-> You can find a list of block names at [https://coreprotect.net/wiki-blocks](https://coreprotect.net/wiki-blocks).  
-> You can find a list of entity names at [https://coreprotect.net/wiki-entities](https://coreprotect.net/wiki-entities).
+> You can find a list of block names at [https://serverprotect.net/wiki-blocks](https://serverprotect.net/wiki-blocks).  
+> You can find a list of entity names at [https://serverprotect.net/wiki-entities](https://serverprotect.net/wiki-entities).
 
 ---
 

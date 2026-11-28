@@ -4,7 +4,7 @@ Language codes can be entered in `config.yml` for automatic online translation.
 
 ---
 
-## CoreProtect Language Codes
+## ServerProtect Language Codes
 
 | Language | Code |
 | --- | --- |

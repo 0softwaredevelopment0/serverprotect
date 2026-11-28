@@ -1,4 +1,4 @@
-# CoreProtect Language File (pl)
+# ServerProtect Language File (pl)
 
 ACTION_NOT_SUPPORTED: "Ta akcja nie jest obsługiwana."
 AMOUNT_BLOCK: "{0} {blok|bloki}"
@@ -29,7 +29,7 @@ DONATION_KEY_REQUIRED: "Dla tej komendy wymagany jest prawidłowy klucz darowizn
 DISABLE_SUCCESS: "Sukces! Wyłączono {0}"
 ENABLE_FAILED: "{0} nie mógł wystartować."
 ENABLE_SUCCESS: "{0} jest teraz włączony!"
-ENJOY_COREPROTECT: "Podoba Ci się {0}? Dołącz do naszego Discorda!"
+ENJOY_SERVERPROTECT: "Podoba Ci się {0}? Dołącz do naszego Discorda!"
 FINISHING_CONVERSION: "Kończenie konwersji danych. Proszę czekać..."
 FINISHING_LOGGING: "Kończenie rejestracji danych. Proszę czekać..."
 FIRST_VERSION: "Początkowa baza danych: {0}"
@@ -137,7 +137,7 @@ NO_RESULTS_PAGE: "Nie znaleziono {wyników|danych} dla tej strony."
 NO_ROLLBACK: "Nie znaleziono {oczekujących|poprzednich} wycofywań/przywracań."
 PATCH_INTERRUPTED: "Aktualizacja przerwana. Spróbuję ponownie przy restarcie."
 PATCH_OUTDATED_1: "Nie można zaktualizować baz danych starszych niż {0}."
-PATCH_OUTDATED_2: "Uaktualnij do obsługiwanej wersji CoreProtect."
+PATCH_OUTDATED_2: "Uaktualnij do obsługiwanej wersji ServerProtect."
 PATCH_PROCESSING: "Przetwarzanie nowych danych. Proszę czekać..."
 PATCH_SKIP_UPDATE: "Pomijam {tabeli|indeksu} {aktualizację|tworzenie|usuwanie} na {0}."
 PATCH_STARTED: "Przeprowadzam aktualizację do {0}. Proszę czekać..."

@@ -1,8 +1,8 @@
 # Automatic Purging
 
-Automatic purging removes old CoreProtect data on a daily schedule, helping keep database growth under control without requiring manual `/co purge` runs.
+Automatic purging removes old ServerProtect data on a daily schedule, helping keep database growth under control without requiring manual `/co purge` runs.
 
-> **Note:** Automatic purging is not enabled by default. This feature is exclusive to CoreProtect 24.0+ [Patreon builds](https://patreon.com/coreprotect).
+> **Note:** Automatic purging is not enabled by default. This feature is exclusive to ServerProtect 24.0+ [Patreon builds](https://patreon.com/serverprotect).
 
 ## Configuration
 
@@ -12,9 +12,9 @@ To enable automatic purging, set `auto-purge` in `config.yml` to the amount of d
 auto-purge: 180d
 ```
 
-This example keeps the most recent 180 days of CoreProtect data and automatically removes older data.
+This example keeps the most recent 180 days of ServerProtect data and automatically removes older data.
 
-Supported values use the same style as CoreProtect command times, such as `30d`, `12w`, or `6mo`. The minimum automatic purge value is `30d`. Set `auto-purge: false` to disable automatic purging.
+Supported values use the same style as ServerProtect command times, such as `30d`, `12w`, or `6mo`. The minimum automatic purge value is `30d`. Set `auto-purge: false` to disable automatic purging.
 
 ## Schedule
 
@@ -25,7 +25,7 @@ Use 24-hour `HH:mm` server time.
 
 After changing `auto-purge` or `auto-purge-time`, use `/co reload` or restart the server. Changes apply to the next scheduled run.
 
-When automatic purging is enabled, CoreProtect logs the next scheduled run when the server starts and again after an automatic purge completes.
+When automatic purging is enabled, ServerProtect logs the next scheduled run when the server starts and again after an automatic purge completes.
 
 ## How It Works
 
@@ -33,13 +33,13 @@ Automatic purging runs in the background. SQLite, MySQL, and DuckDB remove old r
 
 Automatic purging does not rebuild SQLite, optimize MySQL, or run a ClickHouse `OPTIMIZE FINAL`. DuckDB performs a checkpoint after cleanup. Deleting rows helps control future growth, but it may not immediately reduce the database file or table size on disk.
 
-Only one automatic purge can run per CoreProtect instance at a time. If the server shuts down, a manual purge starts, a database migration or conversion starts, or the consumer is manually paused, the automatic purge stops safely and can continue during the next scheduled run.
+Only one automatic purge can run per ServerProtect instance at a time. If the server shuts down, a manual purge starts, a database migration or conversion starts, or the consumer is manually paused, the automatic purge stops safely and can continue during the next scheduled run.
 
 ClickHouse rejects automatic and manual purges while `database-lock` is disabled. For a shared namespace, stop every installation, enable `database-lock` on one installation, restart or reload it, and finish the purge before restoring shared-writer mode.
 
 ## Important Notes
 
-* **Patreon exclusive:** Only available in CoreProtect 24.0+ [Patreon builds](http://patreon.com/coreprotect)
+* **Patreon exclusive:** Only available in ServerProtect 24.0+ [Patreon builds](http://patreon.com/serverprotect)
 * **Not enabled by default:** Set `auto-purge` in `config.yml` to enable automatic purging
 * **Background cleanup:** Automatic purging is designed to run while the server remains usable
 
@@ -71,6 +71,6 @@ Use `/co status` to see how many rows have been automatically purged since the l
 
 **Automatic purging won't start:**
 
-* Verify you're using a CoreProtect 24.0+ [Patreon build](http://patreon.com/coreprotect)
+* Verify you're using a ServerProtect 24.0+ [Patreon build](http://patreon.com/serverprotect)
 * Verify `auto-purge` is set to a valid value of at least `30d`
 * Check the server console for automatic purge scheduling messages

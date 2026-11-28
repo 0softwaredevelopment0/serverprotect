@@ -1,4 +1,4 @@
-# CoreProtect Language File (zh-TW)
+# ServerProtect Language File (zh-TW)
 # Translators: whitebear13579, flandretw, ianiiaannn, hanshans135
 
 ACTION_NOT_SUPPORTED: "此指令不支援該行為。"
@@ -29,7 +29,7 @@ DIRT_BLOCK: "已在你的下方放置了泥土。"
 DISABLE_SUCCESS: "執行成功！已停用 {0}！"
 ENABLE_FAILED: "無法啟用 {0}。"
 ENABLE_SUCCESS: "已經成功啟用 {0}！"
-ENJOY_COREPROTECT: "喜歡 {0} 嗎？加入我們的 Discord！"
+ENJOY_SERVERPROTECT: "喜歡 {0} 嗎？加入我們的 Discord！"
 FINISHING_CONVERSION: "正在完成資料轉換，請稍候……"
 FINISHING_LOGGING: "正在完成紀錄檔處理，請稍候……"
 FIRST_VERSION: "資料庫初始化版本: {0}"
@@ -137,7 +137,7 @@ NO_RESULTS_PAGE: "未找到該頁面相關的{結果|資料}。"
 NO_ROLLBACK: "未找到{待處理|上一個}回滾/恢復。"
 PATCH_INTERRUPTED: "更新已中斷！將會在下次啟動時再次嘗試。"
 PATCH_OUTDATED_1: "無法更新早於 {0} 的資料庫。"
-PATCH_OUTDATED_2: "請使用受到支援的 CoreProtect 版本。"
+PATCH_OUTDATED_2: "請使用受到支援的 ServerProtect 版本。"
 PATCH_PROCESSING: "正在處理新資訊，請稍候……"
 PATCH_SKIP_UPDATE: "已在 {0} 上跳過{資料表|索引}的{更新|建立|清除}。"
 PATCH_STARTED: "正在執行 {0} 更新，請稍候……"

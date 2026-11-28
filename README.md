@@ -1,30 +1,30 @@
-![CoreProtect](https://userfolio.com/uploads/coreprotect-banner-v19.png)
+![ServerProtect](https://userfolio.com/uploads/serverprotect-banner-v19.png)
 
-[![Artistic License 2.0](https://img.shields.io/github/license/PlayPro/CoreProtect?&logo=github)](https://github.com/PlayPro/CoreProtect/blob/master/LICENSE)
-[![GitHub Workflows](https://github.com/PlayPro/CoreProtect/actions/workflows/build.yml/badge.svg)](https://github.com/PlayPro/CoreProtect/actions)
-[![Netlify Status](https://img.shields.io/netlify/c1d26a0f-65c5-4e4b-95d7-e08af671ab67)](https://app.netlify.com/sites/coreprotect/deploys)
-[![CodeFactor](https://www.codefactor.io/repository/github/playpro/coreprotect/badge)](https://www.codefactor.io/repository/github/playpro/coreprotect)
+[![Artistic License 2.0](https://img.shields.io/github/license/0softwaredevelopment0/serverprotect?&logo=github)](https://github.com/0softwaredevelopment0/serverprotect/blob/master/LICENSE)
+[![GitHub Workflows](https://github.com/0softwaredevelopment0/serverprotect/actions/workflows/build.yml/badge.svg)](https://github.com/0softwaredevelopment0/serverprotect/actions)
+[![Netlify Status](https://img.shields.io/netlify/c1d26a0f-65c5-4e4b-95d7-e08af671ab67)](https://app.netlify.com/sites/serverprotect/deploys)
+[![CodeFactor](https://www.codefactor.io/repository/github/0softwaredevelopment0/serverprotect/badge)](https://www.codefactor.io/repository/github/0softwaredevelopment0/serverprotect)
 [![Join us on Discord](https://img.shields.io/discord/348680641560313868.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/b4DZ4jy)
 
-# CoreProtect
+# ServerProtect
 
-CoreProtect is a fast, efficient data logging and anti-griefing tool. Inspect, lookup, rollback, and restore any amount of damage without impacting your server performance.
+ServerProtect is a fast, efficient data logging and anti-griefing tool. Inspect, lookup, rollback, and restore any amount of damage without impacting your server performance.
 
-CoreProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/CoreProtect), and has been actively developed since early 2012.
+ServerProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/ServerProtect), and has been actively developed since early 2012.
 
 | Quick Links |  |
 | --- | --- |
-| CoreProtect Discord: | [discord.gg/b4DZ4jy](https://discord.gg/b4DZ4jy) |
-| CoreProtect Patreon: | [patreon.com/coreprotect](https://www.patreon.com/coreprotect) |
-| CoreProtect Documentation: | [docs.coreprotect.net](https://docs.coreprotect.net) |
-| Downloads for MC 1.14 - 26.3: | [coreprotect.net/latest](https://coreprotect.net/latest/) |
-| Downloads for MC 1.8 - 1.12: | [coreprotect.net/legacy](https://coreprotect.net/legacy/) |
-| Downloads for Fabric: | [coreprotect.net/fabric](https://coreprotect.net/fabric) |
-| Downloads for Hytale: | [coreprotect.net/hytale](https://coreprotect.net/hytale) |
+| ServerProtect Discord: | [discord.gg/b4DZ4jy](https://discord.gg/b4DZ4jy) |
+| ServerProtect Patreon: | [patreon.com/serverprotect](https://www.patreon.com/serverprotect) |
+| ServerProtect Documentation: | [docs.serverprotect.net](https://docs.serverprotect.net) |
+| Downloads for MC 1.14 - 26.3: | [serverprotect.net/latest](https://serverprotect.net/latest/) |
+| Downloads for MC 1.8 - 1.12: | [serverprotect.net/legacy](https://serverprotect.net/legacy/) |
+| Downloads for Fabric: | [serverprotect.net/fabric](https://serverprotect.net/fabric) |
+| Downloads for Hytale: | [serverprotect.net/hytale](https://serverprotect.net/hytale) |
 
 ## API
 
-### [API Documentation](https://docs.coreprotect.net/api/)
+### [API Documentation](https://docs.serverprotect.net/api/)
 
 ### Dependency Information
 
@@ -39,8 +39,8 @@ Maven:
 
 ```xml
 <dependency>
-    <groupId>net.coreprotect</groupId>
-    <artifactId>coreprotect</artifactId>
+    <groupId>net.serverprotect</groupId>
+    <artifactId>serverprotect</artifactId>
     <version>25.0</version>
     <scope>provided</scope>
 </dependency>
@@ -48,7 +48,7 @@ Maven:
 
 ## Donation Keys
 
-To support the project and obtain a donation key, visit [coreprotect.net/donate](https://coreprotect.net/donate/).
+To support the project and obtain a donation key, visit [serverprotect.net/donate](https://serverprotect.net/donate/).
 
 ## Other Plugins
 
@@ -57,7 +57,7 @@ To support the project and obtain a donation key, visit [coreprotect.net/donate]
 
 ## Video Tutorial
 
-[![CoreProtect video tutorial](https://www.userfolio.com/uploads/coreprotect-video-tutorial.png)](https://youtu.be/JwijCiueZ3Y)
+[![ServerProtect video tutorial](https://www.userfolio.com/uploads/serverprotect-video-tutorial.png)](https://youtu.be/JwijCiueZ3Y)
 
 ## Core Features
 
@@ -154,52 +154,52 @@ Once you have the inspector enabled with `/core inspect` or `/co i`, you can do 
 ## A Few Reviews
 
 * *"It's easy to use and lightning fast when it comes to rollbacks."*
-* *"I've been running a MC server since before Bukkit, so I've used just about every block logger out there. CoreProtect is the best and the fastest."*
-* *"Go with CoreProtect. It's fast, updated frequently, and logs WorldEdit."*
-* *"Overall it felt more natural, simpler, and much faster to use CoreProtect than Prism, which just doesn't compare."*
-* *"CoreProtect brings complex logging and rollbacks, whilst at the same time keeping a low profile."*
-* *Featured on [Linus Tech Tips](https://www.userfolio.com/uploads/coreprotect-linus.png).*
+* *"I've been running a MC server since before Bukkit, so I've used just about every block logger out there. ServerProtect is the best and the fastest."*
+* *"Go with ServerProtect. It's fast, updated frequently, and logs WorldEdit."*
+* *"Overall it felt more natural, simpler, and much faster to use ServerProtect than Prism, which just doesn't compare."*
+* *"ServerProtect brings complex logging and rollbacks, whilst at the same time keeping a low profile."*
+* *Featured on [Linus Tech Tips](https://www.userfolio.com/uploads/serverprotect-linus.png).*
 
 ## Useful Links
 
 **Documentation**  
-https://docs.coreprotect.net
+https://docs.serverprotect.net
 
 **Commands**  
-https://docs.coreprotect.net/commands/
+https://docs.serverprotect.net/commands/
 
 **Permissions**  
-https://docs.coreprotect.net/permissions/
+https://docs.serverprotect.net/permissions/
 
 **API Documentation**  
-https://docs.coreprotect.net/api/
+https://docs.serverprotect.net/api/
 
 **Feedback & Support**  
-https://github.com/PlayPro/CoreProtect/issues
+https://github.com/0softwaredevelopment0/serverprotect/issues
 
 **Discord**  
 Join us on Discord: https://discord.gg/b4DZ4jy
 
 **Donate**  
-Enjoy using CoreProtect and want to show your support? [Join our Patreon!](https://www.patreon.com/coreprotect)
+Enjoy using ServerProtect and want to show your support? [Join our Patreon!](https://www.patreon.com/serverprotect)
 
 **Sponsors**  
-Thanks to [HostHorde](https://www.hosthorde.com) for sponsoring CoreProtect!
+Thanks to [HostHorde](https://www.hosthorde.com) for sponsoring ServerProtect!
 
 ## Bug Reports
 
 For any bug reports, please submit a ticket here:  
-https://github.com/PlayPro/CoreProtect/issues
+https://github.com/0softwaredevelopment0/serverprotect/issues
 
 Thanks for your support!
 
 ## bStats
 
-[![bStats Graph Data](https://bstats.org/signatures/bukkit/CoreProtect.svg)](https://bstats.org/plugin/bukkit/CoreProtect)
+[![bStats Graph Data](https://bstats.org/signatures/bukkit/ServerProtect.svg)](https://bstats.org/plugin/bukkit/ServerProtect)
 
 ## Contributing
 
-CoreProtect is an open source project, and gladly accepts community contributions.
+ServerProtect is an open source project, and gladly accepts community contributions.
 
 If you'd like to contribute, please read our contributing guidelines here: [CONTRIBUTING.md](CONTRIBUTING.md)
 

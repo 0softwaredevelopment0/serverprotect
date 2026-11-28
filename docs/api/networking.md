@@ -1,6 +1,6 @@
 # Networking API
 
-The CoreProtect Networking API allows clients to receive data using packets.
+The ServerProtect Networking API allows clients to receive data using packets.
 
 | Networking Details      |        |
 |-------------------------|--------|
@@ -11,7 +11,7 @@ The CoreProtect Networking API allows clients to receive data using packets.
 
 ## Packets
 
-The server will not respond unless the player has the correct permission, which is `coreprotect.networking`.
+The server will not respond unless the player has the correct permission, which is `serverprotect.networking`.
 
 ---
 
@@ -20,7 +20,7 @@ The server will not respond unless the player has the correct permission, which 
 ### Data Packet
 Sends data from the database.
 
-* Channel: `coreprotect:data`
+* Channel: `serverprotect:data`
 
 | Type: `Int` | 1                      | 2                      | 3                  | 4                  |
 |-------------|------------------------|------------------------|--------------------|--------------------|
@@ -59,7 +59,7 @@ boolean added = dis.readBoolean();
 ### Handshake Packet
 Sends handshake if player is registered.
 
-* Channel: `coreprotect:handshake`
+* Channel: `serverprotect:handshake`
 * Registered: `Boolean`
 
 ---
@@ -69,10 +69,10 @@ Sends handshake if player is registered.
 ### Handshake Packet
 Sends handshake to register
 
-* Channel: `coreprotect:handshake`  
+* Channel: `serverprotect:handshake`  
 * Mod Version: `UTF`  
 * Mod Id: `UTF`   
-* CoreProtect Protocol: `Int`
+* ServerProtect Protocol: `Int`
 
 Example (Fabric):
 ```
@@ -81,7 +81,7 @@ ByteArrayOutputStream msgBytes = new ByteArrayOutputStream();
 DataOutputStream msgOut = new DataOutputStream(msgBytes);
 msgOut.writeUTF(modVersion);
 msgOut.writeUTF(modId);
-msgOut.writeInt(coreprotectProtocol);
+msgOut.writeInt(serverprotectProtocol);
 packetByteBuf.writeBytes(msgBytes.toByteArray());
 ```
 
@@ -91,7 +91,7 @@ packetByteBuf.writeBytes(msgBytes.toByteArray());
 
 ### /co network-debug
 Allows you to debug the networking API if you are registered and have correct permissions.  
-To utilize the command, `network-debug: true` must be set in the CoreProtect `config.yml`.
+To utilize the command, `network-debug: true` must be set in the ServerProtect `config.yml`.
 
 **Example**  
 `/co network-debug <type>`

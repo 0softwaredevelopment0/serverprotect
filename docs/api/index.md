@@ -1,6 +1,6 @@
-# CoreProtect API
+# ServerProtect API
 
-The CoreProtect API enables you to log your own block changes, perform lookups, rollbacks, restores, and more. 
+The ServerProtect API enables you to log your own block changes, perform lookups, rollbacks, restores, and more. 
 
 | API Details |  |
 | --- | --- |

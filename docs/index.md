@@ -1,33 +1,33 @@
-# Welcome to the CoreProtect Documentation
+# Welcome to the ServerProtect Documentation
 
-For more information about CoreProtect, visit [coreprotect.net](http://coreprotect.net).
+For more information about ServerProtect, visit [serverprotect.net](http://serverprotect.net).
 
-Looking for another platform? Visit [CoreProtect for Fabric](https://coreprotect.net/fabric) or [CoreProtect for Hytale](https://coreprotect.net/hytale).
+Looking for another platform? Visit [ServerProtect for Fabric](https://serverprotect.net/fabric) or [ServerProtect for Hytale](https://serverprotect.net/hytale).
 
 ## Getting Started
 
 Please visit one of the following links for more information.
 
-[**CoreProtect Commands**](/commands/)  
-A list of all commands that can be used within CoreProtect.
+[**ServerProtect Commands**](/commands/)  
+A list of all commands that can be used within ServerProtect.
 
-[**CoreProtect Permissions**](/permissions/)  
-A list of all permissions that can be used with CoreProtect.  
+[**ServerProtect Permissions**](/permissions/)  
+A list of all permissions that can be used with ServerProtect.  
 
-[**CoreProtect Language Codes**](/languages/)  
-A list of all language codes that can be used with CoreProtect.  
+[**ServerProtect Language Codes**](/languages/)  
+A list of all language codes that can be used with ServerProtect.  
 
-[**CoreProtect API Documentation**](/api/)  
+[**ServerProtect API Documentation**](/api/)  
 Log your own block changes, perform lookups, rollbacks, restores, and more.  
 
 [**Database Migration**](/database-migration/)  
-Migrate your CoreProtect database between supported backends.
+Migrate your ServerProtect database between supported backends.
 
 [**Automatic Purging**](/auto-purge/)  
-Automatically remove old CoreProtect data on a daily schedule.  
+Automatically remove old ServerProtect data on a daily schedule.  
 
 [**Compatible Third-Party Plugins & Tools**](/tools-integrations/)  
-A list of plugins and tools that are compatible with CoreProtect.  
+A list of plugins and tools that are compatible with ServerProtect.  
 
 [**Per-World Configuration Files**](/config/#per-world-configuration)  
 Modify the logging settings for a specific world on your server.  
