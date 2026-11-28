@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Locale;
 
 import org.bukkit.Location;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 import net.coreprotect.command.parser.ActionParser;
@@ -16,7 +15,7 @@ import net.coreprotect.utility.Color;
 import net.coreprotect.utility.ErrorReporter;
 
 public class UndoCommand {
-    protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
+    protected static void runCommand(CommandSender user, String commandName, boolean permission, String[] args) {
         if (!permission) {
             Chat.sendMessage(user, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
             return;
@@ -35,7 +34,7 @@ public class UndoCommand {
                 Location location = (Location) savedRollback.get(3);
                 for (int i = 1; i < savedArgs.length; i++) {
                     if (ActionParser.isPreviewArgument(savedArgs[i])) {
-                        CancelCommand.cancelPreview(user, command, savedRollback);
+                        CancelCommand.cancelPreview(user, commandName, savedRollback);
                         return;
                     }
                 }
@@ -52,7 +51,7 @@ public class UndoCommand {
                     valid = false;
                 }
                 if (valid) {
-                    RollbackRestoreCommand.runCommand(user, command, permission, undoArgs, location, startTime, endTime, savedRollback);
+                    RollbackRestoreCommand.runCommand(user, commandName, permission, undoArgs, location, startTime, endTime, savedRollback);
                 }
             }
             else {

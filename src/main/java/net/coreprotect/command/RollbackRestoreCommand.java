@@ -13,7 +13,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.BlockCommandSender;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -39,11 +38,11 @@ import net.coreprotect.utility.ErrorReporter;
 import net.coreprotect.utility.LookupThrottle;
 
 public class RollbackRestoreCommand {
-    public static void runCommand(CommandSender player, Command command, boolean permission, String[] args, Location argLocation, long forceStart, long forceEnd) {
-        runCommand(player, command, permission, args, argLocation, forceStart, forceEnd, null);
+    public static void runCommand(CommandSender player, String commandName, boolean permission, String[] args, Location argLocation, long forceStart, long forceEnd) {
+        runCommand(player, commandName, permission, args, argLocation, forceStart, forceEnd, null);
     }
 
-    public static void runCommand(CommandSender player, Command command, boolean permission, String[] args, Location argLocation, long forceStart, long forceEnd, List<Object> savedRollback) {
+    public static void runCommand(CommandSender player, String commandName, boolean permission, String[] args, Location argLocation, long forceStart, long forceEnd, List<Object> savedRollback) {
         String lookupOnlyFlag = findLookupOnlyFlag(args);
         if (lookupOnlyFlag != null) {
             Chat.sendMessage(player, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, lookupOnlyFlag));

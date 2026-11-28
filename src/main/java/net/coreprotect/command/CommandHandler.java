@@ -3,8 +3,6 @@ package net.coreprotect.command;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
 import net.coreprotect.config.ConfigHandler;
@@ -17,7 +15,7 @@ import net.coreprotect.utility.Extensions;
 import net.coreprotect.utility.VersionUtils;
 import net.coreprotect.utility.ErrorReporter;
 
-public class CommandHandler implements CommandExecutor {
+public class CommandHandler {
     private static CommandHandler instance;
     private static ConcurrentHashMap<String, Boolean> versionAlert = new ConcurrentHashMap<>();
 
@@ -38,9 +36,8 @@ public class CommandHandler implements CommandExecutor {
         versionAlert.clear();
     }
 
-    @Override
-    public boolean onCommand(CommandSender user, Command command, String commandLabel, String[] argumentArray) {
-        String commandName = command.getName().toLowerCase(Locale.ROOT);
+    public void onCommand(CommandSender user, String commandName, String commandLabel, String[] argumentArray) {
+        commandName = commandName.toLowerCase(Locale.ROOT);
 
         if (commandName.equals("core") || commandName.equals("coreprotect") || commandName.equals("co")) {
             PluginChannelHandshakeListener handshakeListener = PluginChannelHandshakeListener.getInstance();
@@ -95,16 +92,16 @@ public class CommandHandler implements CommandExecutor {
             }
 
             if (corecommand.equals("rollback") || corecommand.equals("restore") || corecommand.equals("rb") || corecommand.equals("rs") || corecommand.equals("ro") || corecommand.equals("re")) {
-                RollbackRestoreCommand.runCommand(user, command, permission, argumentArray, null, 0, 0);
+                RollbackRestoreCommand.runCommand(user, commandName, permission, argumentArray, null, 0, 0);
             }
             else if (corecommand.equals("apply")) {
-                ApplyCommand.runCommand(user, command, permission, argumentArray);
+                ApplyCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("cancel")) {
-                CancelCommand.runCommand(user, command, permission, argumentArray);
+                CancelCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("undo")) {
-                UndoCommand.runCommand(user, command, permission, argumentArray);
+                UndoCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("help")) {
                 HelpCommand.runCommand(user, permission, commandLabel, argumentArray);
@@ -116,10 +113,10 @@ public class CommandHandler implements CommandExecutor {
                 InspectCommand.runCommand(user, permission, argumentArray);
             }
             else if (corecommand.equals("lookup") || corecommand.equals("l") || corecommand.equals("page")) {
-                LookupCommand.runCommand(user, command, permission, argumentArray);
+                LookupCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("near")) {
-                LookupCommand.runCommand(user, command, permission, new String[] { "near", "r:5x5" });
+                LookupCommand.runCommand(user, commandName, permission, new String[] { "near", "r:5x5" });
             }
             else if (corecommand.equals("teleport") || corecommand.equals("tp")) {
                 TeleportCommand.runCommand(user, permission, argumentArray);
@@ -137,7 +134,7 @@ public class CommandHandler implements CommandExecutor {
                 NetworkDebugCommand.runCommand(user, permission, argumentArray);
             }
             else if (corecommand.equals("give")) {
-                GiveCommand.runCommand(user, command, permission, argumentArray);
+                GiveCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("migrate-db")) {
                 if (!VersionUtils.validDonationKey()) {
@@ -180,10 +177,6 @@ public class CommandHandler implements CommandExecutor {
                     (new Thread(new updateAlert())).start();
                 }
             }
-
-            return true;
         }
-
-        return false;
     }
 }

@@ -4,13 +4,12 @@ import java.io.File;
 
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import io.papermc.paper.plugin.configuration.PluginMeta;
+
 import net.coreprotect.CoreProtect;
-import net.coreprotect.command.CommandHandler;
 import net.coreprotect.command.PurgeCommand;
-import net.coreprotect.command.TabHandler;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.consumer.Consumer;
 import net.coreprotect.language.Language;
@@ -64,8 +63,7 @@ public class PluginInitializationService {
             PurgeCommand.resetShutdownCancellation();
             Consumer.initialize();
 
-            // Register commands
-            registerCommands(plugin);
+            // Commands are registered through the Brigadier API by CoreProtectBootstrap
 
             // Ensure data directory exists
             createDataDirectory();
@@ -96,22 +94,6 @@ public class PluginInitializationService {
     }
 
     /**
-     * Registers plugin commands
-     *
-     * @param plugin
-     *            The CoreProtect plugin instance
-     */
-    private static void registerCommands(JavaPlugin plugin) {
-        TabHandler tabHandler = new TabHandler();
-        plugin.getCommand("coreprotect").setExecutor(CommandHandler.getInstance());
-        plugin.getCommand("coreprotect").setTabCompleter(tabHandler);
-        plugin.getCommand("core").setExecutor(CommandHandler.getInstance());
-        plugin.getCommand("core").setTabCompleter(tabHandler);
-        plugin.getCommand("co").setExecutor(CommandHandler.getInstance());
-        plugin.getCommand("co").setTabCompleter(tabHandler);
-    }
-
-    /**
      * Creates the plugin data directory if it doesn't exist
      */
     private static void createDataDirectory() {
@@ -128,7 +110,7 @@ public class PluginInitializationService {
      *            The CoreProtect plugin instance
      */
     private static void displayStartupMessages(JavaPlugin plugin) {
-        PluginDescriptionFile pluginDescription = plugin.getDescription();
+        PluginMeta pluginMeta = plugin.getPluginMeta();
         ChatUtils.sendConsoleComponentStartup(Bukkit.getServer().getConsoleSender(), Phrase.build(Phrase.ENABLE_SUCCESS, ConfigHandler.EDITION_NAME));
 
         if (ConfigHandler.databaseType.isMySQL()) {
@@ -142,7 +124,7 @@ public class PluginInitializationService {
         }
 
         Chat.console("--------------------");
-        Chat.console(Phrase.build(Phrase.ENJOY_COREPROTECT, pluginDescription.getName()));
+        Chat.console(Phrase.build(Phrase.ENJOY_COREPROTECT, pluginMeta.getName()));
         Chat.console(Phrase.build(Phrase.LINK_DISCORD, "www.coreprotect.net/discord/"));
         Chat.console("--------------------");
     }

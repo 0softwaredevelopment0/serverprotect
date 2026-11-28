@@ -21,7 +21,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.Material;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 
@@ -68,14 +67,14 @@ public class StandardLookupThread implements Runnable {
     private static final AtomicBoolean SUMMARY_LOOKUP_ACTIVE = new AtomicBoolean(false);
 
     private final CommandSender player;
-    private final Command command;
+    private final String commandName;
     private final StandardLookupRequest request;
     private final LookupSession previousSession;
     private final LookupThrottle.Claim claim;
 
-    public StandardLookupThread(CommandSender player, Command command, StandardLookupRequest request, LookupSession previousSession) {
+    public StandardLookupThread(CommandSender player, String commandName, StandardLookupRequest request, LookupSession previousSession) {
         this.player = player;
-        this.command = command;
+        this.commandName = commandName;
         this.request = request;
         this.previousSession = previousSession;
         this.claim = LookupThrottle.acquire(player.getName(), 50);
@@ -368,7 +367,7 @@ public class StandardLookupThread implements Runnable {
 
                                 String tag = (action != SessionActions.LOGOUT ? Color.GREEN + "+" : Color.RED + "-");
                                 Chat.sendComponent(player, timeago + " " + tag + " " + Color.DARK_AQUA + Phrase.build(Phrase.LOOKUP_LOGIN, Color.DARK_AQUA + dplayer + Color.WHITE, (action != SessionActions.LOGOUT ? Selector.FIRST : Selector.SECOND)));
-                                Chat.sendComponent(player, Color.WHITE + leftPadding + Color.GREY + "^ " + ChatUtils.getCoordinates(command.getName(), wid, dataX, dataY, dataZ, true, true) + "");
+                                Chat.sendComponent(player, Color.WHITE + leftPadding + Color.GREY + "^ " + ChatUtils.getCoordinates(commandName, wid, dataX, dataY, dataZ, true, true) + "");
                                 PluginChannelListener.getInstance().sendInfoData(player, time, Phrase.LOOKUP_LOGIN, (action != SessionActions.LOGOUT ? Selector.FIRST : Selector.SECOND), dplayer, -1, dataX, dataY, dataZ, wid);
                             }
                         }
@@ -400,7 +399,7 @@ public class StandardLookupThread implements Runnable {
                                 String leftPadding = computeLeftPadding(time, unixtimestamp);
 
                                 Chat.sendComponent(player, timeago + " " + Color.WHITE + "- " + Color.DARK_AQUA + dplayer + ": " + Color.WHITE, message);
-                                Chat.sendComponent(player, Color.WHITE + leftPadding + Color.GREY + "^ " + ChatUtils.getCoordinates(command.getName(), wid, dataX, dataY, dataZ, true, true) + "");
+                                Chat.sendComponent(player, Color.WHITE + leftPadding + Color.GREY + "^ " + ChatUtils.getCoordinates(commandName, wid, dataX, dataY, dataZ, true, true) + "");
                                 PluginChannelListener.getInstance().sendMessageData(player, time, dplayer, message, true, dataX, dataY, dataZ, wid);
                             }
                         }
@@ -438,7 +437,7 @@ public class StandardLookupThread implements Runnable {
                                 tag = added ? Color.GREEN + "+" : Color.RED + "-";
 
                                 String coordinateInfo = entityLocation == null ? "" : entityLocation.getOriginTooltip();
-                                Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(Phrase.LOOKUP_CONTAINER, Color.DARK_AQUA + rbd + dplayer + Color.WHITE + rbd, "x" + amount, ChatUtils.createTooltip(Color.DARK_AQUA + rbd + dname, tooltip) + coordinateInfo + ChatUtils.filterComponent(player.hasPermission("coreprotect.give"), ChatUtils.createGiveItemComponent(Color.GREY + "(↓)", command.getName(), itemId)) + Color.WHITE, selector));
+                                Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(Phrase.LOOKUP_CONTAINER, Color.DARK_AQUA + rbd + dplayer + Color.WHITE + rbd, "x" + amount, ChatUtils.createTooltip(Color.DARK_AQUA + rbd + dname, tooltip) + coordinateInfo + ChatUtils.filterComponent(player.hasPermission("coreprotect.give"), ChatUtils.createGiveItemComponent(Color.GREY + "(↓)", commandName, itemId)) + Color.WHITE, selector));
                                 PluginChannelListener.getInstance().sendData(player, time, Phrase.LOOKUP_CONTAINER, selector, dplayer, dname, amount, dataX, dataY, dataZ, wid, rbd, true, tag.contains("+"));
                             }
                         }
@@ -532,7 +531,7 @@ public class StandardLookupThread implements Runnable {
                                         action = "a:container";
                                     }
 
-                                    Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(phrase, Color.DARK_AQUA + rbd + dplayer + Color.WHITE + rbd, "x" + amount, ChatUtils.createTooltip(Color.DARK_AQUA + rbd + dname, tooltip) + ChatUtils.filterComponent(player.hasPermission("coreprotect.give"), ChatUtils.createGiveItemComponent(Color.GREY + "(↓)", command.getName(), itemId)) + Color.WHITE, selector));
+                                    Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(phrase, Color.DARK_AQUA + rbd + dplayer + Color.WHITE + rbd, "x" + amount, ChatUtils.createTooltip(Color.DARK_AQUA + rbd + dname, tooltip) + ChatUtils.filterComponent(player.hasPermission("coreprotect.give"), ChatUtils.createGiveItemComponent(Color.GREY + "(↓)", commandName, itemId)) + Color.WHITE, selector));
                                 }
                                 else {
                                     if (entityInteraction) {
@@ -573,7 +572,7 @@ public class StandardLookupThread implements Runnable {
                                 int packetAmount = amount >= 0 ? amount : (added ? 1 : -1);
                                 PluginChannelListener.getInstance().sendData(player, time, phrase, selector, dplayer, dname, packetAmount, dataX, dataY, dataZ, wid, rbd, action.equals("a:container"), added);
                                 action = (actions.size() == 0 ? " (" + action + ")" : "");
-                                String coordinates = ChatUtils.getCoordinates(command.getName(), wid, dataX, dataY, dataZ, true, true);
+                                String coordinates = ChatUtils.getCoordinates(commandName, wid, dataX, dataY, dataZ, true, true);
                                 String coordinateInfo = entityLocation == null ? "" : entityLocation.getOriginTooltip();
                                 Chat.sendComponent(player, Color.WHITE + leftPadding + Color.GREY + "^ " + coordinates + Color.GREY + Color.ITALIC + action + coordinateInfo);
                             }
@@ -583,7 +582,7 @@ public class StandardLookupThread implements Runnable {
                             if (actions.contains(LookupActions.CHAT) || actions.contains(LookupActions.COMMAND) || actions.contains(LookupActions.USERNAME) || LookupActions.isInventoryLookup(actions)) {
                                 Chat.sendMessage(player, "-----");
                             }
-                            Chat.sendComponent(player, ChatUtils.getPageNavigation(command.getName(), page, total_pages));
+                            Chat.sendComponent(player, ChatUtils.getPageNavigation(commandName, page, total_pages));
                         }
                     }
                     else if (rows > 0 || (outputMode == LookupOutputMode.SUMMARY && recordRows > 0)) {
@@ -688,7 +687,7 @@ public class StandardLookupThread implements Runnable {
 
         if (totalRows > request.pageSize) {
             int totalPages = (int) Math.ceil(totalRows / (request.pageSize + 0.0));
-            Chat.sendComponent(player, ChatUtils.getPageNavigation(command.getName(), request.page, totalPages));
+            Chat.sendComponent(player, ChatUtils.getPageNavigation(commandName, request.page, totalPages));
         }
     }
 

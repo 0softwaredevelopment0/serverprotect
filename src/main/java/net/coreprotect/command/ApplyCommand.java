@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Location;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 import net.coreprotect.command.parser.ActionParser;
@@ -16,7 +15,7 @@ import net.coreprotect.utility.Color;
 import net.coreprotect.utility.ErrorReporter;
 
 public class ApplyCommand {
-    protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
+    protected static void runCommand(CommandSender user, String commandName, boolean permission, String[] args) {
         if (!permission) {
             Chat.sendMessage(user, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
             return;
@@ -43,7 +42,7 @@ public class ApplyCommand {
                     }
                 }
                 if (valid) {
-                    RollbackRestoreCommand.runCommand(user, command, permission, appliedArgs.toArray(new String[0]), location, startTime, endTime, savedRollback);
+                    RollbackRestoreCommand.runCommand(user, commandName, permission, appliedArgs.toArray(new String[0]), location, startTime, endTime, savedRollback);
                     return;
                 }
             }

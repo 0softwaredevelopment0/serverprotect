@@ -113,7 +113,7 @@ public class ShutdownService {
             }
 
             if (wasActive && loggingComplete) {
-                Chat.console(Phrase.build(Phrase.DISABLE_SUCCESS, "CoreProtect v" + plugin.getDescription().getVersion()));
+                Chat.console(Phrase.build(Phrase.DISABLE_SUCCESS, "CoreProtect v" + plugin.getPluginMeta().getVersion()));
             }
         }
         catch (Exception e) {

@@ -5,13 +5,12 @@ import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.ChatMessage;
 import net.coreprotect.utility.Color;
 import net.coreprotect.utility.ItemUtils;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public class GiveCommand {
-  public static void runCommand(CommandSender sender, Command command, boolean permission, String[] args) {
+  public static void runCommand(CommandSender sender, String commandName, boolean permission, String[] args) {
     if (!permission) {
       Chat.sendMessage(sender, new ChatMessage(Phrase.build(Phrase.NO_PERMISSION)).build());
       return;
@@ -19,7 +18,7 @@ public class GiveCommand {
 
     Integer itemId = CommandParser.parseGivableItemId(args);
     if (itemId == null) {
-      Chat.sendMessage(sender, new ChatMessage(Phrase.build(Phrase.MISSING_PARAMETERS, Color.WHITE, "/" + command.getName() + " give <itemId>")).build());
+      Chat.sendMessage(sender, new ChatMessage(Phrase.build(Phrase.MISSING_PARAMETERS, Color.WHITE, "/" + commandName + " give <itemId>")).build());
       return;
     }
 

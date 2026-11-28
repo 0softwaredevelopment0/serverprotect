@@ -5,7 +5,8 @@ import java.util.Locale;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.PluginDescriptionFile;
+
+import io.papermc.paper.plugin.configuration.PluginMeta;
 
 import net.coreprotect.CoreProtect;
 import net.coreprotect.config.Config;
@@ -35,7 +36,7 @@ public class StatusCommand {
         }
 
         CoreProtect instance = CoreProtect.getInstance();
-        PluginDescriptionFile description = instance.getDescription();
+        PluginMeta description = instance.getPluginMeta();
         boolean worldEditEnabled = ConfigHandler.worldeditEnabled;
         boolean worldEditInstalled = instance.getServer().getPluginManager().getPlugin("WorldEdit") != null;
         World world = player instanceof Player ? ((Player) player).getWorld() : null;
@@ -43,7 +44,7 @@ public class StatusCommand {
         new Thread(() -> sendStatus(player, description, worldEditEnabled, worldEditInstalled, includesSenderCommand)).start();
     }
 
-    private static void sendStatus(CommandSender player, PluginDescriptionFile description, boolean worldEditEnabled, boolean worldEditInstalled, boolean includesSenderCommand) {
+    private static void sendStatus(CommandSender player, PluginMeta description, boolean worldEditEnabled, boolean worldEditInstalled, boolean includesSenderCommand) {
         try {
             String versionCheck = "";
             if (Config.getGlobal().CHECK_UPDATES) {

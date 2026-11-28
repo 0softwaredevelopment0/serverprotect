@@ -1,12 +1,12 @@
 package net.coreprotect.utility;
 
+import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginDescriptionFile;
 
@@ -58,10 +58,10 @@ public class VersionUtils {
 
     public static String getPluginVersion() {
         CoreProtect instance = CoreProtect.getInstance();
-        if (instance == null || instance.getDescription() == null) {
+        if (instance == null || instance.getPluginMeta() == null) {
             return "";
         }
-        return stripPreReleaseAndBuild(instance.getDescription().getVersion());
+        return stripPreReleaseAndBuild(instance.getPluginMeta().getVersion());
     }
 
     public static Integer[] getInternalPluginVersion() {
@@ -99,12 +99,12 @@ public class VersionUtils {
             return "CoreProtect";
         }
 
-        // Return default name if description is null
-        if (instance.getDescription() == null) {
+        // Return default name if plugin meta is unavailable
+        if (instance.getPluginMeta() == null) {
             return "CoreProtect";
         }
 
-        String name = instance.getDescription().getName();
+        String name = instance.getPluginMeta().getName();
         String branch = ConfigHandler.EDITION_BRANCH;
 
         if (branch.startsWith("-edge") && branch.length() >= 5) {
@@ -174,18 +174,19 @@ public class VersionUtils {
                 return "";
             }
 
-            try (InputStream stream = instance.getClass().getResourceAsStream("/plugin.yml")) {
+            try (InputStream stream = instance.getClass().getResourceAsStream("/branch.txt")) {
                 if (stream == null) {
                     return "";
                 }
-                try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                    branch = YamlConfiguration.loadConfiguration(reader).getString("branch");
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    branch = reader.readLine();
                 }
             }
 
             if (branch == null || branch.equals("${project.branch}")) {
                 branch = "";
             }
+            branch = branch.trim();
             if (branch.startsWith("-")) {
                 branch = branch.substring(1);
             }

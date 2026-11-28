@@ -10,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -54,13 +53,13 @@ public class LookupCommand {
             LookupActions.USERNAME, "coreprotect.lookup.username",
             LookupActions.SIGN, "coreprotect.lookup.sign");
 
-    public static void runCommand(CommandSender player, Command command, boolean permission, String[] args) {
+    public static void runCommand(CommandSender player, String commandName, boolean permission, String[] args) {
         int resultc = args.length;
         if (resultc == 0) {
             Chat.sendMessage(player, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/co l <params>"));
             return;
         }
-        if (handlePagination(player, command, permission, args)) {
+        if (handlePagination(player, commandName, permission, args)) {
             return;
         }
         MessageFilterParser.ParseResult messageFilterResult = CommandParser.parseMessageFilters(args);
@@ -320,7 +319,7 @@ public class LookupCommand {
                 StandardLookupRequest.Scope scope = new StandardLookupRequest.Scope(lo, x, y, z, wid, argWid, pendingWorldName, timeStart, timeEnd, argRadius);
                 StandardLookupRequest.Origin origin = near ? StandardLookupRequest.Origin.NEAR
                         : permission ? StandardLookupRequest.Origin.LOOKUP : StandardLookupRequest.Origin.INSPECT;
-                startStandardLookup(player, command, new StandardLookupRequest(filters, scope, 1, rows, outputMode, rollbackState, origin), null);
+                startStandardLookup(player, commandName, new StandardLookupRequest(filters, scope, 1, rows, outputMode, rollbackState, origin), null);
             }
             catch (Exception e) {
                 ErrorReporter.report(e);
@@ -392,7 +391,7 @@ public class LookupCommand {
         Chat.sendMessage(player, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
     }
 
-    private static boolean handlePagination(CommandSender player, Command command, boolean permission, String[] args) {
+    private static boolean handlePagination(CommandSender player, String commandName, boolean permission, String[] args) {
         String argument = args.length > 1 ? args[1].trim() : "";
         boolean explicitPage = argument.regionMatches(true, 0, PAGE_PREFIX, 0, PAGE_PREFIX.length());
         if (!args[0].equalsIgnoreCase("page") && !explicitPage && (args.length != 2 || !looksLikePage(argument))) {
@@ -408,7 +407,7 @@ public class LookupCommand {
             sendPageUsage(player);
         }
         else if (checkMaintenance(player) && checkLookupThrottle(player)) {
-            resumeLookup(player, command, page);
+            resumeLookup(player, commandName, page);
         }
         return true;
     }
@@ -428,7 +427,7 @@ public class LookupCommand {
         return true;
     }
 
-    private static void resumeLookup(CommandSender player, Command command, PageSelection page) {
+    private static void resumeLookup(CommandSender player, String commandName, PageSelection page) {
         String name = player.getName();
         Integer type = ConfigHandler.lookupType.get(name);
         if (type == null) {
@@ -452,7 +451,7 @@ public class LookupCommand {
                 sendPageUsage(player);
                 return;
             }
-            startStandardLookup(player, command, session.request.forPage(page.page, rows), session);
+            startStandardLookup(player, commandName, session.request.forPage(page.page, rows), session);
         }
         else if (type == 9) {
             Integer entity = ConfigHandler.lookupEntityInteraction.get(name);
@@ -470,20 +469,20 @@ public class LookupCommand {
                     if (!entity.equals(ConfigHandler.lookupEntityInteraction.get(name))) {
                         return;
                     }
-                    lookup = new EntityInteractionLookupThread(player, command, page.page, rows);
+                    lookup = new EntityInteractionLookupThread(player, commandName, page.page, rows);
                 }
                 lookup.start();
             }
         }
         else if (type == 1 || type == 2 || type == 3 || type == 7 || type == 8) {
-            resumeBlockLookup(player, command, page, type, name);
+            resumeBlockLookup(player, commandName, page, type, name);
         }
         else {
             sendNoSavedLookup(player);
         }
     }
 
-    private static void resumeBlockLookup(CommandSender player, Command command, PageSelection page, int type, String name) {
+    private static void resumeBlockLookup(CommandSender player, String commandName, PageSelection page, int type, String name) {
         String history = ConfigHandler.lookupCommand.get(name);
         if (history == null) {
             sendNoSavedLookup(player);
@@ -519,13 +518,13 @@ public class LookupCommand {
             Supplier<LookupWorker> worker;
             if (type == 1) {
                 Location location = containerHistoryLocation(world, x, y, z, data);
-                worker = () -> new ChestTransactionLookupThread(player, command, location, page.page, rows);
+                worker = () -> new ChestTransactionLookupThread(player, commandName, location, page.page, rows);
             }
             else {
                 Integer entitySpawnRowId = type == 2 && data.length > 6 ? Integer.valueOf(data[6]) : null;
                 Block block = world.getBlockAt(x, y, z);
                 BlockState blockState = block.getState();
-                worker = () -> new BlockLookupThread(player, command, block, blockState, page.page, rows, type, entitySpawnRowId);
+                worker = () -> new BlockLookupThread(player, commandName, block, blockState, page.page, rows, type, entitySpawnRowId);
             }
 
             LookupWorker lookup;
@@ -618,9 +617,9 @@ public class LookupCommand {
         return new Location(world, centerX, centerY, centerZ);
     }
 
-    private static void startStandardLookup(CommandSender player, Command command, StandardLookupRequest request, LookupSession session) {
+    private static void startStandardLookup(CommandSender player, String commandName, StandardLookupRequest request, LookupSession session) {
         Chat.sendMessage(player, Color.DARK_AQUA + "CoreProtect " + Color.WHITE + "- " + Color.ITALIC + Phrase.build(Phrase.LOOKUP_SEARCHING));
-        StandardLookupThread lookup = new StandardLookupThread(player, command, request, session);
+        StandardLookupThread lookup = new StandardLookupThread(player, commandName, request, session);
         try {
             new Thread(lookup).start();
         }

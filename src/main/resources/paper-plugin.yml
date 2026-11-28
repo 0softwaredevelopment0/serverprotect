@@ -1,32 +1,29 @@
 name: CoreProtect
 main: net.coreprotect.CoreProtect
+bootstrapper: net.coreprotect.paper.CoreProtectBootstrap
+loader: net.coreprotect.paper.CoreProtectLoader
 version: ${project.version}
-branch: ${project.branch}
-api-version: 1.16
-folia-supported: true
+api-version: '26.3'
 website: http://coreprotect.net
-author: Intelli
-softdepend: [WorldEdit]
+authors: [Intelli]
 description: >
              Provides block protection for your server.
-libraries:
-  - org.duckdb:duckdb_jdbc:${duckdb.version}
-commands:
-  co:
-    description: Utilize the plugin
-    permission: coreprotect.co
-    permission-message: §3CoreProtect §f- You do not have permission to do that.
-    usage: /<command> <params>
-  core:
-    description: Utilize the plugin
-    permission: coreprotect.core
-    permission-message: §3CoreProtect §f- You do not have permission to do that.
-    usage: /<command> <params>
-  coreprotect:
-    description: Utilize the plugin
-    permission: coreprotect.coreprotect
-    permission-message: §3CoreProtect §f- You do not have permission to do that.
-    usage: /<command> <params>
+# Optional soft dependencies. join-classpath is required because Paper plugins use
+# isolated classloaders and CoreProtect references these plugins' classes directly.
+dependencies:
+  server:
+    WorldEdit:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    FastAsyncWorldEdit:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    AdvancedChests:
+      load: BEFORE
+      required: false
+      join-classpath: true
 permissions:
     coreprotect.*:
         description: Gives access to all CoreProtect actions and commands
