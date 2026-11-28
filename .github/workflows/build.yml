@@ -18,6 +18,6 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+          cache: 'gradle'
       - name: Build
-        run: mvn -B verify
+        run: ./gradlew --no-daemon build -Pbranch=development

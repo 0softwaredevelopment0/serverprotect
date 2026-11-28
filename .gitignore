@@ -48,28 +48,11 @@ nbbuild.xml
 nbproject
 
 #################
-## Maven
-#################
-
-target
-dependency-reduced-pom.xml
-src/test
-maven_output.txt
-
-# Wrapper files
-mvnw
-mvnw.cmd
-
-#################
 ## Gradle
 #################
 
 build
-gradle
-
-# Wrapper files
-gradlew
-gradlew.bat
+.gradle/
 
 #################
 ## Visual Studio

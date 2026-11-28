@@ -2,7 +2,7 @@ name: CoreProtect
 main: net.coreprotect.CoreProtect
 bootstrapper: net.coreprotect.paper.CoreProtectBootstrap
 loader: net.coreprotect.paper.CoreProtectLoader
-version: ${project.version}
+version: ${version}
 api-version: '26.3'
 website: http://coreprotect.net
 authors: [Intelli]

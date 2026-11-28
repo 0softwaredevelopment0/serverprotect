@@ -1,0 +1,117 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+group = 'net.coreprotect'
+version = providers.gradleProperty('version').get()
+description = 'Provides block protection for your server.'
+
+def duckdbVersion = providers.gradleProperty('duckdbVersion').get()
+def paperApiVersion = providers.gradleProperty('paperApiVersion').get()
+def releaseBranch = providers.gradleProperty('branch').getOrElse('')
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+repositories {
+    mavenCentral()
+    // Paper API and its dependencies
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    // WorldEdit / FastAsyncWorldEdit
+    maven { url = 'https://maven.enginehub.org/repo/' }
+    maven { url = 'https://repo.codemc.org/repository/maven-public/' }
+    // Spigot API (transitive dependencies of WorldEdit and friends)
+    maven { url = 'https://hub.spigotmc.org/nexus/content/groups/public/' }
+    // AdvancedChestsAPI
+    maven { url = 'https://jitpack.io' }
+}
+
+dependencies {
+    // Provided by the server
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    compileOnly 'com.google.code.gson:gson:2.14.0'
+    compileOnly 'com.googlecode.json-simple:json-simple:1.1.1'
+    compileOnly "org.duckdb:duckdb_jdbc:${duckdbVersion}"
+    compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.15.0'
+    compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.0') {
+        transitive = false
+    }
+    compileOnly 'com.github.DeadSilenceIV:AdvancedChestsAPI:3.2-BETA'
+    compileOnly 'org.apache.logging.log4j:log4j-core:2.25.4'
+    compileOnly 'org.apache.logging.log4j:log4j-api:2.25.5'
+
+    // Bundled into the shaded jar
+    implementation 'org.bstats:bstats-bukkit:3.2.1'
+    implementation 'com.zaxxer:HikariCP:7.0.2'
+    implementation('com.clickhouse:clickhouse-jdbc:0.10.0:all') {
+        transitive = false
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.3'
+    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.14.3'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.3'
+    testImplementation 'org.mockito:mockito-core:5.23.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.23.0'
+    testImplementation 'com.github.seeseemelk:MockBukkit-v1.21:3.133.2'
+    testImplementation 'org.xerial:sqlite-jdbc:3.53.0.0'
+    testImplementation 'com.mysql:mysql-connector-j:9.6.0'
+    testImplementation 'org.slf4j:slf4j-simple:2.0.17'
+    testImplementation 'net.bytebuddy:byte-buddy:1.18.8'
+    testImplementation 'net.bytebuddy:byte-buddy-agent:1.18.8'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    systemProperty 'plugin.version', project.version
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property('version', project.version)
+    inputs.property('branch', releaseBranch)
+    inputs.property('duckdbVersion', duckdbVersion)
+    filesMatching(['paper-plugin.yml', 'branch.txt', 'duckdb.properties']) {
+        expand(version: project.version, branch: releaseBranch, duckdbVersion: duckdbVersion)
+    }
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('shadowJar') {
+    archiveClassifier = ''
+    manifest {
+        attributes(
+            'Multi-Release': 'true',
+            'paperweight-mappings-namespace': 'mojang'
+        )
+    }
+
+    relocate 'org.bstats', 'net.coreprotect'
+    relocate 'com.zaxxer', 'net.coreprotect'
+
+    exclude '**/*.java'
+    exclude '**/*.c'
+    exclude 'module-info.class'
+    exclude 'META-INF/versions/**/module-info.class'
+    exclude 'META-INF/maven/**/pom.properties'
+    exclude 'META-INF/services/**'
+
+    dependencies {
+        exclude(dependency('com.google.code.gson:.*'))
+        exclude(dependency('org.intellij:.*'))
+        exclude(dependency('org.jetbrains:.*'))
+        exclude(dependency('org.slf4j:.*'))
+        exclude(dependency('org.apache.logging.log4j:.*'))
+        exclude(dependency('net.java.dev.jna:.*'))
+    }
+}
