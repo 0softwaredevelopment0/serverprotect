@@ -22,10 +22,9 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     // WorldEdit / FastAsyncWorldEdit
     maven { url = 'https://maven.enginehub.org/repo/' }
-    maven { url = 'https://repo.codemc.org/repository/maven-public/' }
     // Spigot API (transitive dependencies of WorldEdit and friends)
     maven { url = 'https://hub.spigotmc.org/nexus/content/groups/public/' }
-    // AdvancedChestsAPI
+    // AdvancedChestsAPI and MockBukkit (com.github.* coordinates are JitPack builds)
     maven { url = 'https://jitpack.io' }
 }
 
