@@ -42,11 +42,6 @@ public class VersionCheckService {
                 return false;
             }
 
-            if (VersionUtils.newVersion(ConfigHandler.LATEST_VERSION, currentVersion) && VersionUtils.isCommunityEdition()) {
-                Chat.console(Phrase.build(Phrase.VERSION_INCOMPATIBLE, "Minecraft", currentVersion));
-                return false;
-            }
-
             // Check Java version compatibility
             Runtime.Version runtimeVersion = Runtime.version();
             String currentJavaVersion = runtimeVersion.feature() + "." + runtimeVersion.interim();
