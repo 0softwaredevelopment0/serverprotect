@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
+import net.serverprotect.permission.PermissionRegistry;
 import net.serverprotect.services.PluginInitializationService;
 import net.serverprotect.services.ShutdownService;
 import net.serverprotect.utility.Chat;
@@ -42,6 +43,9 @@ public final class ServerProtect extends JavaPlugin {
         // Set plugin instance and data folder path
         instance = this;
         ConfigHandler.path = this.getDataFolder().getPath() + File.separator;
+
+        // Register permissions before any command or listener checks them
+        PermissionRegistry.register(getServer().getPluginManager());
 
         // Initialize plugin using the initialization service
         boolean initialized = PluginInitializationService.initializePlugin(this);
