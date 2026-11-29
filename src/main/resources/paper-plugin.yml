@@ -5,9 +5,8 @@ loader: net.serverprotect.paper.ServerProtectLoader
 version: ${version}
 api-version: '26.3'
 website: https://github.com/0softwaredevelopment0/serverprotect
-authors: [Intelli]
-description: >
-             Provides block protection for your server.
+authors: [rizer001, Intelli]
+description: ServerProtect is a fork of CoreProtect CE than allows to use plugin in newest version and various useful improvements.
 # Optional soft dependencies. join-classpath is required because Paper plugins use
 # isolated classloaders and ServerProtect references these plugins' classes directly.
 dependencies:
@@ -28,7 +27,7 @@ permissions:
     serverprotect.*:
         description: Gives access to all ServerProtect actions and commands
         default: op
-        children: 
+        children:
             serverprotect.rollback: true
             serverprotect.restore: true
             serverprotect.inspect: true
