@@ -103,10 +103,9 @@ public class ConfigHandler {
     public static final int EDITION_VERSION = 2;
     public static final String EDITION_BRANCH = VersionUtils.getBranch();
     public static final String EDITION_NAME = VersionUtils.getPluginName();
-    public static final String COMMUNITY_EDITION = "Community Edition";
     public static final String JAVA_VERSION = "25.0";
     public static final String MINECRAFT_VERSION = "1.16.5";
-    public static final String PATCH_VERSION = "27.0.0";
+    public static final String PATCH_VERSION = "28.0.0";
     private static final String DEFAULT_SQLITE_DATABASE = "database.db";
     private static final Pattern TABLE_PREFIX_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     public static String path = "plugins/ServerProtect/";

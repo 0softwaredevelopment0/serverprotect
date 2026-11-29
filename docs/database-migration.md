@@ -2,7 +2,7 @@
 
 ServerProtect 23.0+ can migrate data between SQLite and MySQL while retaining the source history. ServerProtect 25.0+ adds DuckDB and ClickHouse as migration sources and destinations. Changing `database-type` by itself does not migrate any data.
 
-> **Note:** Database migration is available only in [Patreon builds](https://patreon.com/serverprotect) for Patron supporters.
+> **Note:** Database migration requires ServerProtect 25.0+ when DuckDB or ClickHouse is involved.
 
 ## Overview
 
@@ -87,7 +87,7 @@ If target activation or the atomic `config.toml` update fails after verification
 
 ### Migration Does Not Start
 
-* Confirm that the command is being run from the console on a ServerProtect 23.0+ Patreon build, or 25.0+ if DuckDB or ClickHouse is involved.
+* Confirm that the command is being run from the console on ServerProtect 25.0+ if DuckDB or ClickHouse is involved.
 * Confirm that the selected target differs from the active source backend.
 * Keep `database-lock` enabled and wait for any purge, rollback, reload, or previous migration to finish.
 * Check that the target namespace contains no ServerProtect data. DuckDB must use a new database file.

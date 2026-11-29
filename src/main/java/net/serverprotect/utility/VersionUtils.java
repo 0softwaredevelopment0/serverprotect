@@ -13,7 +13,6 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import net.serverprotect.ServerProtect;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
-import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.worldedit.ServerProtectEditSessionEvent;
 
 public class VersionUtils {
@@ -110,9 +109,6 @@ public class VersionUtils {
         if (branch.startsWith("-edge") && branch.length() >= 5) {
             name = name + " " + branch.substring(1, 2).toUpperCase(Locale.ROOT) + branch.substring(2, 5);
         }
-        else if (isCommunityEdition()) {
-            name = name + " " + ConfigHandler.COMMUNITY_EDITION;
-        }
 
         return name;
     }
@@ -154,16 +150,8 @@ public class VersionUtils {
         return true;
     }
 
-    public static boolean isCommunityEdition() {
-        return !isBranch("edge") && !isBranch("serverprotect") && !validDonationKey();
-    }
-
     public static boolean isBranch(String branch) {
         return ConfigHandler.EDITION_BRANCH.contains("-" + branch);
-    }
-
-    public static boolean validDonationKey() {
-        return NetworkHandler.donationKey() != null;
     }
 
     public static String getBranch() {

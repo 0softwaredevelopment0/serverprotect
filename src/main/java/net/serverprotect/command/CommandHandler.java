@@ -5,14 +5,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.bukkit.command.CommandSender;
 
-import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.listener.channel.PluginChannelHandshakeListener;
 import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.utility.Chat;
 import net.serverprotect.utility.Color;
 import net.serverprotect.utility.Extensions;
-import net.serverprotect.utility.VersionUtils;
 import net.serverprotect.utility.ErrorReporter;
 
 public class CommandHandler {
@@ -137,12 +135,7 @@ public class CommandHandler {
                 GiveCommand.runCommand(user, commandName, permission, argumentArray);
             }
             else if (corecommand.equals("migrate-db")) {
-                if (!VersionUtils.validDonationKey()) {
-                    Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DONATION_KEY_REQUIRED));
-                }
-                else {
-                    Extensions.runDatabaseMigration(corecommand, user, argumentArray);
-                }
+                Extensions.runDatabaseMigration(corecommand, user, argumentArray);
             }
             else {
                 Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_NOT_FOUND, Color.WHITE, "/co " + corecommand));
@@ -151,17 +144,16 @@ public class CommandHandler {
             if (user.isOp() && versionAlert.get(user.getName()) == null) {
                 String latestVersion = NetworkHandler.latestVersion();
                 String latestEdgeVersion = NetworkHandler.latestEdgeVersion();
-                boolean communityEdition = VersionUtils.isCommunityEdition();
-                if (latestVersion != null || (latestEdgeVersion != null && !communityEdition)) {
+                if (latestVersion != null || latestEdgeVersion != null) {
                     versionAlert.put(user.getName(), true);
                     class updateAlert implements Runnable {
                         @Override
                         public void run() {
                             try {
                                 Thread.sleep(5000);
-                                Chat.sendMessage(user, Color.WHITE + "----- " + Color.DARK_AQUA + Phrase.build(Phrase.UPDATE_HEADER, "ServerProtect" + (communityEdition ? " " + ConfigHandler.COMMUNITY_EDITION : "")) + Color.WHITE + " -----");
+                                Chat.sendMessage(user, Color.WHITE + "----- " + Color.DARK_AQUA + Phrase.build(Phrase.UPDATE_HEADER, "ServerProtect") + Color.WHITE + " -----");
                                 if (latestVersion != null) {
-                                    Chat.sendMessage(user, Color.DARK_AQUA + Phrase.build(Phrase.UPDATE_NOTICE, Color.WHITE, "ServerProtect CE v" + latestVersion));
+                                    Chat.sendMessage(user, Color.DARK_AQUA + Phrase.build(Phrase.UPDATE_NOTICE, Color.WHITE, "ServerProtect v" + latestVersion));
                                     Chat.sendMessage(user, Color.DARK_AQUA + Phrase.build(Phrase.LINK_DOWNLOAD, Color.WHITE, "www.serverprotect.net/download/"));
                                 }
                                 else {

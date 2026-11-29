@@ -39,7 +39,7 @@ public final class ErrorReporter {
 
     private static final Pattern URI_PATTERN = Pattern.compile("(?:[a-zA-Z][a-zA-Z0-9+.-]*+:)++//[^\\s\"<>]++");
     private static final Pattern SECRET_PATTERN = Pattern.compile(
-            "(?i)([\"']?)\\b(password|passwd|pwd|token|secret|(?:api[-_]?|auth[-_]?|access[-_]?|private[-_]?|donation[-_]?)?key)\\1\\s*([=:])\\s*"
+            "(?i)([\"']?)\\b(password|passwd|pwd|token|secret|(?:api[-_]?|auth[-_]?|access[-_]?|private[-_]?)?key)\\1\\s*([=:])\\s*"
                     + "(?:\"(?:\\\\[\\s\\S]?|[^\"\\\\])*+\"?|'(?:\\\\[\\s\\S]?|''|[^'\\\\])*+'?|[^\\s,&;]+)");
     private static final Pattern IDENTITY_HASH_PATTERN = Pattern.compile("@[0-9a-fA-F]{4,16}");
     private static final Pattern UUID_PATTERN = Pattern.compile("\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\b");

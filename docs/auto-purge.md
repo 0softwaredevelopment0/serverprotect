@@ -2,8 +2,6 @@
 
 Automatic purging removes old ServerProtect data on a daily schedule, helping keep database growth under control without requiring manual `/co purge` runs.
 
-> **Note:** Automatic purging is not enabled by default. This feature is exclusive to ServerProtect 24.0+ [Patreon builds](https://patreon.com/serverprotect).
-
 ## Configuration
 
 To enable automatic purging, set `auto-purge` in `config.toml` to the amount of data you want to keep:
@@ -39,7 +37,6 @@ ClickHouse rejects automatic and manual purges while `database-lock` is disabled
 
 ## Important Notes
 
-* **Patreon exclusive:** Only available in ServerProtect 24.0+ [Patreon builds](http://patreon.com/serverprotect)
 * **Not enabled by default:** Set `auto-purge` in `config.toml` to enable automatic purging
 * **Background cleanup:** Automatic purging is designed to run while the server remains usable
 
@@ -71,6 +68,5 @@ Use `/co status` to see how many rows have been automatically purged since the l
 
 **Automatic purging won't start:**
 
-* Verify you're using a ServerProtect 24.0+ [Patreon build](http://patreon.com/serverprotect)
 * Verify `auto-purge` is set to a valid value of at least `30d`
 * Check the server console for automatic purge scheduling messages

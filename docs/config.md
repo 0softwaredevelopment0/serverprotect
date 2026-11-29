@@ -17,7 +17,7 @@ New installations use embedded DuckDB by default. Upgrading an existing SQLite o
 
 The server downloads the DuckDB JDBC driver automatically as a plugin library, while the ClickHouse JDBC driver is packaged inside ServerProtect; neither requires manual driver installation. DuckDB includes its database engine, while ClickHouse requires a separate server.
 
-Changing `database-type` selects a separate dataset; it does not copy existing data. ServerProtect 23.0+ Patreon builds can migrate between SQLite and MySQL; any migration involving DuckDB or ClickHouse requires ServerProtect 25.0+. The target namespace must contain no ServerProtect data; DuckDB requires a new target file, and `database-lock` must remain enabled. See the [database migration guide](/database-migration/) for preparation and switchover instructions.
+Changing `database-type` selects a separate dataset; it does not copy existing data. ServerProtect can migrate between SQLite and MySQL; any migration involving DuckDB or ClickHouse requires ServerProtect 25.0+. The target namespace must contain no ServerProtect data; DuckDB requires a new target file, and `database-lock` must remain enabled. See the [database migration guide](/database-migration/) for preparation and switchover instructions.
 
 ### DuckDB
 

@@ -46,10 +46,6 @@ Maven:
 </dependency>
 ```
 
-## Donation Keys
-
-To support the project and obtain a donation key, visit [serverprotect.net/donate](https://serverprotect.net/donate/).
-
 ## Other Plugins
 
 * DarkerNights: [spigotmc.org/resources/darkernights.87814](https://www.spigotmc.org/resources/darkernights.87814/)

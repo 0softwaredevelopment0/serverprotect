@@ -160,7 +160,7 @@ By default, migration validates all table statistics and compares approximately 
 
 The target namespace must contain no ServerProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, ServerProtect automatically updates `database-type` in `config.toml` before queued writes resume.
 
-> **Note:** Migrations between SQLite and MySQL require a ServerProtect 23.0+ Patreon build. Any migration involving DuckDB or ClickHouse requires ServerProtect 25.0+.
+> **Note:** Migrations involving DuckDB or ClickHouse require ServerProtect 25.0+.
 
 For complete migration instructions, safety guidelines, and troubleshooting information, see the [Database Migration documentation](/database-migration/).
 

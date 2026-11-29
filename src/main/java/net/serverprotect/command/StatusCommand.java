@@ -20,7 +20,6 @@ import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.utility.Chat;
 import net.serverprotect.utility.Color;
 import net.serverprotect.utility.SystemUtils;
-import net.serverprotect.utility.VersionUtils;
 import net.serverprotect.utility.ErrorReporter;
 
 public class StatusCommand {
@@ -53,21 +52,13 @@ public class StatusCommand {
                 if (latestVersion != null) {
                     versionCheck = " (" + Phrase.build(Phrase.LATEST_VERSION, "v" + latestVersion) + ")";
                 }
-                else if (latestEdgeVersion != null && !VersionUtils.isCommunityEdition()) {
+                else if (latestEdgeVersion != null) {
                     versionCheck = " (" + Phrase.build(Phrase.LATEST_VERSION, "v" + latestEdgeVersion) + ")";
                 }
             }
 
-            Chat.sendMessage(player, Color.WHITE + "----- " + Color.DARK_AQUA + "ServerProtect" + (VersionUtils.isCommunityEdition() ? " " + ConfigHandler.COMMUNITY_EDITION : "") + Color.WHITE + " -----");
+            Chat.sendMessage(player, Color.WHITE + "----- " + Color.DARK_AQUA + "ServerProtect" + Color.WHITE + " -----");
             Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.STATUS_VERSION, Color.WHITE, ConfigHandler.EDITION_NAME + " v" + description.getVersion() + ".") + versionCheck);
-
-            String donationKey = NetworkHandler.donationKey();
-            if (donationKey != null) {
-                Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.STATUS_LICENSE, Color.WHITE, Phrase.build(Phrase.VALID_DONATION_KEY)) + " (" + donationKey + ")");
-            }
-            else {
-                Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.STATUS_LICENSE, Color.WHITE, Phrase.build(Phrase.INVALID_DONATION_KEY)) + Color.GREY + Color.ITALIC + " (" + Phrase.build(Phrase.CHECK_CONFIG) + ")");
-            }
 
             String firstVersion = ConfigHandler.databaseType.isClickHouse() ? "" : Patch.getFirstVersion();
             if (firstVersion.length() > 0) {

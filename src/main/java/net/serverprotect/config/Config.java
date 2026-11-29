@@ -20,7 +20,6 @@ import org.bukkit.World;
 import net.serverprotect.ServerProtect;
 import net.serverprotect.consumer.Consumer;
 import net.serverprotect.thread.Scheduler;
-import net.serverprotect.utility.VersionUtils;
 
 public class Config {
 
@@ -34,7 +33,6 @@ public class Config {
     private final HashMap<String, String> config;
     private Config defaults;
 
-    public String DONATION_KEY;
     public volatile String DATABASE_TYPE;
     public String CLICKHOUSE_HOST;
     public String CLICKHOUSE_DATABASE;
@@ -114,7 +112,6 @@ public class Config {
     public int MAX_RADIUS;
 
     static {
-        DEFAULT_VALUES.put("donation-key", "");
         DEFAULT_VALUES.put("database-type", "duckdb");
         DEFAULT_VALUES.put("table-prefix", "co_");
         DEFAULT_VALUES.put("mysql-host", "127.0.0.1");
@@ -177,7 +174,6 @@ public class Config {
         DEFAULT_VALUES.put("username-changes", "true");
         DEFAULT_VALUES.put("worldedit", "true");
 
-        HEADERS.put("donation-key", new String[] { "# ServerProtect is donationware. Obtain a donation key from serverprotect.net/donate/" });
         HEADERS.put("database-type", new String[] { "# Database engine used by ServerProtect. Valid values are duckdb, clickhouse, sqlite, and mysql.", "# Run /co reload or restart the server after changing the database engine or connection target." });
         HEADERS.put("mysql-host", new String[] { "# Connection settings for MySQL." });
         HEADERS.put("clickhouse-host", new String[] { "# Connection settings for ClickHouse 26.1 or newer.", "# The configured database must already exist; ServerProtect creates its prefixed tables and views.", "# Multiple writers require database-lock disabled, the same version and prefix, separate data directories, and direct connections to one physical server.", "# Keep writer clocks synchronized; a shared prefix is one logical namespace for worlds and players.", "# Do not reassign usernames, and record UUID-bearing logins before UUID-less activity under a changed name.", "# Stop every writer before migration or purge; purge requires database-lock on the remaining server.", "# Replicated, distributed, and load-balanced independent ClickHouse nodes are unsupported." });
@@ -241,7 +237,6 @@ public class Config {
         this.NETWORK_DEBUG = this.getBoolean("network-debug", false);
         this.UNKNOWN_LOGGING = this.getBoolean("unknown-logging", false);
         this.MAXIMUM_POOL_SIZE = this.getInt("maximum-pool-size", 10);
-        this.DONATION_KEY = this.getString("donation-key");
         this.DATABASE_TYPE = this.getString("database-type");
         this.CLICKHOUSE_HOST = this.getString("clickhouse-host");
         int clickHousePort = this.getInt("clickhouse-port", 8123);
@@ -548,7 +543,7 @@ public class Config {
 
         for (Map.Entry<String, String> entry : DEFAULT_VALUES.entrySet()) {
             String key = entry.getKey();
-            if (this.config.get(key) != null || key.equals("auto-purge") && VersionUtils.isCommunityEdition()) {
+            if (this.config.get(key) != null) {
                 continue;
             }
 

@@ -48,9 +48,8 @@ public class PluginInitializationService {
         // Load language phrases
         Language.loadPhrases();
 
-        // Capture primary-thread server port and cached license before startup checks
+        // Capture primary-thread server port before startup checks
         NetworkHandler.setServerPort(plugin.getServer().getPort());
-        NetworkHandler.loadCachedLicense();
 
         // Perform version checks
         boolean start = VersionCheckService.performVersionChecks();

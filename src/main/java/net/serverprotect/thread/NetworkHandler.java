@@ -25,7 +25,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -50,11 +49,8 @@ public class NetworkHandler implements Runnable {
     private static final int MAX_HTTP_REDIRECTS = 5;
     private static final Pattern VERSION_BASE_PATTERN = Pattern.compile("^\\d+(?:\\.\\d+)+$");
     private static final Object LOCK = new Object();
-    private static final Object LICENSE_LOCK = new Object();
-    private static final AtomicLong LICENSE_EPOCH = new AtomicLong();
     private static final Map<Thread, NetworkHandler> ACTIVE_HANDLERS = new IdentityHashMap<>();
 
-    private static volatile String licenseBaseUrl = "https://serverprotect.net/license/";
     private static volatile String translateUrl = "https://serverprotect.net/translate/";
     private static volatile String updateVersionUrl = "https://update.serverprotect.net/version/";
     private static volatile String updateEdgeVersionUrl = "https://update.serverprotect.net/version-edge/";
@@ -67,7 +63,6 @@ public class NetworkHandler implements Runnable {
     private volatile boolean sleeping = false;
     private static volatile String latestVersion = null;
     private static volatile String latestEdgeVersion = null;
-    private static volatile String donationKey = null;
     private static volatile int serverPort = 0;
 
     public NetworkHandler(boolean startup, boolean background) {
@@ -214,68 +209,8 @@ public class NetworkHandler implements Runnable {
         return latestEdgeVersion;
     }
 
-    public static String donationKey() {
-        return donationKey;
-    }
-
     public static void setServerPort(int port) {
         serverPort = port;
-    }
-
-    public static void loadCachedLicense() {
-        synchronized (LICENSE_LOCK) {
-            if (donationKey != null) {
-                return;
-            }
-            Path licensePath = Paths.get(ConfigHandler.path + ".license");
-            if (Files.isReadable(licensePath)) {
-                try {
-                    String cached = readLicenseFile(licensePath);
-                    if (cached != null) {
-                        donationKey = cached;
-                    }
-                }
-                catch (Exception e) {
-                    // Ignore unreadable cached license during early startup
-                }
-            }
-        }
-    }
-
-    static void setEndpointsForTesting(String licenseBase, String translate, String updateVersion, String updateEdgeVersion, String statsBase) {
-        licenseBaseUrl = licenseBase;
-        translateUrl = translate;
-        updateVersionUrl = updateVersion;
-        updateEdgeVersionUrl = updateEdgeVersion;
-        statsBaseUrl = statsBase;
-    }
-
-    static void resetEndpoints() {
-        licenseBaseUrl = "https://serverprotect.net/license/";
-        translateUrl = "https://serverprotect.net/translate/";
-        updateVersionUrl = "https://update.serverprotect.net/version/";
-        updateEdgeVersionUrl = "https://update.serverprotect.net/version-edge/";
-        statsBaseUrl = "https://stats.serverprotect.net/u/?data=";
-    }
-
-    static void resetStateForTesting() {
-        LICENSE_EPOCH.incrementAndGet();
-        latestVersion = null;
-        latestEdgeVersion = null;
-        donationKey = null;
-        serverPort = 0;
-        resetEndpoints();
-    }
-
-    private static String readLicenseFile(Path licensePath) throws IOException {
-        List<String> licenseFile = Files.readAllLines(licensePath, StandardCharsets.UTF_8);
-        if (licenseFile.size() == 1) {
-            String value = licenseFile.get(0);
-            if (value != null && value.length() == 8 && value.matches("^[A-Z0-9]+$")) {
-                return value;
-            }
-        }
-        return null;
     }
 
     private static final class HttpResult {
@@ -419,97 +354,6 @@ public class NetworkHandler implements Runnable {
         try {
             if (isAborted() || !ConfigHandler.serverRunning) {
                 return;
-            }
-            try {
-                final long licenseEpoch;
-                final String keyConfig;
-                synchronized (LICENSE_LOCK) {
-                    licenseEpoch = LICENSE_EPOCH.incrementAndGet();
-                    String rawKey = Config.getGlobal().DONATION_KEY;
-                    keyConfig = rawKey == null ? "" : rawKey.trim();
-                }
-
-                boolean keyValidated = true;
-                String resolvedKey = null;
-                if (keyConfig.length() > 0) {
-                    String encodedKey = URLEncoder.encode(keyConfig, StandardCharsets.UTF_8).replace("+", "%20");
-                    HttpResult result = executeHttpRequest(licenseBaseUrl + encodedKey, "GET", "ServerProtect", null, null, false);
-                    if (result.status == HttpURLConnection.HTTP_OK) {
-                        String response = result.body;
-                        if (response != null && response.length() > 0) {
-                            String[] remoteKey = response.replaceAll("[^a-zA-Z0-9;]", "").split(";");
-                            if (remoteKey.length > 1 && remoteKey[1].equals("1") && remoteKey[0].length() == 8) {
-                                resolvedKey = remoteKey[0];
-                            }
-                            else if (remoteKey.length > 1) {
-                                resolvedKey = null;
-                            }
-                            else {
-                                keyValidated = false;
-                            }
-                        }
-                        else {
-                            keyValidated = false;
-                        }
-                    }
-                    else {
-                        keyValidated = false;
-                    }
-                }
-
-                if (isAborted() || !ConfigHandler.serverRunning) {
-                    return;
-                }
-
-                try {
-                    synchronized (LICENSE_LOCK) {
-                        if (LICENSE_EPOCH.get() != licenseEpoch || isAborted() || !ConfigHandler.serverRunning) {
-                            return;
-                        }
-                        Path licensePath = Paths.get(ConfigHandler.path + ".license");
-                        if (keyValidated && resolvedKey == null) {
-                            donationKey = null;
-                            if (keyConfig.length() > 0) {
-                                Chat.console(Phrase.build(Phrase.INVALID_DONATION_KEY) + " " + Phrase.build(Phrase.CHECK_CONFIG) + ".");
-                            }
-                            if (!isAborted() && ConfigHandler.serverRunning) {
-                                DatabaseConfigWriter.writeAtomically(licensePath, new byte[0]);
-                            }
-                        }
-                        else if (keyValidated) {
-                            donationKey = resolvedKey;
-                            if (!isAborted() && ConfigHandler.serverRunning) {
-                                DatabaseConfigWriter.writeAtomically(licensePath, resolvedKey.getBytes(StandardCharsets.UTF_8));
-                            }
-                        }
-                        else if (Files.isReadable(licensePath)) {
-                            donationKey = readLicenseFile(licensePath);
-                        }
-                        else {
-                            donationKey = null;
-                        }
-                    }
-                }
-                catch (ClosedByInterruptException e) {
-                    return;
-                }
-                catch (Exception e) {
-                    if (isAborted()) {
-                        return;
-                    }
-                    ErrorReporter.report(e);
-                }
-            }
-            catch (Exception e) {
-                // Unable to connect to serverprotect.net
-            }
-
-            if (isAborted() || !ConfigHandler.serverRunning) {
-                return;
-            }
-
-            if (donationKey != null) {
-                // valid donation key, continue initialization
             }
 
             if (translate) {
@@ -762,8 +606,7 @@ public class NetworkHandler implements Runnable {
                 try {
                     /* Stat gathering */
                     int port = serverPort;
-                    String currentKey = donationKey;
-                    String stats = port + ":" + (currentKey != null ? currentKey : "") + ":" + version + ConfigHandler.EDITION_BRANCH;
+                    String stats = port + ":" + version + ConfigHandler.EDITION_BRANCH;
                     String encodedStats = URLEncoder.encode(stats, StandardCharsets.UTF_8);
                     executeHttpRequest(statsBaseUrl + encodedStats, "GET", "ServerProtect", null, null, false);
                 }
