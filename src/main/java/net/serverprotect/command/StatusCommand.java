@@ -149,7 +149,6 @@ public class StatusCommand {
             }
 
             Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.LINK_DISCORD, Color.WHITE, "www.serverprotect.net/discord/"));
-            Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.LINK_PATREON, Color.WHITE, "www.patreon.com/serverprotect/"));
         }
         catch (Exception e) {
             ErrorReporter.report(e);

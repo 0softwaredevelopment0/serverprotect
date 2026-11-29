@@ -154,7 +154,6 @@ public class Language {
         phrases.put(Phrase.LATEST_VERSION, "Latest Version: {0}");
         phrases.put(Phrase.LINK_DISCORD, "Discord: {0}");
         phrases.put(Phrase.LINK_DOWNLOAD, "Download: {0}");
-        phrases.put(Phrase.LINK_PATREON, "Patreon: {0}");
         phrases.put(Phrase.LINK_WIKI_BLOCK, "Block Names: {0}");
         phrases.put(Phrase.LINK_WIKI_ENTITY, "Entity Names: {0}");
         phrases.put(Phrase.LOGGING_ITEMS, "{0} items left to log. Please wait...");

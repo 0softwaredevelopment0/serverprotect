@@ -104,7 +104,6 @@ INVALID_WORLD = "Пожалуйста, укажите существующий �
 LATEST_VERSION = "Последняя версия: {0}"
 LINK_DISCORD = "Discord: {0}"
 LINK_DOWNLOAD = "Скачать: {0}"
-LINK_PATREON = "Patreon: {0}"
 LINK_WIKI_BLOCK = "Названия блоков: {0}"
 LINK_WIKI_ENTITY = "Названия сущностей: {0}"
 LOGGING_ITEMS = "Осталось записать предметов: {0}. Пожалуйста, подождите..."

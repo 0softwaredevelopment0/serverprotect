@@ -48,7 +48,6 @@ Maven:
 ## Other Plugins
 
 * DarkerNights: [spigotmc.org/resources/darkernights.87814](https://www.spigotmc.org/resources/darkernights.87814/)
-* TransitTubes: [patreon.com/posts/75731668](https://www.patreon.com/posts/75731668)
 
 ## Video Tutorial
 
