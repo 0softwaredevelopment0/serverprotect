@@ -15,7 +15,6 @@ ServerProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/
 | Quick Links |  |
 | --- | --- |
 | ServerProtect Discord: | [discord.gg/b4DZ4jy](https://discord.gg/b4DZ4jy) |
-| ServerProtect Patreon: | [patreon.com/serverprotect](https://www.patreon.com/serverprotect) |
 | ServerProtect Documentation: | [docs.serverprotect.net](https://docs.serverprotect.net) |
 | Downloads for MC 1.14 - 26.3: | [serverprotect.net/latest](https://serverprotect.net/latest/) |
 | Downloads for MC 1.8 - 1.12: | [serverprotect.net/legacy](https://serverprotect.net/legacy/) |
@@ -175,9 +174,6 @@ https://github.com/0softwaredevelopment0/serverprotect/issues
 
 **Discord**  
 Join us on Discord: https://discord.gg/b4DZ4jy
-
-**Donate**  
-Enjoy using ServerProtect and want to show your support? [Join our Patreon!](https://www.patreon.com/serverprotect)
 
 **Sponsors**  
 Thanks to [HostHorde](https://www.hosthorde.com) for sponsoring ServerProtect!
