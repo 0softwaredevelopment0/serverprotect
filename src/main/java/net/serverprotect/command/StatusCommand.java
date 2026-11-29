@@ -148,7 +148,7 @@ public class StatusCommand {
                 ErrorReporter.report(e);
             }
 
-            Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.LINK_DISCORD, Color.WHITE, "www.serverprotect.net/discord/"));
+            Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.LINK_DISCORD, Color.WHITE, Config.getGlobal().DISCORD_LINK));
         }
         catch (Exception e) {
             ErrorReporter.report(e);
