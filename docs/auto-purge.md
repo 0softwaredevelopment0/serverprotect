@@ -6,21 +6,21 @@ Automatic purging removes old ServerProtect data on a daily schedule, helping ke
 
 ## Configuration
 
-To enable automatic purging, set `auto-purge` in `config.yml` to the amount of data you want to keep:
+To enable automatic purging, set `auto-purge` in `config.toml` to the amount of data you want to keep:
 
-```yaml
-auto-purge: 180d
+```toml
+auto-purge = "180d"
 ```
 
 This example keeps the most recent 180 days of ServerProtect data and automatically removes older data.
 
-Supported values use the same style as ServerProtect command times, such as `30d`, `12w`, or `6mo`. The minimum automatic purge value is `30d`. Set `auto-purge: false` to disable automatic purging.
+Supported values use the same style as ServerProtect command times, such as `30d`, `12w`, or `6mo`. The minimum automatic purge value is `30d`. Set `auto-purge = false` to disable automatic purging.
 
 ## Schedule
 
 Automatic purging runs once per day using your server's local time. By default, it runs at midnight.
 
-To change the daily runtime, manually add `auto-purge-time: 03:30` to `config.yml`.<br>
+To change the daily runtime, manually add `auto-purge-time = "03:30"` to `config.toml`.<br>
 Use 24-hour `HH:mm` server time.
 
 After changing `auto-purge` or `auto-purge-time`, use `/co reload` or restart the server. Changes apply to the next scheduled run.
@@ -40,7 +40,7 @@ ClickHouse rejects automatic and manual purges while `database-lock` is disabled
 ## Important Notes
 
 * **Patreon exclusive:** Only available in ServerProtect 24.0+ [Patreon builds](http://patreon.com/serverprotect)
-* **Not enabled by default:** Set `auto-purge` in `config.yml` to enable automatic purging
+* **Not enabled by default:** Set `auto-purge` in `config.toml` to enable automatic purging
 * **Background cleanup:** Automatic purging is designed to run while the server remains usable
 
 ## Existing Databases

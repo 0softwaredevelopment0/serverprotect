@@ -106,7 +106,7 @@ public class ConfigHandler {
     public static final String COMMUNITY_EDITION = "Community Edition";
     public static final String JAVA_VERSION = "25.0";
     public static final String MINECRAFT_VERSION = "1.16.5";
-    public static final String PATCH_VERSION = "26.0.1";
+    public static final String PATCH_VERSION = "27.0.0";
     private static final String DEFAULT_SQLITE_DATABASE = "database.db";
     private static final Pattern TABLE_PREFIX_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     public static String path = "plugins/ServerProtect/";
@@ -628,6 +628,7 @@ public class ConfigHandler {
 
     private static void loadConfig() throws Exception {
         File configFolder = new File(ConfigHandler.path);
+        ConfigMigration.migrate(configFolder);
         File configFile = new File(configFolder, ConfigFile.CONFIG);
         File[] existingFiles = configFolder.listFiles();
         duckDBFallbackAllowed = !configFile.exists() && (!configFolder.exists() || (existingFiles != null && existingFiles.length == 0));

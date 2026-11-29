@@ -1,6 +1,6 @@
 # Languages
 
-Language codes can be entered in `config.yml` for automatic online translation.
+Language codes can be entered in `config.toml` for automatic online translation.
 
 ---
 

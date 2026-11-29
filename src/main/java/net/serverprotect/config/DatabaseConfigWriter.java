@@ -111,7 +111,7 @@ public final class DatabaseConfigWriter {
             }
 
             String line = content.substring(offset, lineEnd);
-            String replaced = replaceScalar(line, "database-type", databaseType);
+            String replaced = replaceScalar(line, "database-type", "\"" + databaseType + "\"");
             if (replaced != null) {
                 foundDatabaseType = true;
                 updated.append(replaced);
@@ -128,7 +128,7 @@ public final class DatabaseConfigWriter {
             if (updated.length() > firstLineStart && updated.charAt(updated.length() - 1) != '\n' && updated.charAt(updated.length() - 1) != '\r') {
                 updated.append(lineSeparator);
             }
-            updated.append("database-type: ").append(databaseType);
+            updated.append("database-type = ").append(ConfigFile.toTomlValue(databaseType));
             if (terminalLineSeparator) {
                 updated.append(lineSeparator);
             }
@@ -145,12 +145,12 @@ public final class DatabaseConfigWriter {
             return null;
         }
 
-        int colon = line.indexOf(':', first);
-        if (colon < 0 || !line.substring(first, colon).trim().equalsIgnoreCase(expectedKey)) {
+        int separator = line.indexOf('=', first);
+        if (separator < 0 || !line.substring(first, separator).trim().equalsIgnoreCase(expectedKey)) {
             return null;
         }
 
-        int valueStart = colon + 1;
+        int valueStart = separator + 1;
         while (valueStart < line.length() && Character.isWhitespace(line.charAt(valueStart))) {
             valueStart++;
         }
@@ -161,11 +161,12 @@ public final class DatabaseConfigWriter {
         }
 
         String replacement = value;
-        if (valueStart < valueEnd && (line.charAt(valueStart) == '\'' || line.charAt(valueStart) == '"')) {
+        boolean literal = value.length() >= 2 && (value.charAt(0) == '"' || value.charAt(0) == '\'') && value.charAt(value.length() - 1) == value.charAt(0);
+        if (!literal && valueStart < valueEnd && (line.charAt(valueStart) == '\'' || line.charAt(valueStart) == '"')) {
             char quote = line.charAt(valueStart);
             replacement = quote + value + quote;
         }
-        String whitespace = line.substring(colon + 1, valueStart);
+        String whitespace = line.substring(separator + 1, valueStart);
         if (whitespace.isEmpty()) {
             whitespace = " ";
         }
@@ -173,7 +174,7 @@ public final class DatabaseConfigWriter {
         if (comment == valueStart && suffix.startsWith("#")) {
             suffix = " " + suffix;
         }
-        return line.substring(0, colon + 1) + whitespace + replacement + suffix;
+        return line.substring(0, separator + 1) + whitespace + replacement + suffix;
     }
 
     static int findComment(String line, int start) {

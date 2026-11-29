@@ -444,7 +444,7 @@ public class Config {
         }
 
         final File[] worldConfigFiles = configFolder.listFiles(
-                (File file) -> file.isFile() && file.getName().endsWith(".yml") && !file.getName().startsWith("."));
+                (File file) -> file.isFile() && file.getName().endsWith(".toml") && !file.getName().startsWith("."));
         if (worldConfigFiles != null) {
             for (final File worldConfigFile : worldConfigFiles) {
                 final String name = worldConfigFile.getName();
@@ -452,7 +452,7 @@ public class Config {
                     continue;
                 }
 
-                map.put(name.substring(0, name.length() - ".yml".length()), Files.readAllBytes(worldConfigFile.toPath()));
+                map.put(name.substring(0, name.length() - ".toml".length()), Files.readAllBytes(worldConfigFile.toPath()));
             }
         }
 
@@ -565,7 +565,7 @@ public class Config {
                 }
             }
 
-            additions.append(key).append(": ").append(defaultValue).append(LINE_SEPARATOR);
+            additions.append(key).append(" = ").append(ConfigFile.toTomlValue(defaultValue)).append(LINE_SEPARATOR);
         }
 
         if (additions.length() > 0) {

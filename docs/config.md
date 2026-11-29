@@ -1,6 +1,8 @@
 # Configuration
 
-The ServerProtect configuration file can be found within the ServerProtect folder, at `config.yml`.
+The ServerProtect configuration file can be found within the ServerProtect folder, at `config.toml`.
+
+On startup, ServerProtect converts legacy `config.yml`, `language.yml`, and per-world `.yml` configuration files to TOML and removes the legacy files after a successful conversion.
 
 ## Database Storage
 
@@ -21,30 +23,30 @@ Changing `database-type` selects a separate dataset; it does not copy existing d
 
 The default settings are suitable for most servers:
 
-```yaml
-database-type: duckdb
-duckdb-memory-limit: 512MB
-duckdb-threads: 3
-duckdb-max-temp-directory-size: 10GB
+```toml
+database-type = "duckdb"
+duckdb-memory-limit = "512MB"
+duckdb-threads = 3
+duckdb-max-temp-directory-size = "10GB"
 ```
 
 DuckDB stores its data in `plugins/ServerProtect/database.duckdb`; ServerProtect manages it directly, so no DuckDB service is needed. `duckdb-memory-limit` controls the buffer manager, although total native memory can be higher, and `duckdb-threads` limits query threads. `duckdb-max-temp-directory-size` caps spill data without preallocating space or limiting the database file itself. Queries that exceed both memory and available spill space can fail.
 
-On a pristine installation where the ServerProtect data folder contains no existing files, ServerProtect verifies that DuckDB's native library can run before creating the database file. If the operating system, architecture, or native runtime is incompatible, ServerProtect records `database-type: sqlite` in the generated `config.yml`, logs a warning, and starts with SQLite instead. Existing or preconfigured installations and explicitly configured DuckDB databases never fall back automatically; an initialization error stops database startup so ServerProtect cannot silently open a separate empty history.
+On a pristine installation where the ServerProtect data folder contains no existing files, ServerProtect verifies that DuckDB's native library can run before creating the database file. If the operating system, architecture, or native runtime is incompatible, ServerProtect records `database-type = "sqlite"` in the generated `config.toml`, logs a warning, and starts with SQLite instead. Existing or preconfigured installations and explicitly configured DuckDB databases never fall back automatically; an initialization error stops database startup so ServerProtect cannot silently open a separate empty history.
 
 ### ClickHouse
 
 Configure the ClickHouse HTTP endpoint and credentials before selecting it:
 
-```yaml
-database-type: clickhouse
-table-prefix: co_
-clickhouse-host: 127.0.0.1
-clickhouse-port: 8123
-clickhouse-database: default
-clickhouse-username: default
-clickhouse-password: ""
-clickhouse-tls: false
+```toml
+database-type = "clickhouse"
+table-prefix = "co_"
+clickhouse-host = "127.0.0.1"
+clickhouse-port = 8123
+clickhouse-database = "default"
+clickhouse-username = "default"
+clickhouse-password = ""
+clickhouse-tls = false
 ```
 
 Create the configured database first with a database engine that provides persistent UUID-backed table identities. `Atomic` is the normal choice for self-hosted ClickHouse and is the default there; for example, `CREATE DATABASE serverprotect ENGINE = Atomic`. ServerProtect checks this capability before creating any tables, then creates and validates its prefixed tables and views. The account needs permission to read `system.databases` and `system.tables`, create and read/write the ServerProtect objects, run mutations and partition drops, and drop or truncate purge-target tables. Server-wide database-creation permission is not required; `#optimize` additionally requires table optimization permission.
@@ -61,15 +63,15 @@ If an interrupted schema upgrade cannot resume from the original installation, f
 
 If you'd like to modify the logging settings for a specific world, simply do the following:
 
-1. Copy the config.yml file to the name of the world (e.g. world_nether.yml)
+1. Copy the config.toml file to the name of the world (e.g. world_nether.toml)
 2. In the new file, modify the logging settings as desired.
 3. Either restart your server, or type "/co reload" in-game.
 
-Secondary configuration files override the value specified in config.yml. If you leave an option out of a secondary configuration file, then the option specified in config.yml will be used.
+Secondary configuration files override the value specified in config.toml. If you leave an option out of a secondary configuration file, then the option specified in config.toml will be used.
 
 #### Examples
-* If you'd like to disable all logging for the End, copy the `config.yml` file to `world_the_end.yml` (matching the folder name for the world). Then, simply disable all logging options within the new file.
-* If you just want to disable entity death logging in the Nether, but keep all other logging options the same, simply create a file named `world_nether.yml` containing the text "rollback-entities: false".
+* If you'd like to disable all logging for the End, copy the `config.toml` file to `world_the_end.toml` (matching the folder name for the world). Then, simply disable all logging options within the new file.
+* If you just want to disable entity death logging in the Nether, but keep all other logging options the same, simply create a file named `world_nether.toml` containing the text "rollback-entities = false".
 
 ## Disabling Logging
 

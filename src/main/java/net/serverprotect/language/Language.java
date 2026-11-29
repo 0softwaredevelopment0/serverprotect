@@ -45,7 +45,7 @@ public class Language {
         phrases.put(Phrase.API_TEST, "API test successful.");
         phrases.put(Phrase.CACHE_ERROR, "WARNING: Error while validating {0} cache.");
         phrases.put(Phrase.CACHE_RELOAD, "Forcing reload of {mapping|world} caches from database.");
-        phrases.put(Phrase.CHECK_CONFIG, "Please check config.yml");
+        phrases.put(Phrase.CHECK_CONFIG, "Please check config.toml");
         phrases.put(Phrase.COMMAND_CONSOLE, "Please run the command from the console.");
         phrases.put(Phrase.COMMAND_NOT_FOUND, "Command \"{0}\" not found.");
         phrases.put(Phrase.COMMAND_THROTTLED, "Please wait a moment and try again.");
@@ -54,7 +54,7 @@ public class Language {
         phrases.put(Phrase.CONTAINER_HEADER, "Container Transactions");
         phrases.put(Phrase.CPU_CORES, "CPU cores.");
         phrases.put(Phrase.DATABASE_BUSY, "Database busy. Please try again later.");
-        phrases.put(Phrase.DATABASE_FALLBACK, "Unable to load {0}. Using {1}; config.yml updated.");
+        phrases.put(Phrase.DATABASE_FALLBACK, "Unable to load {0}. Using {1}; config.toml updated.");
         phrases.put(Phrase.DATABASE_INDEX_ERROR, "Unable to validate database indexes.");
         phrases.put(Phrase.DATABASE_LOCKED_1, "Database locked. Waiting up to 15 seconds...");
         phrases.put(Phrase.DATABASE_LOCKED_2, "Database is already in use. Please try again.");

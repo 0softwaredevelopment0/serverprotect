@@ -91,7 +91,7 @@ packetByteBuf.writeBytes(msgBytes.toByteArray());
 
 ### /co network-debug
 Allows you to debug the networking API if you are registered and have correct permissions.  
-To utilize the command, `network-debug: true` must be set in the ServerProtect `config.yml`.
+To utilize the command, `network-debug = true` must be set in the ServerProtect `config.toml`.
 
 **Example**  
 `/co network-debug <type>`

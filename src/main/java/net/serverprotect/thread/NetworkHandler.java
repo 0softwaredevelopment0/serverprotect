@@ -625,7 +625,7 @@ public class NetworkHandler implements Runnable {
 
                                                     cacheContent.append(Config.LINE_SEPARATOR);
                                                     cacheContent.append(key);
-                                                    cacheContent.append(": ");
+                                                    cacheContent.append(" = ");
                                                     cacheContent.append('"').append(value).append('"');
                                                 }
 

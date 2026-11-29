@@ -36,9 +36,9 @@ public class __2_21_0 {
                 return false;
             }
 
-            ConfigFile.modifyLine("language.yml", "LOOKUP_VIEW_PAGE: \"To view a page, type \\\"{0}\\\".\"", null);
-            ConfigFile.modifyLine("language.yml", "PREVIEW_CONTAINER: \"You can't preview container transactions.\"", null);
-            ConfigFile.sortFile("language.yml");
+            ConfigFile.modifyLine(ConfigFile.LANGUAGE, "LOOKUP_VIEW_PAGE = \"To view a page, type \\\"{0}\\\".\"", null);
+            ConfigFile.modifyLine(ConfigFile.LANGUAGE, "PREVIEW_CONTAINER = \"You can't preview container transactions.\"", null);
+            ConfigFile.sortFile(ConfigFile.LANGUAGE);
         }
         catch (Exception e) {
             ErrorReporter.report(e);

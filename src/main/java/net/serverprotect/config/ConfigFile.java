@@ -30,9 +30,12 @@ import net.serverprotect.utility.ErrorReporter;
 
 public class ConfigFile {
 
-    public static final String CONFIG = "config.yml";
-    public static final String LANGUAGE = "language.yml";
-    public static final String LANGUAGE_CACHE = ".language";
+    public static final String CONFIG = "config.toml";
+    public static final String LANGUAGE = "language.toml";
+    public static final String LANGUAGE_CACHE = ".language.toml";
+    public static final String LEGACY_CONFIG = "config.yml";
+    public static final String LEGACY_LANGUAGE = "language.yml";
+    public static final String LEGACY_LANGUAGE_CACHE = ".language";
 
     public static final Object LANGUAGE_LOCK = new Object();
     private static final AtomicLong LANGUAGE_EPOCH = new AtomicLong();
@@ -90,8 +93,8 @@ public class ConfigFile {
 
     // this function will close in
     public static void load(final InputStream in, final Map<String, String> config, boolean forceCase) throws IOException {
-        try (final InputStream in0 = in) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+        try (final InputStream in0 = in;
+                BufferedReader reader = new BufferedReader(new InputStreamReader(in0, StandardCharsets.UTF_8))) {
             boolean firstLine = true;
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 if (firstLine) {
@@ -105,23 +108,29 @@ public class ConfigFile {
                     continue;
                 }
 
-                final int split = line.indexOf(':');
+                // TOML key/value separator. Bare keys are used by all ServerProtect files.
+                final int split = line.indexOf('=');
 
                 if (split == -1) {
                     continue;
                 }
 
                 String key = line.substring(0, split).trim();
+                if (key.isEmpty()) {
+                    continue;
+                }
+                if (key.length() >= 2 && (key.charAt(0) == '"' || key.charAt(0) == '\'') && key.charAt(key.length() - 1) == key.charAt(0)) {
+                    key = unescapeValue(key, forceCase);
+                }
+
                 String rawValue = line.substring(split + 1);
-                if (!forceCase) {
-                    int valueStart = 0;
-                    while (valueStart < rawValue.length() && Character.isWhitespace(rawValue.charAt(valueStart))) {
-                        valueStart++;
-                    }
-                    int commentIndex = DatabaseConfigWriter.findComment(rawValue, valueStart);
-                    if (commentIndex >= 0) {
-                        rawValue = rawValue.substring(0, commentIndex);
-                    }
+                int valueStart = 0;
+                while (valueStart < rawValue.length() && Character.isWhitespace(rawValue.charAt(valueStart))) {
+                    valueStart++;
+                }
+                int commentIndex = DatabaseConfigWriter.findComment(rawValue, valueStart);
+                if (commentIndex >= 0) {
+                    rawValue = rawValue.substring(0, commentIndex);
                 }
                 String value = unescapeValue(rawValue.trim(), forceCase);
 
@@ -130,8 +139,6 @@ public class ConfigFile {
                 }
                 config.put(key, value);
             }
-
-            reader.close();
         }
     }
 
@@ -217,6 +224,17 @@ public class ConfigFile {
         return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n");
     }
 
+    public static String toTomlValue(String value) {
+        if (value == null) {
+            return "\"\"";
+        }
+        String trimmed = value.trim();
+        if (trimmed.equals("true") || trimmed.equals("false") || trimmed.matches("-?[0-9]+")) {
+            return trimmed;
+        }
+        return "\"" + escapeQuotedValue(value) + "\"";
+    }
+
     public void addMissingOptions(final File file) throws IOException {
         if (file.getName().startsWith(".")) {
             return;
@@ -241,7 +259,7 @@ public class ConfigFile {
 
                 out.append(Config.LINE_SEPARATOR);
                 out.append(key);
-                out.append(": ");
+                out.append(" = ");
                 out.append("\"" + defaultValue + "\"");
             }
 

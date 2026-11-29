@@ -158,7 +158,7 @@ Migrate data from the active database backend to a different backend. This is a 
 
 By default, migration validates all table statistics and compares approximately 1% of each large history table, with full comparisons for small and reference tables. Add `--full-validation` to compare every copied row.
 
-The target namespace must contain no ServerProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, ServerProtect automatically updates `database-type` in `config.yml` before queued writes resume.
+The target namespace must contain no ServerProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, ServerProtect automatically updates `database-type` in `config.toml` before queued writes resume.
 
 > **Note:** Migrations between SQLite and MySQL require a ServerProtect 23.0+ Patreon build. Any migration involving DuckDB or ClickHouse requires ServerProtect 25.0+.
 

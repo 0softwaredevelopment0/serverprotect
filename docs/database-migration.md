@@ -26,8 +26,8 @@ co migrate-db duckdb --full-validation
 
 ## Before You Start
 
-1. Stop the server and make a normal backup of the source database and `config.yml`.
-2. Leave `database-type` set to the source backend and keep `database-lock: true`.
+1. Stop the server and make a normal backup of the source database and `config.toml`.
+2. Leave `database-type` set to the source backend and keep `database-lock = true`.
 3. Configure the target while the server is stopped, then start the server with the source backend still selected. MySQL and ClickHouse connection settings must be loaded before the migration starts.
 4. Use a target namespace that contains no ServerProtect data. Unrelated tables in the same external database are not affected.
 5. Verify that the target has enough storage and that its account has permission to create and modify the required tables.
@@ -46,7 +46,7 @@ Prepare the target as follows:
 
 ## During Migration
 
-ServerProtect pauses database persistence, waits for active database work to finish, and copies data in bounded batches. The console shows a throttled copy progress bar with the number of successfully written records, overall percentage, current table, transfer rate, and estimated copy time remaining. It also reports each non-empty table as its copy completes. Verification, activation, and the automatic `config.yml` update follow the copy, so the ETA does not include those final stages.
+ServerProtect pauses database persistence, waits for active database work to finish, and copies data in bounded batches. The console shows a throttled copy progress bar with the number of successfully written records, overall percentage, current table, transfer rate, and estimated copy time remaining. It also reports each non-empty table as its copy completes. Verification, activation, and the automatic `config.toml` update follow the copy, so the ETA does not include those final stages.
 
 New events logged while migration is running remain in the in-memory consumer queue. After successful activation, they are written to the target; if migration fails and the source is restored, persistence resumes there instead. Queued events are not stored for recovery after a process restart, and database-backed commands may report that the database is busy. Large migrations can take hours and use significant CPU, memory, disk, and network bandwidth, so keep server activity low and do not stop or restart the server until the command reports success or failure.
 
@@ -68,7 +68,7 @@ Source history rows are not deleted or replaced. Migration may update operationa
 
 ## After a Successful Migration
 
-1. ServerProtect atomically changes `database-type` in `config.yml` to the target before queued writes resume. If the legacy `use-mysql` option exists, it is updated at the same time (`true` only for MySQL). Comments and unrelated settings are preserved.
+1. ServerProtect atomically changes `database-type` in `config.toml` to the target before queued writes resume. If the legacy `use-mysql` option exists, it is updated at the same time (`true` only for MySQL). Comments and unrelated settings are preserved.
 2. The running server immediately begins persisting queued and new events to the target. Keep the server in maintenance mode until the restart check below succeeds.
 3. Review the completion message and server log, then test `/co status` and a representative lookup.
 4. Restart once and verify that ServerProtect reconnects to the same target and can still read old and new records. No manual database selector edit is required.
@@ -81,7 +81,7 @@ When a ClickHouse source or target namespace is shared, stop every peer first an
 
 The command does not resume a partial migration. A failed or interrupted attempt can leave rows, schema objects, or allocator state in the target, so clean only the failed target namespace before retrying. For DuckDB, stop the server and remove the failed target file before starting over. Never clean or replace the source database as part of retrying.
 
-If target activation or the atomic `config.yml` update fails after verification, ServerProtect restores the source when possible and does not resume writes on the target. The selector is changed only after the target has initialized successfully, so an interruption before that change restarts on the source, while an interruption after it restarts on the verified target. If neither the target nor source can be initialized, persistence is halted to avoid writing to an unknown database state. Correct the connection or configuration problem and restart the server; any events still queued only in memory cannot survive that restart.
+If target activation or the atomic `config.toml` update fails after verification, ServerProtect restores the source when possible and does not resume writes on the target. The selector is changed only after the target has initialized successfully, so an interruption before that change restarts on the source, while an interruption after it restarts on the verified target. If neither the target nor source can be initialized, persistence is halted to avoid writing to an unknown database state. Correct the connection or configuration problem and restart the server; any events still queued only in memory cannot survive that restart.
 
 ## Troubleshooting
 
@@ -107,7 +107,7 @@ If target activation or the atomic `config.yml` update fails after verification,
 
 ### Automatic Configuration Update Fails
 
-Check that `plugins/ServerProtect/config.yml` is a regular, writable file on a filesystem that supports atomic replacement. ServerProtect reports the migration as failed and restores the source before persistence resumes. The verified target still contains the copied data, so clean only that failed target namespace before retrying; do not manually select it or delete the source.
+Check that `plugins/ServerProtect/config.toml` is a regular, writable file on a filesystem that supports atomic replacement. ServerProtect reports the migration as failed and restores the source before persistence resumes. The verified target still contains the copied data, so clean only that failed target namespace before retrying; do not manually select it or delete the source.
 
 ## Getting Help
 
