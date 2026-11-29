@@ -10,6 +10,7 @@ import io.papermc.paper.plugin.configuration.PluginMeta;
 
 import net.serverprotect.ServerProtect;
 import net.serverprotect.command.PurgeCommand;
+import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.consumer.Consumer;
 import net.serverprotect.language.Language;
@@ -125,7 +126,7 @@ public class PluginInitializationService {
 
         Chat.console("--------------------");
         Chat.console(Phrase.build(Phrase.ENJOY_SERVERPROTECT, pluginMeta.getName()));
-        Chat.console(Phrase.build(Phrase.LINK_DISCORD, "www.serverprotect.net/discord/"));
+        Chat.console(Phrase.build(Phrase.LINK_DISCORD, Config.getGlobal().DISCORD_LINK));
         Chat.console("--------------------");
     }
 
