@@ -62,7 +62,8 @@ public class PluginInitializationService {
             PurgeCommand.resetShutdownCancellation();
             Consumer.initialize();
 
-            // Commands are registered through the Brigadier API by ServerProtectBootstrap
+            // Commands are registered through the Brigadier API by ServerProtectBootstrap,
+            // permissions through PermissionRegistry in ServerProtect#onEnable()
 
             // Ensure data directory exists
             createDataDirectory();
