@@ -12,6 +12,7 @@ ServerProtect is a fast, efficient data logging and anti-griefing tool. Inspect,
 
 ServerProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/ServerProtect), and has been actively developed since early 2012.
 
+**The readme will be fixed soon, there is some links doesn't exists...**
 | Quick Links |  |
 | --- | --- |
 | ServerProtect Discord: | [discord.gg/b4DZ4jy](https://discord.gg/b4DZ4jy) |
