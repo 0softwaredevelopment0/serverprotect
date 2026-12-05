@@ -73,13 +73,14 @@ tasks.withType(Test).configureEach {
     systemProperty 'plugin.version', project.version
 }
 
+def pluginVersion = project.version
 processResources {
     filteringCharset = 'UTF-8'
-    inputs.property('version', project.version)
+    inputs.property('version', pluginVersion)
     inputs.property('branch', releaseBranch)
     inputs.property('duckdbVersion', duckdbVersion)
     filesMatching(['paper-plugin.yml', 'branch.txt', 'duckdb.properties']) {
-        expand(version: project.version, branch: releaseBranch, duckdbVersion: duckdbVersion)
+        expand(version: pluginVersion, branch: releaseBranch, duckdbVersion: duckdbVersion)
     }
 }
 
