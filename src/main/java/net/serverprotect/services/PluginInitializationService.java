@@ -13,6 +13,7 @@ import net.serverprotect.command.PurgeCommand;
 import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.consumer.Consumer;
+import net.serverprotect.database.DuckDBRecovery;
 import net.serverprotect.language.Language;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.listener.ListenerHandler;
@@ -26,6 +27,7 @@ import net.serverprotect.utility.ChatUtils;
 import net.serverprotect.utility.Extensions;
 import net.serverprotect.utility.EntitySpawnTracking;
 import net.serverprotect.utility.ErrorReporter;
+import net.serverprotect.utility.VersionUtils;
 
 /**
  * Service responsible for plugin initialization tasks
@@ -46,22 +48,44 @@ public class PluginInitializationService {
      * @return true if initialization was successful, false otherwise
      */
     public static boolean initializePlugin(ServerProtect plugin) {
-        // Load language phrases
-        Language.loadPhrases();
-
-        // Capture primary-thread server port before startup checks
-        NetworkHandler.setServerPort(plugin.getServer().getPort());
-
-        // Perform version checks
-        boolean start = VersionCheckService.performVersionChecks();
-        if (!start) {
-            return false;
+        ServerProtectRuntime runtime = plugin != null ? plugin.getRuntime() : null;
+        if (runtime == null) {
+            runtime = ServerProtectRuntime.forPlugin(plugin);
         }
 
+        boolean start;
         try {
+            ServerProtectRuntime.bindActive(runtime);
+            ErrorReporter.enable();
+
+            // Load language phrases
+            Language.loadPhrases();
+
+            // Capture primary-thread server port before startup checks
+            NetworkHandler.setServerPort(plugin.getServer().getPort());
+
+            // Perform version checks
+            start = VersionCheckService.performVersionChecks();
+            if (!start) {
+                runtime.markEnableFailed();
+                ErrorReporter.abortOnStartupFailure();
+                ServerProtectRuntime.unbindActive(runtime);
+                return false;
+            }
+
+            if (!runtime.beginEnable()) {
+                runtime.markEnableFailed();
+                ErrorReporter.abortOnStartupFailure();
+                ServerProtectRuntime.unbindActive(runtime);
+                return false;
+            }
+
+            EntitySpawnTracking.clearSession();
+
             // Initialize core components
             PurgeCommand.resetShutdownCancellation();
             Consumer.initialize();
+            DuckDBRecovery.install(runtime);
 
             // Commands are registered through the Brigadier API by ServerProtectBootstrap,
             // permissions through PermissionRegistry in ServerProtect#onEnable()
@@ -72,12 +96,33 @@ public class PluginInitializationService {
             // Initialize configuration
             start = ConfigHandler.performInitialization(true);
             if (start) {
+                runtime.markEnabled();
                 new ListenerHandler(plugin);
+            }
+            else {
+                EntitySpawnTracking.clearSession();
+                DuckDBRecovery.shutdown(runtime);
+                runtime.markEnableFailed();
+                ErrorReporter.abortOnStartupFailure();
+                ServerProtectRuntime.unbindActive(runtime);
             }
         }
         catch (Exception e) {
             ErrorReporter.report(e);
+            EntitySpawnTracking.clearSession();
+            DuckDBRecovery.shutdown(runtime);
+            runtime.markEnableFailed();
+            ErrorReporter.abortOnStartupFailure();
+            ServerProtectRuntime.unbindActive(runtime);
             return false;
+        }
+        catch (Error e) {
+            EntitySpawnTracking.clearSession();
+            DuckDBRecovery.shutdown(runtime);
+            runtime.markEnableFailed();
+            ErrorReporter.abortOnStartupFailure();
+            ServerProtectRuntime.unbindActive(runtime);
+            throw e;
         }
 
         if (start) {
@@ -137,7 +182,8 @@ public class PluginInitializationService {
      *            The ServerProtect plugin instance
      */
     private static void startBackgroundServices(ServerProtect plugin) {
-        // Start network handler
+        // Configure update check service and start network handler
+        UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
         Scheduler.scheduleSyncDelayedTask(plugin, () -> {
             try {
                 NetworkHandler.startThread(new NetworkHandler(true, true));

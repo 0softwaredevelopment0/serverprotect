@@ -34,6 +34,7 @@ dependencies {
     compileOnly 'com.google.code.gson:gson:2.14.0'
     compileOnly 'com.googlecode.json-simple:json-simple:1.1.1'
     compileOnly "org.duckdb:duckdb_jdbc:${duckdbVersion}"
+    compileOnly 'org.xerial:sqlite-jdbc:3.53.0.0'
     compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.15.0'
     compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.0') {
         transitive = false
@@ -79,7 +80,7 @@ processResources {
     inputs.property('version', pluginVersion)
     inputs.property('branch', releaseBranch)
     inputs.property('duckdbVersion', duckdbVersion)
-    filesMatching(['paper-plugin.yml', 'branch.txt', 'duckdb.properties']) {
+    filesMatching(['paper-plugin.yml', 'branch.txt', 'duckdb.properties', 'serverprotect-build.properties']) {
         expand(version: pluginVersion, branch: releaseBranch, duckdbVersion: duckdbVersion)
     }
 }

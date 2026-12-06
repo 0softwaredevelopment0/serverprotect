@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 
 import net.serverprotect.ServerProtect;
 import net.serverprotect.bukkit.BukkitAdapter;
+import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.database.lookup.BlockLookup;
 import net.serverprotect.thread.Scheduler;
@@ -32,16 +33,28 @@ public class BlockInspector extends BaseInspector {
     }
 
     private void inspectHistory(Player player, BlockState blockState, Location signLocation, UUID entityUuid) {
+        World world = blockState != null ? blockState.getWorld() : null;
+        if (world == null && player != null) {
+            world = player.getWorld();
+        }
+        int rows = lookupRows(world);
+        long inspectGeneration = ConfigHandler.inspectSessionStore().generation();
         startInspection(player, () -> {
             withStatement(player, (connection, statement) -> {
-                String result = entityUuid == null ? BlockLookup.performLookup(null, statement, blockState, player, 0, 1, 7)
-                        : BlockLookup.performEntityLookup(null, statement, blockState, player, 1, 7, entityUuid);
+                String result = entityUuid == null
+                        ? BlockLookup.performLookup(null, statement, blockState, player, 0, 1, rows, null, inspectGeneration)
+                        : BlockLookup.performEntityLookup(null, statement, blockState, player, 1, rows, entityUuid, inspectGeneration);
                 Chat.sendLookupComponents(player, result);
             });
             if (signLocation != null) {
                 scheduleSignRefresh(player, signLocation);
             }
         });
+    }
+
+    private static int lookupRows(World world) {
+        int rows = Config.lookupRows(world);
+        return rows > 0 ? rows : Config.DEFAULT_LOOKUP_ROWS;
     }
 
     private void scheduleSignRefresh(Player player, Location location) {

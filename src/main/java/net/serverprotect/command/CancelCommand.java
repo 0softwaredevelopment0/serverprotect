@@ -3,6 +3,7 @@ package net.serverprotect.command;
 import java.util.List;
 
 import org.bukkit.Location;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 import net.serverprotect.command.parser.ActionParser;
@@ -14,21 +15,21 @@ import net.serverprotect.utility.Color;
 import net.serverprotect.utility.ErrorReporter;
 
 public class CancelCommand {
-    protected static void runCommand(CommandSender user, String commandName, boolean permission, String[] args) {
+    protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
         if (!permission) {
             Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
 
         try {
-            cancelPreview(user, commandName, ConfigHandler.lastRollback.get(user.getName()));
+            cancelPreview(user, command, ConfigHandler.savedRollbackStore().resolveForCommand(user, ConfigHandler.lastRollback));
         }
         catch (Exception e) {
             ErrorReporter.report(e);
         }
     }
 
-    static void cancelPreview(CommandSender user, String commandName, List<Object> savedRollback) {
+    static void cancelPreview(CommandSender user, Command command, List<Object> savedRollback) {
         if (savedRollback != null) {
             long startTime = (Long) savedRollback.get(0);
             long endTime = (Long) savedRollback.get(1);
@@ -42,7 +43,7 @@ public class CancelCommand {
                 }
             }
             if (preview) {
-                RollbackRestoreCommand.runCommand(user, commandName, true, cancelArgs, location, startTime, endTime, savedRollback);
+                RollbackRestoreCommand.runCommand(user, command, true, cancelArgs, location, startTime, endTime, savedRollback);
                 return;
             }
         }

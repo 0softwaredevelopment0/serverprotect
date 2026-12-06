@@ -8,9 +8,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.permission.PermissionRegistry;
+import net.serverprotect.services.ServerProtectRuntime;
 import net.serverprotect.services.PluginInitializationService;
 import net.serverprotect.services.ShutdownService;
 import net.serverprotect.utility.Chat;
+import net.serverprotect.utility.ErrorReporter;
 
 /**
  * Main class for the ServerProtect plugin
@@ -27,7 +29,8 @@ public final class ServerProtect extends JavaPlugin {
         return instance;
     }
 
-    private final ServerProtectAPI api = new ServerProtectAPI();
+    private final ServerProtectAPI api = new ServerProtectAPI(this);
+    private volatile ServerProtectRuntime runtime = ServerProtectRuntime.forPlugin(this);
 
     /**
      * Get the ServerProtect API
@@ -38,10 +41,22 @@ public final class ServerProtect extends JavaPlugin {
         return api;
     }
 
+    /**
+     * Get the instance-scoped ServerProtect runtime.
+     *
+     * @return The plugin runtime
+     */
+    public ServerProtectRuntime getRuntime() {
+        return runtime;
+    }
+
     @Override
     public void onEnable() {
         // Set plugin instance and data folder path
         instance = this;
+        if (this.runtime == null) {
+            this.runtime = ServerProtectRuntime.forPlugin(this);
+        }
         ConfigHandler.path = this.getDataFolder().getPath() + File.separator;
 
         // Register permissions before any command or listener checks them
@@ -59,7 +74,21 @@ public final class ServerProtect extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        ShutdownService.safeShutdown(this);
+        ServerProtectRuntime activeRuntime = this.runtime;
+        if (activeRuntime != null) {
+            activeRuntime.beginShutdown();
+        }
+        try {
+            ShutdownService.safeShutdown(this);
+            ErrorReporter.shutdownAndDrain(2_000L);
+        }
+        finally {
+            if (activeRuntime != null) {
+                activeRuntime.markEnableFailed();
+                activeRuntime.completeLegacyShutdownCleanup();
+                ServerProtectRuntime.unbindActive(activeRuntime);
+            }
+        }
     }
 
     public boolean isAdvancedChestsEnabled() {

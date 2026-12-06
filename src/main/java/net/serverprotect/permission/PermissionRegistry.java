@@ -62,6 +62,7 @@ public final class PermissionRegistry {
             def("serverprotect.status", "Has permission to use the status command", PermissionDefault.OP),
             def("serverprotect.consumer", "Has permission to use the consumer command", PermissionDefault.OP),
             def("serverprotect.networking", "Has permission to use the networking API", PermissionDefault.OP),
+            def("serverprotect.migrate", "Has permission to migrate the database", PermissionDefault.OP),
             def("serverprotect.give", "Has permission to use the give command", PermissionDefault.FALSE));
 
     private PermissionRegistry() {

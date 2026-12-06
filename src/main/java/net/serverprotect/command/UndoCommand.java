@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.bukkit.Location;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 import net.serverprotect.command.parser.ActionParser;
@@ -15,18 +16,18 @@ import net.serverprotect.utility.Color;
 import net.serverprotect.utility.ErrorReporter;
 
 public class UndoCommand {
-    protected static void runCommand(CommandSender user, String commandName, boolean permission, String[] args) {
+    protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
         if (!permission) {
             Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
-        if (args.length > 1) {
+        if (args != null && args.length > 1) {
             Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
             return;
         }
 
         try {
-            List<Object> savedRollback = ConfigHandler.lastRollback.get(user.getName());
+            List<Object> savedRollback = ConfigHandler.savedRollbackStore().resolveForCommand(user, ConfigHandler.lastRollback);
             if (savedRollback != null) {
                 long startTime = (Long) savedRollback.get(0);
                 long endTime = (Long) savedRollback.get(1);
@@ -34,13 +35,13 @@ public class UndoCommand {
                 Location location = (Location) savedRollback.get(3);
                 for (int i = 1; i < savedArgs.length; i++) {
                     if (ActionParser.isPreviewArgument(savedArgs[i])) {
-                        CancelCommand.cancelPreview(user, commandName, savedRollback);
+                        CancelCommand.cancelPreview(user, command, savedRollback);
                         return;
                     }
                 }
                 String[] undoArgs = savedArgs.clone();
                 boolean valid = true;
-                String subcommand = (undoArgs.length > 0) ? undoArgs[0].toLowerCase(Locale.ROOT) : "";
+                String subcommand = (undoArgs.length > 0 && undoArgs[0] != null) ? undoArgs[0].toLowerCase(Locale.ROOT) : "";
                 if (subcommand.equals("rollback") || subcommand.equals("rb") || subcommand.equals("ro")) {
                     undoArgs[0] = "restore";
                 }
@@ -51,7 +52,7 @@ public class UndoCommand {
                     valid = false;
                 }
                 if (valid) {
-                    RollbackRestoreCommand.runCommand(user, commandName, permission, undoArgs, location, startTime, endTime, savedRollback);
+                    RollbackRestoreCommand.runCommand(user, command, permission, undoArgs, location, startTime, endTime, savedRollback);
                 }
             }
             else {

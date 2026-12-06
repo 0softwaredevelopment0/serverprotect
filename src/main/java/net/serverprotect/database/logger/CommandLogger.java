@@ -8,6 +8,7 @@ import net.serverprotect.database.ConsumerWriteBatch;
 import net.serverprotect.database.statement.CommandStatement;
 import net.serverprotect.database.statement.UserStatement;
 import net.serverprotect.event.ServerProtectPreLogEvent;
+import net.serverprotect.model.action.LookupActions;
 import net.serverprotect.utility.WorldUtils;
 
 public class CommandLogger {
@@ -25,7 +26,7 @@ public class CommandLogger {
                 return;
             }
 
-            ServerProtectPreLogEvent event = LoggerPreLog.fire(user, location, ServerProtectPreLogEvent.Action.PLAYER_COMMAND, -1, null, null, message);
+            ServerProtectPreLogEvent event = LoggerPreLog.fire(user, location, ServerProtectPreLogEvent.Action.PLAYER_COMMAND, LookupActions.COMMAND, null, null, message);
             if (event == null || ConfigHandler.isCommandBlacklisted(event.getUser(), message)) {
                 return;
             }

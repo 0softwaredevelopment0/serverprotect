@@ -1,9 +1,5 @@
 package net.serverprotect.utility;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import org.bukkit.Bukkit;
@@ -13,6 +9,8 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import net.serverprotect.ServerProtect;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
+import net.serverprotect.services.BuildMetadata;
+import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.worldedit.ServerProtectEditSessionEvent;
 
 public class VersionUtils {
@@ -55,12 +53,23 @@ public class VersionUtils {
         return StringUtils.convertArray(parts);
     }
 
-    public static String getPluginVersion() {
+    public static String getRawPluginVersion() {
         ServerProtect instance = ServerProtect.getInstance();
-        if (instance == null || instance.getPluginMeta() == null) {
-            return "";
+        if (instance != null && instance.getDescription() != null) {
+            String version = instance.getDescription().getVersion();
+            if (version != null) {
+                String trimmed = version.trim();
+                if (!trimmed.isEmpty() && !(trimmed.startsWith("${") && trimmed.endsWith("}"))) {
+                    return trimmed;
+                }
+            }
         }
-        return stripPreReleaseAndBuild(instance.getPluginMeta().getVersion());
+        String metadataVersion = BuildMetadata.pluginVersion();
+        return metadataVersion == null ? "" : metadataVersion.trim();
+    }
+
+    public static String getPluginVersion() {
+        return stripPreReleaseAndBuild(getRawPluginVersion());
     }
 
     public static Integer[] getInternalPluginVersion() {
@@ -98,12 +107,12 @@ public class VersionUtils {
             return "ServerProtect";
         }
 
-        // Return default name if plugin meta is unavailable
-        if (instance.getPluginMeta() == null) {
+        // Return default name if description is null
+        if (instance.getDescription() == null) {
             return "ServerProtect";
         }
 
-        String name = instance.getPluginMeta().getName();
+        String name = instance.getDescription().getName();
         String branch = ConfigHandler.EDITION_BRANCH;
 
         if (branch.startsWith("-edge") && branch.length() >= 5) {
@@ -155,38 +164,7 @@ public class VersionUtils {
     }
 
     public static String getBranch() {
-        String branch = "";
-        try {
-            ServerProtect instance = ServerProtect.getInstance();
-            if (instance == null) {
-                return "";
-            }
-
-            try (InputStream stream = instance.getClass().getResourceAsStream("/branch.txt")) {
-                if (stream == null) {
-                    return "";
-                }
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                    branch = reader.readLine();
-                }
-            }
-
-            if (branch == null || branch.equals("${project.branch}")) {
-                branch = "";
-            }
-            branch = branch.trim();
-            if (branch.startsWith("-")) {
-                branch = branch.substring(1);
-            }
-            if (branch.length() > 0) {
-                branch = "-" + branch;
-            }
-        }
-        catch (Exception e) {
-            ErrorReporter.report(e);
-        }
-
-        return branch;
+        return BuildMetadata.editionBranch();
     }
 
     public static boolean newVersion(Integer[] oldVersion, Integer[] currentVersion) {

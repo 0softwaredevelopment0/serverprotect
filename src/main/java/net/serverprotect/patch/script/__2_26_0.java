@@ -1,35 +1,89 @@
 package net.serverprotect.patch.script;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.bukkit.Bukkit;
+
+import net.serverprotect.ServerProtect;
 import net.serverprotect.config.Config;
+import net.serverprotect.config.ConfigCleanup;
+import net.serverprotect.config.ConfigFile;
 import net.serverprotect.config.ConfigHandler;
+import net.serverprotect.database.DatabaseType;
 import net.serverprotect.utility.ErrorReporter;
 import net.serverprotect.utility.StringUtils;
 
-public class __2_26_0 {
+public class __2_26_0 implements PatchScript {
 
-    protected static boolean patchClickHouse(Statement statement) {
-        return true;
+    @Override
+    public String version() {
+        return "2.26.0";
     }
 
-    protected static boolean patchDuckDB(Statement statement) {
-        return true;
-    }
-
-    protected static boolean patch(Statement statement) {
+    @Override
+    public boolean apply(Statement statement, DatabaseType databaseType) {
+        if (databaseType == null) {
+            return true;
+        }
+        if (databaseType.isClickHouse()) {
+            return patchClickHouse(statement);
+        }
+        if (databaseType.isDuckDB()) {
+            return patchDuckDB(statement);
+        }
         try {
-            if (Config.getGlobal().MYSQL) {
+            if (databaseType.isMySQL()) {
                 widenMySQLUsernameColumn(statement, ConfigHandler.prefix + "user");
                 widenMySQLUsernameColumn(statement, ConfigHandler.prefix + "username_log");
             }
-            return true;
+            return cleanupConfig();
         }
         catch (Exception e) {
             ErrorReporter.report(e);
             return false;
         }
+    }
+
+    protected static boolean patchClickHouse(Statement statement) {
+        return cleanupConfig();
+    }
+
+    protected static boolean patchDuckDB(Statement statement) {
+        return cleanupConfig();
+    }
+
+    protected static boolean patch(Statement statement) {
+        return new __2_26_0().apply(statement, Config.getGlobal().MYSQL ? DatabaseType.MYSQL : DatabaseType.SQLITE);
+    }
+
+    private static boolean cleanupConfig() {
+        try {
+            Path dataDirectory = resolveDataDirectory();
+            if (dataDirectory != null) {
+                ConfigCleanup.cleanup(dataDirectory.resolve(ConfigFile.CONFIG), Config.usedKeys());
+            }
+        }
+        catch (Exception e) {
+            ErrorReporter.report(e);
+            if (Bukkit.getServer() != null) {
+                Bukkit.getServer().getLogger().warning("[ServerProtect] Unable to clean up config.toml during 2.26.0 upgrade: " + e.getMessage());
+            }
+        }
+        return true;
+    }
+
+    private static Path resolveDataDirectory() {
+        ServerProtect plugin = ServerProtect.getInstance();
+        if (plugin != null && plugin.getDataFolder() != null) {
+            return plugin.getDataFolder().toPath();
+        }
+        if (ConfigHandler.path != null && !ConfigHandler.path.trim().isEmpty()) {
+            return Paths.get(ConfigHandler.path);
+        }
+        return null;
     }
 
     private static void widenMySQLUsernameColumn(Statement statement, String table) throws SQLException {

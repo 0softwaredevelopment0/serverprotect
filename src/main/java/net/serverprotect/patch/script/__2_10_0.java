@@ -1,28 +1,41 @@
 package net.serverprotect.patch.script;
 
 import java.sql.Statement;
+import java.util.List;
 
-import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
+import net.serverprotect.database.DatabaseType;
 import net.serverprotect.utility.ErrorReporter;
 
-public class __2_10_0 {
+public class __2_10_0 implements PatchScript {
 
-    protected static boolean patch(Statement statement) {
+    @Override
+    public String version() {
+        return "2.10.0";
+    }
+
+    @Override
+    public boolean apply(Statement statement, DatabaseType databaseType) {
         try {
-            if (Config.getGlobal().MYSQL) {
-                statement.executeUpdate("ALTER TABLE " + ConfigHandler.prefix + "user ADD COLUMN uuid varchar(64), ADD INDEX(uuid)");
+            String table = ConfigHandler.prefix + "user";
+            boolean mysql = databaseType != null && databaseType.isMySQL();
+            LegacyPatchSchema.ensureColumn(statement, databaseType, table, "uuid", mysql ? "varchar(64)" : "TEXT");
+            if (mysql) {
+                LegacyPatchSchema.ensureMySQLIndex(statement, table, "uuid", List.of("uuid"));
             }
             else {
-                statement.executeUpdate("ALTER TABLE " + ConfigHandler.prefix + "user ADD COLUMN uuid TEXT;");
-                statement.executeUpdate("CREATE INDEX IF NOT EXISTS uuid_index ON " + ConfigHandler.prefix + "user(uuid);");
+                statement.executeUpdate("CREATE INDEX IF NOT EXISTS uuid_index ON " + table + "(uuid);");
             }
+            return true;
         }
         catch (Exception e) {
             ErrorReporter.report(e);
+            return false;
         }
+    }
 
-        return true;
+    protected static boolean patch(Statement statement) {
+        return new __2_10_0().apply(statement);
     }
 
 }

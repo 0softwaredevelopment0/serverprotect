@@ -18,6 +18,7 @@ import net.serverprotect.consumer.Consumer;
 import net.serverprotect.database.Database;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.listener.channel.PluginChannelHandshakeListener;
+import net.serverprotect.services.ServerProtectRuntime;
 import net.serverprotect.utility.Chat;
 import net.serverprotect.utility.Color;
 import net.serverprotect.utility.ErrorReporter;
@@ -175,9 +176,9 @@ public abstract class BaseInspector {
 
     private LookupThrottle.Claim acquireInspection(Player player) throws InspectionException {
         requireInspectionAvailable();
-        LookupThrottle.Claim claim = LookupThrottle.acquire(player.getName(), 100);
+        LookupThrottle.Claim claim = LookupThrottle.acquire(player, 100);
         if (claim == null) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
         }
         return claim;
     }
@@ -198,7 +199,10 @@ public abstract class BaseInspector {
 
     protected Connection getDatabaseConnection(Player player) throws Exception {
         requireInspectionAvailable();
-        Connection connection = Database.getConnection(true);
+        if (!ServerProtectRuntime.canAcquireActiveUnscopedRead()) {
+            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+        }
+        Connection connection = ServerProtectRuntime.acquirePostOpenReadConnection(Database.getConnection(true));
         if (connection == null) {
             throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
         }

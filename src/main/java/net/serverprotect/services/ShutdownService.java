@@ -4,10 +4,12 @@ import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import net.serverprotect.ServerProtect;
 import net.serverprotect.command.PurgeCommand;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.consumer.Consumer;
 import net.serverprotect.consumer.process.Process;
+import net.serverprotect.database.DuckDBRecovery;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.listener.entity.VehicleDestroyListener;
 import net.serverprotect.listener.player.EntityInteractionListener;
@@ -45,9 +47,15 @@ public class ShutdownService {
      *            The ServerProtect plugin instance
      */
     public static void safeShutdown(Plugin plugin) {
-        boolean wasActive = ConfigHandler.serverRunning || ConfigHandler.converterRunning || Consumer.isRunning();
+        ServerProtectRuntime runtime = plugin instanceof ServerProtect ? ((ServerProtect) plugin).getRuntime() : null;
+        boolean runtimeActive = runtime != null && runtime.wasEverActivated();
+        boolean wasActive = runtimeActive || ConfigHandler.serverRunning || ConfigHandler.converterRunning || Consumer.isRunning();
         boolean loggingComplete = false;
         try {
+            if (runtime != null) {
+                runtime.beginShutdown();
+                runtime.runtimeFlags().setShutdownDrainRunning(true);
+            }
             ConfigHandler.shutdownDrainRunning = true;
             try {
                 Consumer.blockDatabaseReloadForShutdown();
@@ -81,6 +89,9 @@ public class ShutdownService {
                 PurgeCommand.cancelForShutdown();
                 waitForMaintenanceCompletion(shutdownTime);
                 ConfigHandler.serverRunning = false;
+                if (runtime != null) {
+                    runtime.runtimeFlags().setServerRunning(false);
+                }
                 long nextAlertTime = System.currentTimeMillis() + ALERT_INTERVAL_MS;
 
                 if (wasActive) {
@@ -105,9 +116,15 @@ public class ShutdownService {
             finally {
                 ConfigHandler.shutdownDrainRunning = false;
                 ConfigHandler.serverRunning = false;
+                if (runtime != null) {
+                    runtime.runtimeFlags().setShutdownDrainRunning(false);
+                    runtime.runtimeFlags().setServerRunning(false);
+                }
+                DuckDBRecovery.shutdown(runtime);
                 TickTimeMonitor.shutdown();
                 CacheHandler.stopThread(2000L);
                 NetworkHandler.stopThreads(2000L);
+                UpdateCheckService.reset();
                 BaseInspector.shutdown();
                 ConfigHandler.performDisable();
             }

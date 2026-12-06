@@ -7,8 +7,8 @@ import java.util.List;
 
 import net.serverprotect.api.result.ItemResult;
 import net.serverprotect.config.ConfigHandler;
-import net.serverprotect.database.logger.ItemLogger;
 import net.serverprotect.database.statement.UserStatement;
+import net.serverprotect.model.item.ItemTransactionActions;
 import net.serverprotect.utility.WorldUtils;
 import net.serverprotect.utility.DatabaseUtils;
 
@@ -29,14 +29,15 @@ public class ItemAPI {
                 query.append(WorldUtils.getWidIndex("item"));
             }
             filter.appendWhere(query);
+            filter.appendRollbackWhere(query, "", true);
             filter.appendMaterialWhere(query);
             if (selected.getItemActions().isEmpty()) {
                 query.append(" AND action NOT IN (")
-                        .append(ItemLogger.ITEM_BREAK).append(",")
-                        .append(ItemLogger.ITEM_DESTROY).append(",")
-                        .append(ItemLogger.ITEM_CREATE).append(",")
-                        .append(ItemLogger.ITEM_SELL).append(",")
-                        .append(ItemLogger.ITEM_BUY).append(")");
+                        .append(ItemTransactionActions.BREAK).append(",")
+                        .append(ItemTransactionActions.DESTROY).append(",")
+                        .append(ItemTransactionActions.CREATE).append(",")
+                        .append(ItemTransactionActions.SELL).append(",")
+                        .append(ItemTransactionActions.BUY).append(")");
             }
             else {
                 LookupFilter.appendActionWhere(query, "", selected.getItemActions().stream().mapToInt(ItemAction::id).toArray());

@@ -2,10 +2,12 @@ package net.serverprotect.worldedit;
 
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Bed;
 
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.worldedit.MaxChangedBlocksException;
@@ -29,10 +31,12 @@ import com.sk89q.worldedit.world.block.BlockStateHolder;
 
 import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
+import net.serverprotect.model.BlockGroup;
 
 public class ServerProtectLogger extends AbstractDelegateExtent {
     private final Actor eventActor;
     private final org.bukkit.World world;
+    private final Set<BlockVector3> pendingPrimarySkips = ConcurrentHashMap.newKeySet();
 
     protected ServerProtectLogger(Actor actor, World world, Extent extent) {
         super(extent);
@@ -48,6 +52,7 @@ public class ServerProtectLogger extends AbstractDelegateExtent {
             return eventExtent.setBlock(position, block);
         }
 
+        boolean skipBreak = pendingPrimarySkips.remove(position);
         BlockState oldBlock = eventExtent.getBlock(position);
         BlockState newBlock = block.toImmutableState();
         CompoundTag newTile = block instanceof BaseBlock ? WorldEditTileData.read((BaseBlock) block) : null;
@@ -61,15 +66,34 @@ public class ServerProtectLogger extends AbstractDelegateExtent {
         BlockData oldBlockData = oldConversion.getBlockData();
         Location location = new Location(world, position.getBlockX(), position.getBlockY(), position.getBlockZ());
         CompoundTag oldTile = newTile != null || WorldEditLogger.needsBaseBlock(oldType, config) ? WorldEditTileData.read(eventExtent.getFullBlock(position)) : null;
-        org.bukkit.block.BlockState otherHalf = oldType != newConversion.getMaterial() || WorldEditLogger.isLoggedTopHalf(oldType, oldBlockData)
+        org.bukkit.block.BlockState otherHalf = !skipBreak && (oldType != newConversion.getMaterial() || oldBlockData instanceof Bed || WorldEditLogger.isLoggedTopHalf(oldType, oldBlockData))
                 ? WorldEditLogger.getOtherHalf(eventExtent, position, location, oldBlockData) : null;
 
         if (eventExtent.setBlock(position, block)) {
-            WorldEditLogger.postProcess(eventActor, location, oldConversion, oldTile, newConversion, newTile, config, true, otherHalf);
+            if (!skipBreak && otherHalf != null && willLogOtherHalfBreak(oldType, oldBlockData, newConversion.getMaterial(), newConversion.getBlockData())) {
+                BlockVector3 otherPos = BlockVector3.at(otherHalf.getX(), otherHalf.getY(), otherHalf.getZ());
+                BlockState afterOther = eventExtent.getBlock(otherPos);
+                if (afterOther != null && WorldEditLogger.isOtherHalf(oldBlockData, BlockStateConversion.of(afterOther).getBlockData())) {
+                    pendingPrimarySkips.add(otherPos);
+                }
+            }
+            if (skipBreak) {
+                WorldEditLogger.postProcess(eventActor, location, oldConversion, oldTile, newConversion, newTile, config, true, null, true);
+            }
+            else {
+                WorldEditLogger.postProcess(eventActor, location, oldConversion, oldTile, newConversion, newTile, config, true, otherHalf);
+            }
             return true;
         }
 
         return false;
+    }
+
+    private static boolean willLogOtherHalfBreak(Material oldType, BlockData oldData, Material newType, BlockData newData) {
+        if (oldData instanceof Bed) {
+            return ((Bed) oldData).getPart() == Bed.Part.HEAD && (oldType != newType || !WorldEditLogger.isSameBedHalf(oldData, newData));
+        }
+        return WorldEditLogger.isLoggedTopHalf(oldType, oldData) || (oldType != newType && !BlockGroup.LOGGED_BY_LOWER_HALF.contains(oldType));
     }
 
     @Override

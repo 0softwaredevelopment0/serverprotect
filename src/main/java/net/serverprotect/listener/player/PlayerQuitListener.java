@@ -7,9 +7,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import net.serverprotect.command.CommandHandler;
+import net.serverprotect.command.CommandThrottle;
 import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.consumer.Queue;
+import net.serverprotect.services.UpdateCheckService;
 
 public final class PlayerQuitListener implements Listener {
 
@@ -26,8 +28,11 @@ public final class PlayerQuitListener implements Listener {
         queuePlayerQuit(player);
         String playerName = player.getName();
         ConfigHandler.clearPlayerState(playerName);
+        ConfigHandler.clearRollbackConnection(player);
+        CommandThrottle.clearConnection(player);
         PlayerInteractListener.clearInspectorEvent(player.getUniqueId());
         CommandHandler.clearVersionAlert(playerName);
+        UpdateCheckService.clearConnection(player);
     }
 
 }

@@ -7,6 +7,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Hanging;
 import org.bukkit.entity.ItemFrame;
+import org.bukkit.entity.Painting;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,6 +23,7 @@ import net.serverprotect.utility.Chat;
 import net.serverprotect.utility.Color;
 import net.serverprotect.utility.EntitySpawnTracking;
 import net.serverprotect.utility.EntityUtils;
+import net.serverprotect.utility.MaterialUtils;
 import net.serverprotect.utility.entity.HangingUtil;
 
 public final class HangingBreakByEntityListener implements Listener {
@@ -66,7 +68,19 @@ public final class HangingBreakByEntityListener implements Listener {
 
         BlockState blockEvent = entity.getLocation().getBlock().getState();
         if (Config.getConfig(blockEvent.getWorld()).BLOCK_BREAK) {
-            Queue.queueBlockBreak(culprit, blockEvent, HangingUtil.getMaterial(entity), HangingUtil.getFacingData(entity), HangingUtil.getArtId(entity));
+            int artId = HangingUtil.getArtId(entity);
+            if (artId < 0 && entity instanceof Painting) {
+                String artName = MaterialUtils.getPaintingArtName((Painting) entity);
+                if (artName != null && !artName.isEmpty()) {
+                    Queue.queueBlockBreak(culprit, blockEvent, HangingUtil.getMaterial(entity), HangingUtil.getFacingData(entity), -1, artName);
+                }
+                else {
+                    Queue.queueBlockBreak(culprit, blockEvent, HangingUtil.getMaterial(entity), HangingUtil.getFacingData(entity), 0);
+                }
+            }
+            else {
+                Queue.queueBlockBreak(culprit, blockEvent, HangingUtil.getMaterial(entity), HangingUtil.getFacingData(entity), artId);
+            }
         }
     }
 

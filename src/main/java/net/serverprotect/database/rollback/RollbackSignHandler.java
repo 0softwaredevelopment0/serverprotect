@@ -11,6 +11,8 @@ import org.bukkit.block.Sign;
 import net.serverprotect.consumer.Queue;
 import net.serverprotect.consumer.process.Process;
 import net.serverprotect.model.SignState;
+import net.serverprotect.model.rollback.RollbackRowSnapshot;
+import net.serverprotect.model.rollback.RollbackUpdateTargets;
 import net.serverprotect.model.rollback.SignRollbackChange;
 
 public final class RollbackSignHandler extends Queue {
@@ -40,6 +42,10 @@ public final class RollbackSignHandler extends Queue {
     }
 
     public static void processChunk(World world, List<Object[]> rows, int rollbackType, String user, RollbackCounters counters) {
+        processChunk(world, rows, rollbackType, user, counters, null);
+    }
+
+    static void processChunk(World world, List<Object[]> rows, int rollbackType, String user, RollbackCounters counters, RollbackRowSnapshot.Builder snapshotBuilder) {
         List<Object[]> updates = new ArrayList<>();
         try {
             for (Object[] row : rows) {
@@ -52,6 +58,9 @@ public final class RollbackSignHandler extends Queue {
         finally {
             if (!updates.isEmpty()) {
                 queueRollbackUpdate(user, null, updates, Process.SIGN_ROLLBACK_UPDATE, rollbackType);
+                if (snapshotBuilder != null) {
+                    snapshotBuilder.recordRows(RollbackUpdateTargets.SIGN, updates);
+                }
             }
         }
     }

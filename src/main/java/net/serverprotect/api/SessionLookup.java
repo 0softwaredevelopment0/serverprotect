@@ -12,6 +12,7 @@ import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.database.Database;
 import net.serverprotect.database.statement.UserStatement;
+import net.serverprotect.services.ServerProtectRuntime;
 import net.serverprotect.utility.WorldUtils;
 import net.serverprotect.utility.ErrorReporter;
 
@@ -55,7 +56,11 @@ public class SessionLookup {
             return result;
         }
 
-        try (Connection connection = Database.getConnection(false, 1000)) {
+        if (ServerProtectRuntime.isReadGated() && !ServerProtectRuntime.active().canAcquireUnscopedRead()) {
+            return result;
+        }
+
+        try (Connection connection = ServerProtectRuntime.acquirePostOpenReadConnection(Database.getConnection(false, 1000))) {
             if (connection == null) {
                 return result;
             }

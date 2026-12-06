@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Location;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 import net.serverprotect.command.parser.ActionParser;
@@ -15,14 +16,14 @@ import net.serverprotect.utility.Color;
 import net.serverprotect.utility.ErrorReporter;
 
 public class ApplyCommand {
-    protected static void runCommand(CommandSender user, String commandName, boolean permission, String[] args) {
+    protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
         if (!permission) {
             Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
 
         try {
-            List<Object> savedRollback = ConfigHandler.lastRollback.get(user.getName());
+            List<Object> savedRollback = ConfigHandler.savedRollbackStore().resolveForCommand(user, ConfigHandler.lastRollback);
             if (savedRollback != null) {
                 long startTime = (Long) savedRollback.get(0);
                 long endTime = (Long) savedRollback.get(1);
@@ -42,7 +43,7 @@ public class ApplyCommand {
                     }
                 }
                 if (valid) {
-                    RollbackRestoreCommand.runCommand(user, commandName, permission, appliedArgs.toArray(new String[0]), location, startTime, endTime, savedRollback);
+                    RollbackRestoreCommand.runCommand(user, command, permission, appliedArgs.toArray(new String[0]), location, startTime, endTime, savedRollback);
                     return;
                 }
             }

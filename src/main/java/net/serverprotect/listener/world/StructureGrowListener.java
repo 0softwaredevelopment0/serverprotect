@@ -18,6 +18,7 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 import net.serverprotect.config.Config;
 import net.serverprotect.consumer.Queue;
+import net.serverprotect.database.BlockLookup;
 import net.serverprotect.utility.BlockUtils;
 
 public final class StructureGrowListener extends Queue implements Listener {
@@ -53,8 +54,15 @@ public final class StructureGrowListener extends Queue implements Listener {
             if ((tree == 1 && Config.getConfig(world).TREE_GROWTH) || (tree == 0 && Config.getConfig(world).MUSHROOM_GROWTH)) {
                 Player player = event.getPlayer();
                 Location location = event.getLocation();
+                BlockState originState = world.getBlockAt(location).getState();
                 if (player != null) {
                     user = player.getName();
+                }
+                else {
+                    String cachedUser = BlockLookup.whoPlacedCache(originState);
+                    if (!cachedUser.isEmpty()) {
+                        user = cachedUser;
+                    }
                 }
 
                 List<BlockState> structureBlocks = new ArrayList<>(blocks.size());
@@ -68,7 +76,7 @@ public final class StructureGrowListener extends Queue implements Listener {
                 int replacedListSize = structureBlocks.size();
                 structureBlocks.addAll(blocks);
 
-                Queue.queueStructureGrow(user, world.getBlockAt(location).getState(), structureBlocks, replacedListSize);
+                Queue.queueStructureGrow(user, originState, structureBlocks, replacedListSize);
             }
         }
     }
