@@ -10,6 +10,13 @@ import java.util.regex.Pattern;
 public final class BuildVersion implements Comparable<BuildVersion> {
 
     private static final Pattern VERSION_FORMAT = Pattern.compile("([0-9]+(?:[.,][0-9]+)*)(?:-([A-Za-z0-9][A-Za-z0-9._-]*))?(?:\\+[A-Za-z0-9][A-Za-z0-9._-]*)?");
+    // Workspace release channels, lowest to highest. A plain version (no suffix) is a stable release with
+    // revision 0, so "<version>-release.1" sorts newer than "<version>".
+    private static final int RANK_PRE_RELEASE = 0;
+    private static final int RANK_ALPHA = 1;
+    private static final int RANK_BETA = 2;
+    private static final int RANK_RC = 3;
+    private static final int RANK_RELEASE = 4;
 
     private final String display;
     private final List<Integer> components;
@@ -48,15 +55,29 @@ public final class BuildVersion implements Comparable<BuildVersion> {
         int suffixRank;
         int suffixRevision;
         if (suffix.isEmpty()) {
-            suffixRank = 2;
+            // Unchanneled builds are stable releases of that numeric version.
+            suffixRank = RANK_RELEASE;
             suffixRevision = 0;
         }
+        else if (suffix.startsWith("release")) {
+            suffixRank = RANK_RELEASE;
+            suffixRevision = parseSuffixRevision(suffix.substring("release".length()));
+        }
         else if (suffix.startsWith("rc")) {
-            suffixRank = 1;
+            suffixRank = RANK_RC;
             suffixRevision = parseSuffixRevision(suffix.substring(2));
         }
+        else if (suffix.startsWith("beta")) {
+            suffixRank = RANK_BETA;
+            suffixRevision = parseSuffixRevision(suffix.substring(4));
+        }
+        else if (suffix.startsWith("alpha")) {
+            suffixRank = RANK_ALPHA;
+            suffixRevision = parseSuffixRevision(suffix.substring(5));
+        }
         else {
-            suffixRank = 0;
+            // Unknown or pre-release-only suffixes (e.g. "-dev") rank below every named channel.
+            suffixRank = RANK_PRE_RELEASE;
             suffixRevision = suffix.startsWith("dev") ? parseSuffixRevision(suffix.substring(3)) : 0;
         }
         return new BuildVersion(display, components, suffixRank, suffixRevision);
