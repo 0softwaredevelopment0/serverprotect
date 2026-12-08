@@ -25,6 +25,8 @@ ___
 | /co near | Performs a lookup with a radius of 5 |
 | /co undo | Revert a rollback/restore via the opposite action|
 
+Command shortcuts such as `/co l`, `/co i` and `/co rb` always work. Set `command-aliases-in-completion = true` in `config.toml` to also list them in tab completion; the change reaches players when they reconnect, because the command tree is sent to the client on join.
+
 ---
 
 ## Command Details

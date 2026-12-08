@@ -11,6 +11,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.logging.Logger;
@@ -25,13 +26,20 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.serverprotect.config.Config;
 
 class ServerProtectCommandTreeTest {
+
+    @AfterEach
+    void resetConfig() {
+        Config.getGlobal().COMMAND_ALIASES_IN_COMPLETION = false;
+    }
 
     private static LiteralCommandNode<CommandSourceStack> build(String label) {
         return new ServerProtectCommandTree(label, "serverprotect.co").build();
@@ -51,19 +59,12 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
-    void keepsAliasesOutOfTheLiteralList() {
+    void registersAliasesAsLiterals() {
         LiteralCommandNode<CommandSourceStack> root = build("co");
 
-        List<String> literals = new ArrayList<>();
-        for (CommandNode<CommandSourceStack> child : root.getChildren()) {
-            if (child instanceof LiteralCommandNode) {
-                literals.add(child.getName());
-            }
-        }
-        assertEquals(List.of("apply", "cancel", "consumer", "give", "help", "inspect", "lookup", "migrate-db", "near",
-                "network-debug", "page", "purge", "reload", "restore", "rollback", "status", "teleport", "undo"), literals);
-        assertNull(root.getChild("l"));
-        assertNull(root.getChild("rb"));
+        assertNotNull(root.getChild("l"));
+        assertNotNull(root.getChild("rb"));
+        assertNotNull(root.getChild("pg"));
     }
 
     @Test
@@ -81,12 +82,35 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
+    void commonFlagsAreTypedArgumentsWithAGreedyRemainder() {
+        LiteralCommandNode<CommandSourceStack> root = build("co");
+        CommandNode<CommandSourceStack> lookup = root.getChild("lookup");
+
+        for (String flag : List.of("time", "user", "radius")) {
+            CommandNode<CommandSourceStack> node = lookup.getChild(flag);
+            assertNotNull(node, "missing typed flag " + flag);
+            assertNotNull(node.getChild("remaining"), flag + " should have a greedy remainder");
+        }
+
+        CommandNode<CommandSourceStack> purge = root.getChild("purge");
+        assertNotNull(purge.getChild("time"));
+        assertNotNull(purge.getChild("radius"));
+        assertNull(purge.getChild("user"), "purge does not accept a user flag");
+    }
+
+    @Test
     void buildsSuggestionArgumentArrays() {
         assertArrayEquals(new String[] { "lookup", "" }, ServerProtectCommandTree.suggestionArguments("lookup", ""));
         assertArrayEquals(new String[] { "lookup", "" }, ServerProtectCommandTree.suggestionArguments("lookup", " "));
         assertArrayEquals(new String[] { "lookup", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "u:No"));
         assertArrayEquals(new String[] { "lookup", "t:1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h "));
         assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h  u:No"));
+    }
+
+    @Test
+    void buildsSuggestionArgumentArraysAfterATypedFlag() {
+        assertArrayEquals(new String[] { "lookup", "t:1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h", ""));
+        assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h", "u:No"));
     }
 
     @Test
@@ -101,13 +125,13 @@ class ServerProtectCommandTreeTest {
         assertArrayEquals(new String[] { "lookup" }, ServerProtectCommandTree.arguments("lookup", ""));
         assertArrayEquals(new String[] { "lookup", "t:1h" }, ServerProtectCommandTree.arguments("lookup", " t:1h "));
         assertArrayEquals(new String[] { "purge", "t:", "1h" }, ServerProtectCommandTree.arguments("purge", "t: 1h"));
+        assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.arguments("lookup", "t:1h", "u:No"));
     }
 
     @Test
     void suggestsLookupParametersAfterTheLiteral() {
         withMockServer(() -> {
-            Suggestions suggestions = complete("co lookup ");
-            List<String> texts = texts(suggestions);
+            List<String> texts = texts(complete("co lookup "));
             assertTrue(texts.contains("user:"), "expected parameter suggestions, got " + texts);
             assertTrue(texts.contains("time:"));
             assertFalse(texts.contains("lookup"), "the literal itself must not be suggested again");
@@ -117,8 +141,7 @@ class ServerProtectCommandTreeTest {
     @Test
     void suggestsLookupParametersAfterTheAlias() {
         withMockServer(() -> {
-            Suggestions suggestions = complete("co l ");
-            List<String> texts = texts(suggestions);
+            List<String> texts = texts(complete("co l "));
             assertTrue(texts.contains("user:"), "expected parameter suggestions for the alias, got " + texts);
             assertTrue(texts.contains("time:"));
         });
@@ -131,7 +154,54 @@ class ServerProtectCommandTreeTest {
             assertTrue(texts.contains("lookup"));
             assertTrue(texts.contains("rollback"));
             assertFalse(texts.contains("user:"), "option parameters must not be suggested at the first level");
-            assertFalse(texts.contains("l"), "aliases stay out of the literal completion list");
+            assertFalse(texts.contains("l"), "aliases stay out of the completion list by default");
+            assertFalse(texts.contains("rb"));
+        });
+    }
+
+    @Test
+    void showsAliasesWhenTheConfigToggleIsEnabled() {
+        Config.getGlobal().COMMAND_ALIASES_IN_COMPLETION = true;
+        withMockServer(() -> {
+            List<String> texts = texts(complete("co "));
+            assertTrue(texts.contains("l"), "alias l should be shown, got " + texts);
+            assertTrue(texts.contains("rb"));
+            assertTrue(texts.contains("pg"));
+        });
+    }
+
+    @Test
+    void suggestsNativeTimeNumbersAndUnits() {
+        withMockServer(() -> {
+            List<String> texts = texts(complete("co lookup t:1"));
+            assertTrue(texts.contains("t:1d"), "expected time unit suggestions, got " + texts);
+            assertTrue(texts.contains("t:1h"));
+
+            List<String> digits = texts(complete("co lookup t:"));
+            assertTrue(digits.contains("t:0"), "expected digit suggestions, got " + digits);
+            assertEquals(1, Collections.frequency(digits, "t:0"), "typed flag and fallback must not duplicate");
+        });
+    }
+
+    @Test
+    void suggestsNativeRadiusNumbers() {
+        withMockServer(() -> {
+            List<String> texts = texts(complete("co lookup r:1"));
+            assertTrue(texts.contains("r:10"), "expected radius suggestions, got " + texts);
+            assertTrue(texts.contains("r:19"));
+        });
+    }
+
+    @Test
+    void suggestsOnlinePlayersForTheUserFlag() {
+        Player tester = mock(Player.class);
+        when(tester.getName()).thenReturn("Tester");
+        withMockServer(List.of(tester), () -> {
+            List<String> direct = texts(complete("co lookup u:Te"));
+            assertTrue(direct.contains("u:Tester"), "expected player suggestions, got " + direct);
+
+            List<String> afterTime = texts(complete("co lookup t:1h u:Te"));
+            assertTrue(afterTime.contains("u:Tester"), "expected player suggestions after a typed flag, got " + afterTime);
         });
     }
 
@@ -171,6 +241,10 @@ class ServerProtectCommandTreeTest {
     }
 
     private static void withMockServer(Runnable action) {
+        withMockServer(Collections.emptyList(), action);
+    }
+
+    private static void withMockServer(Collection<? extends Player> onlinePlayers, Runnable action) {
         try (MockedStatic<Bukkit> bukkit = Mockito.mockStatic(Bukkit.class)) {
             Plugin plugin = mock(Plugin.class);
             when(plugin.isEnabled()).thenReturn(true);
@@ -178,7 +252,8 @@ class ServerProtectCommandTreeTest {
             PluginManager pluginManager = mock(PluginManager.class);
             when(pluginManager.getPlugin("ServerProtect")).thenReturn(plugin);
             when(Bukkit.getPluginManager()).thenReturn(pluginManager);
-            when(Bukkit.getOnlinePlayers()).thenReturn(Collections.emptyList());
+            when(Bukkit.getOnlinePlayers()).thenReturn((Collection) onlinePlayers);
+            when(Bukkit.getWorlds()).thenReturn(Collections.emptyList());
             action.run();
         }
     }
