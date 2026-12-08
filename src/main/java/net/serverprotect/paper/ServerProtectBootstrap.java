@@ -19,9 +19,9 @@ public final class ServerProtectBootstrap implements PluginBootstrap {
     public void bootstrap(BootstrapContext context) {
         context.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             Commands commands = event.registrar();
-            commands.register("co", "Utilize the plugin", List.of(), new ServerProtectCommand("co", "serverprotect.co"));
-            commands.register("core", "Utilize the plugin", List.of(), new ServerProtectCommand("core", "serverprotect.core"));
-            commands.register("serverprotect", "Utilize the plugin", List.of(), new ServerProtectCommand("serverprotect", "serverprotect.serverprotect"));
+            commands.register(new ServerProtectCommandTree("co", "serverprotect.co").build(), "Utilize the plugin", List.of());
+            commands.register(new ServerProtectCommandTree("core", "serverprotect.core").build(), "Utilize the plugin", List.of());
+            commands.register(new ServerProtectCommandTree("serverprotect", "serverprotect.serverprotect").build(), "Utilize the plugin", List.of());
         });
     }
 }

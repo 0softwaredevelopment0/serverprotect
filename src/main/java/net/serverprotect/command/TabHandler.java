@@ -56,8 +56,8 @@ public class TabHandler implements TabCompleter {
         }
 
         if (args.length == 0) {
-            // Paper's BasicCommand bridge strips the trailing space of a bare "/co " and reports an empty argument
-            // array instead of one empty argument, so this is the state right after the command label.
+            // With no arguments the command label itself is all that has been typed, so the first-level
+            // subcommands are the valid completions.
             return getFirstLevelCompletions(sender, "");
         }
 
