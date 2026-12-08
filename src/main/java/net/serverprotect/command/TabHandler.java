@@ -51,8 +51,14 @@ public class TabHandler implements TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] args) {
-        if (!(sender instanceof Player) || args.length == 0) {
+        if (!(sender instanceof Player)) {
             return null;
+        }
+
+        if (args.length == 0) {
+            // Paper's BasicCommand bridge strips the trailing space of a bare "/co " and reports an empty argument
+            // array instead of one empty argument, so this is the state right after the command label.
+            return getFirstLevelCompletions(sender, "");
         }
 
         if (args.length == 1) {
