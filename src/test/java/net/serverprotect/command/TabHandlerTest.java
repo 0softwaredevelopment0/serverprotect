@@ -26,11 +26,11 @@ class TabHandlerTest {
     }
 
     /**
-     * Paper's BasicCommand bridge reports a bare {@code /co } (single trailing space) as an empty argument array,
-     * so the first-level subcommands must be offered in that state.
+     * Without any arguments the command label itself is all that has been typed, so the first-level subcommands are
+     * the valid completions.
      */
     @Test
-    void offersSubcommandsAfterSingleTrailingSpace() {
+    void offersSubcommandsForEmptyArguments() {
         List<String> completions = tabHandler.onTabComplete(player, null, "co", new String[0]);
 
         assertTrue(completions.contains("help"));
