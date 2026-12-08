@@ -31,7 +31,7 @@ class TabHandlerTest {
      */
     @Test
     void offersSubcommandsForEmptyArguments() {
-        List<String> completions = tabHandler.onTabComplete(player, null, "co", new String[0]);
+        List<String> completions = tabHandler.suggest(player, new String[0]);
 
         assertTrue(completions.contains("help"));
         assertTrue(completions.contains("inspect"));
@@ -40,7 +40,7 @@ class TabHandlerTest {
 
     @Test
     void filtersSubcommandsWhileTyping() {
-        List<String> completions = tabHandler.onTabComplete(player, null, "co", new String[] { "h" });
+        List<String> completions = tabHandler.suggest(player, new String[] { "h" });
 
         assertEquals(List.of("help"), completions);
     }

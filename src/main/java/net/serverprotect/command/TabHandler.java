@@ -13,9 +13,7 @@ import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
@@ -27,7 +25,7 @@ import net.serverprotect.command.parser.ParserUtils;
 import net.serverprotect.command.parser.RollbackStateParser;
 import net.serverprotect.config.ConfigHandler;
 
-public class TabHandler implements TabCompleter {
+public class TabHandler implements CommandSuggestions {
 
     private static final String[] HELP = { "inspect", "i", "rollback", "restore", "lookup", "near", "page", "purge", "teleport", "tp", "status", "stats", "version",
             "params", "users", "time", "radius", "c:", "coord:", "coords:", "location:", "action", "include", "i:", "exclude", "filter" };
@@ -50,9 +48,14 @@ public class TabHandler implements TabCompleter {
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] args) {
+    public List<String> suggest(CommandSender sender, String[] args) {
+        List<String> suggestions = computeSuggestions(sender, args);
+        return suggestions == null ? Collections.emptyList() : suggestions;
+    }
+
+    private List<String> computeSuggestions(CommandSender sender, String[] args) {
         if (!(sender instanceof Player)) {
-            return null;
+            return Collections.emptyList();
         }
 
         if (args.length == 0) {

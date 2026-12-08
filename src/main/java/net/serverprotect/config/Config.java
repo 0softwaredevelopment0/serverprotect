@@ -106,6 +106,7 @@ public class Config {
     public boolean ERROR_REPORTING;
     public boolean API_ENABLED;
     public boolean VERBOSE;
+    public boolean COMMAND_ALIASES_IN_COMPLETION;
     public boolean ROLLBACK_ITEMS;
     public boolean ROLLBACK_ENTITIES;
     public boolean SKIP_GENERIC_DATA;
@@ -181,6 +182,7 @@ public class Config {
         DEFAULT_VALUES.put("error-reporting", "true");
         DEFAULT_VALUES.put("api-enabled", "true");
         DEFAULT_VALUES.put("verbose", "true");
+        DEFAULT_VALUES.put("command-aliases-in-completion", "false");
         DEFAULT_VALUES.put("default-radius", "10");
         DEFAULT_VALUES.put("max-radius", "100");
         DEFAULT_VALUES.put("lookup-rows", "5");
@@ -233,6 +235,7 @@ public class Config {
         HEADERS.put("error-reporting", new String[] { "# Automatically sends errors to the plugin author." });
         HEADERS.put("api-enabled", new String[] { "# If enabled, other plugins will be able to utilize the ServerProtect API.", });
         HEADERS.put("verbose", new String[] { "# If enabled, extra data is displayed during rollbacks and restores.", "# Can be manually triggered by adding \"#verbose\" to your rollback command." });
+HEADERS.put("command-aliases-in-completion", new String[] { "# If enabled, command aliases such as /co l and /co rb are shown in tab completion.", "# Aliases keep working when disabled, they are just not listed." });
         HEADERS.put("default-radius", new String[] { "# If no radius is specified in a rollback or restore, this value will be", "# used as the radius. Set to \"0\" to disable automatically adding a radius." });
         HEADERS.put("max-radius", new String[] { "# The maximum radius that can be used in a command. Set to \"0\" to disable.", "# To run a rollback or restore without a radius, you can use \"r:#global\"." });
         HEADERS.put("lookup-rows", new String[] { "# Default number of lookup rows per page (min 1, max 15)." });
@@ -325,6 +328,7 @@ public class Config {
         this.ERROR_REPORTING = this.getBoolean("error-reporting");
         this.API_ENABLED = this.getBoolean("api-enabled");
         this.VERBOSE = this.getBoolean("verbose");
+        this.COMMAND_ALIASES_IN_COMPLETION = this.getBoolean("command-aliases-in-completion", false);
         this.DEFAULT_RADIUS = this.getInt("default-radius");
         this.MAX_RADIUS = this.getInt("max-radius");
         this.LOOKUP_ROWS = clampLookupRows(this.getInt("lookup-rows", DEFAULT_LOOKUP_ROWS));
