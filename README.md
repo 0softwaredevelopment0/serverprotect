@@ -123,10 +123,6 @@ https://github.com/0softwaredevelopment0/serverprotect/issues
 
 Thanks for your support!
 
-## bStats
-
-[![bStats Graph Data](https://bstats.org/signatures/bukkit/ServerProtect.svg)](https://bstats.org/plugin/bukkit/ServerProtect)
-
 ## Contributing
 
 ServerProtect is an open source project, and gladly accepts community contributions.
