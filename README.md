@@ -1,5 +1,3 @@
-![ServerProtect](https://userfolio.com/uploads/serverprotect-banner-v19.png)
-
 [![Artistic License 2.0](https://img.shields.io/github/license/0softwaredevelopment0/serverprotect?&logo=github)](https://github.com/0softwaredevelopment0/serverprotect/blob/master/LICENSE)
 [![GitHub Workflows](https://github.com/0softwaredevelopment0/serverprotect/actions/workflows/build.yml/badge.svg)](https://github.com/0softwaredevelopment0/serverprotect/actions)
 [![Netlify Status](https://img.shields.io/netlify/c1d26a0f-65c5-4e4b-95d7-e08af671ab67)](https://app.netlify.com/sites/serverprotect/deploys)
@@ -11,42 +9,6 @@
 > **This is a fork.** ServerProtect is a community fork of [CoreProtect](https://github.com/PlayPro/CoreProtect) by PlayPro, maintained at [0softwaredevelopment0/serverprotect](https://github.com/0softwaredevelopment0/serverprotect). It is not affiliated with, endorsed by, or supported by the CoreProtect team. Upstream project: [coreprotect.net](https://coreprotect.net).
 
 ServerProtect is a fast, efficient data logging and anti-griefing tool. Inspect, lookup, rollback, and restore any amount of damage without impacting your server performance.
-
-ServerProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/ServerProtect), and has been actively developed since early 2012.
-
-**The readme will be fixed soon, there is some links doesn't exists...**
-| Quick Links |  |
-| --- | --- |
-| ServerProtect Discord: | [discord.gg/b4DZ4jy](https://discord.gg/b4DZ4jy) |
-| ServerProtect Documentation: | [docs.serverprotect.net](https://docs.serverprotect.net) |
-| Downloads for MC 1.14 - 26.3: | [serverprotect.net/latest](https://serverprotect.net/latest/) |
-| Downloads for MC 1.8 - 1.12: | [serverprotect.net/legacy](https://serverprotect.net/legacy/) |
-| Downloads for Fabric: | [serverprotect.net/fabric](https://serverprotect.net/fabric) |
-| Downloads for Hytale: | [serverprotect.net/hytale](https://serverprotect.net/hytale) |
-
-## API
-
-### [API Documentation](https://docs.serverprotect.net/api/)
-
-### Dependency Information
-
-Maven:
-
-```xml
-<repository>
-    <id>playpro-repo</id>
-    <url>https://maven.playpro.com</url>
-</repository>
-```
-
-```xml
-<dependency>
-    <groupId>net.serverprotect</groupId>
-    <artifactId>serverprotect</artifactId>
-    <version>25.0</version>
-    <scope>provided</scope>
-</dependency>
-```
 
 ## Core Features
 
@@ -147,30 +109,12 @@ Once you have the inspector enabled with `/core inspect` or `/co i`, you can do 
 * *"Go with ServerProtect. It's fast, updated frequently, and logs WorldEdit."*
 * *"Overall it felt more natural, simpler, and much faster to use ServerProtect than Prism, which just doesn't compare."*
 * *"ServerProtect brings complex logging and rollbacks, whilst at the same time keeping a low profile."*
-* *Featured on [Linus Tech Tips](https://www.userfolio.com/uploads/serverprotect-linus.png).*
-
-## Useful Links
-
-**Documentation**  
-https://docs.serverprotect.net
-
-**Commands**  
-https://docs.serverprotect.net/commands/
-
-**Permissions**  
-https://docs.serverprotect.net/permissions/
-
-**API Documentation**  
-https://docs.serverprotect.net/api/
 
 **Feedback & Support**  
 https://github.com/0softwaredevelopment0/serverprotect/issues
 
 **Discord**  
-Join us on Discord: https://discord.gg/b4DZ4jy
-
-**Sponsors**  
-Thanks to [HostHorde](https://www.hosthorde.com) for sponsoring ServerProtect!
+Join us on Discord: https://dsc.gg/softwaredev
 
 ## Bug Reports
 
