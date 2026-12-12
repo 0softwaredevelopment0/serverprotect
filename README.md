@@ -8,6 +8,8 @@
 
 # ServerProtect
 
+> **This is a fork.** ServerProtect is a community fork of [CoreProtect](https://github.com/PlayPro/CoreProtect) by PlayPro, maintained at [0softwaredevelopment0/serverprotect](https://github.com/0softwaredevelopment0/serverprotect). It is not affiliated with, endorsed by, or supported by the CoreProtect team. Upstream project: [coreprotect.net](https://coreprotect.net).
+
 ServerProtect is a fast, efficient data logging and anti-griefing tool. Inspect, lookup, rollback, and restore any amount of damage without impacting your server performance.
 
 ServerProtect is the [#1 anti-griefing plugin](https://bstats.org/plugin/bukkit/ServerProtect), and has been actively developed since early 2012.
