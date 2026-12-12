@@ -48,14 +48,6 @@ Maven:
 </dependency>
 ```
 
-## Other Plugins
-
-* DarkerNights: [spigotmc.org/resources/darkernights.87814](https://www.spigotmc.org/resources/darkernights.87814/)
-
-## Video Tutorial
-
-[![ServerProtect video tutorial](https://www.userfolio.com/uploads/serverprotect-video-tutorial.png)](https://youtu.be/JwijCiueZ3Y)
-
 ## Core Features
 
 * Fast, efficient data logging.
