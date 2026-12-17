@@ -122,6 +122,13 @@ https://github.com/0softwaredevelopment0/serverprotect/issues
 
 Thanks for your support!
 
+## License
+
+This project is licensed under the GNU Affero General Public License
+v3.0 (see [LICENSE.md](LICENSE.md)). It is a fork of <Upstream Name>,
+originally licensed under the Artistic License 2.0
+(see [COPYING.md](COPYING.md)).
+
 ## Contributing
 
 ServerProtect is an open source project, and gladly accepts community contributions.
