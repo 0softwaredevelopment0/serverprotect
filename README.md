@@ -1,7 +1,7 @@
 [![Artistic License 2.0](https://img.shields.io/github/license/0softwaredevelopment0/serverprotect?&logo=github)](https://github.com/0softwaredevelopment0/serverprotect/blob/master/LICENSE)
 [![GitHub Workflows](https://github.com/0softwaredevelopment0/serverprotect/actions/workflows/build.yml/badge.svg)](https://github.com/0softwaredevelopment0/serverprotect/actions)
 [![Netlify Status](https://img.shields.io/netlify/c1d26a0f-65c5-4e4b-95d7-e08af671ab67)](https://app.netlify.com/sites/serverprotect/deploys)
-[![Discord](https://img.shields.io/discord/1535239295927853136?logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.com/invite/ASfVV3gCcM)
+[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Finvites%2FASfVV3gCcM%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&logo=discord&logoColor=white&label=Members&color=5865F2)](https://discord.com/invite/ASfVV3gCcM)
 
 # ServerProtect
 
