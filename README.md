@@ -113,7 +113,7 @@ Once you have the inspector enabled with `/core inspect` or `/co i`, you can do 
 https://github.com/0softwaredevelopment0/serverprotect/issues
 
 **Discord**  
-Join us on Discord: https://dsc.gg/softwaredev
+Join us on Discord: [Discord](https://discord.com/invite/ASfVV3gCcM)
 
 ## Bug Reports
 
