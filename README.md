@@ -125,7 +125,7 @@ Thanks for your support!
 ## License
 
 This project is licensed under the GNU Affero General Public License
-v3.0 (see [LICENSE.md](LICENSE.md)). It is a fork of <Upstream Name>,
+v3.0 (see [LICENSE.md](LICENSE.md)). It is a fork of CoreProtect,
 originally licensed under the Artistic License 2.0
 (see [COPYING.md](COPYING.md)).
 
