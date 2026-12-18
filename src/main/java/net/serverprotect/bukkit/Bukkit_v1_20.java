@@ -255,7 +255,7 @@ public class Bukkit_v1_20 extends Bukkit_v1_19 {
 
     @Override
     public boolean isSign(Material material) {
-        return Tag.ALL_SIGNS.isTagged(material);
+        return isBlockTagged(Tag.ALL_SIGNS, material);
     }
 
     @Override
