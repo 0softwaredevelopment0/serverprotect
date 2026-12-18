@@ -631,9 +631,18 @@ public class BukkitAdapter implements BukkitInterface {
         return false;
     }
 
+    /**
+     * Checks a block tag while ignoring legacy and non-block materials.
+     * Legacy materials must never reach CraftBukkit block tag lookups because the
+     * conversion triggers CraftLegacy initialization and logs a warning stack trace.
+     */
+    protected static boolean isBlockTagged(Tag<Material> tag, Material material) {
+        return material != null && !material.isLegacy() && material.isBlock() && tag.isTagged(material);
+    }
+
     @Override
     public boolean isSign(Material material) {
-        return Tag.SIGNS.isTagged(material);
+        return isBlockTagged(Tag.SIGNS, material);
     }
 
     @Override
