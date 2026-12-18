@@ -51,7 +51,7 @@ nbproject
 ## Gradle
 #################
 
-build
+/build
 .gradle/
 
 #################
