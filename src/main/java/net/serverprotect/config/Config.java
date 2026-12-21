@@ -176,7 +176,7 @@ public class Config {
         DEFAULT_VALUES.put("duckdb-threads", "3");
         DEFAULT_VALUES.put("duckdb-max-temp-directory-size", "10GB");
         DEFAULT_VALUES.put("language", "en");
-        DEFAULT_VALUES.put("discord-link", "https://dsc.gg/softwaredev");
+        DEFAULT_VALUES.put("discord-link", "https://discord.com/invite/ASfVV3gCcM");
         DEFAULT_VALUES.put("auto-purge", "false");
         DEFAULT_VALUES.put("check-updates", "true");
         DEFAULT_VALUES.put("error-reporting", "true");
