@@ -44,4 +44,23 @@ class TabHandlerTest {
 
         assertEquals(List.of("help"), completions);
     }
+
+    @Test
+    void suggestsDashFlagValuesWithoutAColonPrefix() {
+        List<String> time = tabHandler.suggest(player, new String[] { "lookup", "-t", "" });
+        assertTrue(time.contains("0"), "expected time digit suggestions, got " + time);
+        assertTrue(time.contains("1"), "expected time digit suggestions, got " + time);
+
+        List<String> timeUnits = tabHandler.suggest(player, new String[] { "lookup", "-t", "1" });
+        assertTrue(timeUnits.contains("1s"), "expected time unit suggestions, got " + timeUnits);
+        assertTrue(timeUnits.contains("1h"), "expected time unit suggestions, got " + timeUnits);
+    }
+
+    @Test
+    void suggestsRemainingDashFlagsAfterAValue() {
+        List<String> completions = tabHandler.suggest(player, new String[] { "rollback", "-t", "1s", "" });
+        assertTrue(completions.contains("-r"), "expected remaining dash flags, got " + completions);
+        assertTrue(completions.contains("-u"), "expected remaining dash flags, got " + completions);
+        assertTrue(!completions.contains("-t"), "already used flag must not be suggested again");
+    }
 }

@@ -57,10 +57,10 @@ public final class ServerProtectCommandTree {
     private static final String ROLLBACK_PERMISSION = "serverprotect.rollback";
     private static final String RESTORE_PERMISSION = "serverprotect.restore";
 
-    private static final Flag TIME_FLAG = new Flag("time", new FlagArgumentType(FlagArgumentType.Kind.TIME, List.of("t:", "time:")));
-    private static final Flag USER_FLAG = new Flag("user", new FlagArgumentType(FlagArgumentType.Kind.USER, List.of("u:", "user:", "users:", "p:")));
-    private static final Flag RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("r:", "radius:")));
-    private static final Flag PURGE_RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("r:", "radius:"), true));
+    private static final Flag TIME_FLAG = new Flag("time", new FlagArgumentType(FlagArgumentType.Kind.TIME, List.of("-t", "--time")));
+    private static final Flag USER_FLAG = new Flag("user", new FlagArgumentType(FlagArgumentType.Kind.USER, List.of("-u", "--user")));
+    private static final Flag RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("-r", "--radius")));
+    private static final Flag PURGE_RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("-r", "--radius"), true));
 
     private static final List<Flag> TIME_USER_RADIUS = List.of(TIME_FLAG, USER_FLAG, RADIUS_FLAG);
 

@@ -63,11 +63,11 @@ public final class CommandArguments {
     }
 
     /**
-     * Expands dash-style aliases for the radius and time options into the canonical {@code key:value} tokens
-     * understood by the option parsers. Supports {@code -r 5}, {@code --radius 5}, {@code -t 1s} and
-     * {@code --time 1s}. The first token (the subcommand) is preserved unchanged.
+     * Expands the public dash-style flags ({@code -u}, {@code -t}, {@code -r}, {@code -a}, {@code -i}, {@code -e},
+     * {@code -f}, {@code -c}, {@code -p}, {@code --rows}, etc.) into the internal {@code key:value} tokens
+     * understood by the option parsers. The first token (the subcommand) is preserved unchanged.
      */
-    public static String[] normalizeLegacyFlags(String[] args) {
+    public static String[] normalizeDashFlags(String[] args) {
         if (args == null || args.length <= 1) {
             return args;
         }
@@ -75,12 +75,12 @@ public final class CommandArguments {
         normalized.add(args[0]);
         for (int index = 1; index < args.length; index++) {
             String raw = args[index];
-            String key = legacyFlagKey(normalize(raw));
+            String key = dashFlagKey(normalize(raw));
             if (key == null) {
                 normalized.add(raw);
                 continue;
             }
-            if (index + 1 < args.length && !isLegacyFlag(args[index + 1])) {
+            if (index + 1 < args.length && !isDashFlag(args[index + 1])) {
                 normalized.add(key + args[++index]);
             }
             else {
@@ -90,14 +90,22 @@ public final class CommandArguments {
         return normalized.toArray(new String[0]);
     }
 
-    private static boolean isLegacyFlag(String raw) {
-        return legacyFlagKey(normalize(raw)) != null;
+    static boolean isDashFlag(String raw) {
+        return dashFlagKey(normalize(raw)) != null;
     }
 
-    private static String legacyFlagKey(String normalized) {
+    static String dashFlagKey(String normalized) {
         return switch (normalized) {
-            case "-r", "--radius" -> "r:";
+            case "-u", "--user" -> "u:";
             case "-t", "--time" -> "t:";
+            case "-r", "--radius" -> "r:";
+            case "-a", "--action" -> "a:";
+            case "-i", "--include", "-b", "--block" -> "i:";
+            case "-e", "--exclude" -> "e:";
+            case "-f", "--filter" -> "f:";
+            case "-c", "--coord", "--coords", "--location", "--position" -> "c:";
+            case "-p", "--page" -> "page:";
+            case "-n", "--row", "--rows", "--limit" -> "rows:";
             default -> null;
         };
     }

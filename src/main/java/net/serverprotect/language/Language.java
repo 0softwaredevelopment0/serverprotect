@@ -8,8 +8,8 @@ import org.bukkit.ChatColor;
 
 public class Language {
 
-    private static final String HELP_TIME_EXAMPLE = "t:2w5d7h2m10s";
-    private static final String HELP_INCLUDE_EXAMPLE = "i:stone,oak_wood,bedrock";
+    private static final String HELP_TIME_EXAMPLE = "-t 2w5d7h2m10s";
+    private static final String HELP_INCLUDE_EXAMPLE = "-i stone,oak_wood,bedrock";
     private static ConcurrentHashMap<Phrase, String> phrases = new ConcurrentHashMap<>();
     private static ConcurrentHashMap<Phrase, String> userPhrases = new ConcurrentHashMap<>();
     private static ConcurrentHashMap<Phrase, String> translatedPhrases = new ConcurrentHashMap<>();
@@ -96,18 +96,18 @@ public class Language {
         defaults.put(Phrase.GLOBAL_LOOKUP, "Don't specify a radius to do a global lookup.");
         defaults.put(Phrase.GLOBAL_ROLLBACK, "Use \"{0}\" to do a global {rollback|restore}");
         defaults.put(Phrase.HELP_ACTION_1, "Restrict the lookup to a certain action.");
-        defaults.put(Phrase.HELP_ACTION_2, "Examples: [a:block], [a:+block], [a:-block], [a:click], [a:container], [a:inventory], [a:item], [a:kill], [a:spawn], [a:chat], [a:command], [a:sign], [a:session], [a:username]");
+        defaults.put(Phrase.HELP_ACTION_2, "Examples: [-a block], [-a +block], [-a -block], [-a click], [-a container], [-a inventory], [-a item], [-a kill], [-a spawn], [-a chat], [-a command], [-a sign], [-a session], [-a username]");
         defaults.put(Phrase.HELP_AVAILABLE_COMMANDS, "Available commands:");
         defaults.put(Phrase.HELP_COMMAND, "Display more info for that command.");
         defaults.put(Phrase.HELP_CONSUMER_COMMAND, "Pause or resume the database consumer.");
         defaults.put(Phrase.HELP_COORDINATES, "Set the center of a radius using coordinates.");
         defaults.put(Phrase.HELP_EXCLUDE_1, "Exclude blocks/users.");
-        defaults.put(Phrase.HELP_EXCLUDE_2, "Examples: [e:stone], [e:Notch], [e:stone,Notch]");
+        defaults.put(Phrase.HELP_EXCLUDE_2, "Examples: [-e stone], [-e Notch], [-e stone,Notch]");
         defaults.put(Phrase.HELP_FILTER_1, "Filter chat, command, or sign text.");
-        defaults.put(Phrase.HELP_FILTER_2, "Examples: [a:command f:/co], [a:sign f:-Shop]");
+        defaults.put(Phrase.HELP_FILTER_2, "Examples: [-a command -f /co], [-a sign -f -Shop]");
         defaults.put(Phrase.HELP_HEADER, "{0} Help");
         defaults.put(Phrase.HELP_INCLUDE_1, "Include specific blocks/entities.");
-        defaults.put(Phrase.HELP_INCLUDE_2, "Examples: [i:stone], [i:zombie], [" + HELP_INCLUDE_EXAMPLE + "]");
+        defaults.put(Phrase.HELP_INCLUDE_2, "Examples: [-i stone], [-i zombie], [" + HELP_INCLUDE_EXAMPLE + "]");
         defaults.put(Phrase.HELP_INSPECT_1, "With the inspector enabled, you can do the following:");
         defaults.put(Phrase.HELP_INSPECT_2, "Left-click a block to see who placed that block.");
         defaults.put(Phrase.HELP_INSPECT_3, "Right-click a block to see what adjacent block was broken.");
@@ -139,7 +139,7 @@ public class Language {
         defaults.put(Phrase.HELP_PURGE_7, "Only purge entity kills.");
         defaults.put(Phrase.HELP_PURGE_COMMAND, "Delete old block data.");
         defaults.put(Phrase.HELP_RADIUS_1, "Specify a radius area.");
-        defaults.put(Phrase.HELP_RADIUS_2, "Examples: [r:10] (Only make changes within 10 blocks of you)");
+        defaults.put(Phrase.HELP_RADIUS_2, "Examples: [-r 10] (Only make changes within 10 blocks of you)");
         defaults.put(Phrase.HELP_RELOAD_COMMAND, "Reloads the configuration file.");
         defaults.put(Phrase.HELP_RESTORE_COMMAND, "Restore block data.");
         defaults.put(Phrase.HELP_ROLLBACK_COMMAND, "Rollback block data.");
@@ -147,11 +147,11 @@ public class Language {
         defaults.put(Phrase.HELP_STATUS_COMMAND, "Displays the plugin status.");
         defaults.put(Phrase.HELP_TELEPORT, "Teleport to a location.");
         defaults.put(Phrase.HELP_TIME_1, "Specify the amount of time to lookup.");
-        defaults.put(Phrase.HELP_TIME_2, "Examples: [" + HELP_TIME_EXAMPLE + "], [t:5d2h], [t:2.50h]");
+        defaults.put(Phrase.HELP_TIME_2, "Examples: [" + HELP_TIME_EXAMPLE + "], [-t 5d2h], [-t 2.50h]");
         defaults.put(Phrase.HELP_TIP, "Tip: {0}");
         defaults.put(Phrase.HELP_UNDO_COMMAND, "Undo the last rollback/restore.");
         defaults.put(Phrase.HELP_USER_1, "Specify the user(s) to lookup.");
-        defaults.put(Phrase.HELP_USER_2, "Examples: [u:Notch], [u:Notch,#enderman]");
+        defaults.put(Phrase.HELP_USER_2, "Examples: [-u Notch], [-u Notch,#enderman]");
         defaults.put(Phrase.INCOMPATIBLE_ACTION, "\"{0}\" can't be used with that action.");
         defaults.put(Phrase.INSPECTOR_ERROR, "Inspector already {enabled|disabled}.");
         defaults.put(Phrase.INSPECTOR_TOGGLED, "Inspector now {enabled|disabled}.");

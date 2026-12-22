@@ -604,7 +604,7 @@ public class StandardLookupThread implements Runnable {
 
                                 Phrase phrase = Phrase.LOOKUP_BLOCK;
                                 String selector = Selector.FIRST;
-                                String action = "a:block";
+                                String action = "-a block";
                                 if (actions.contains(LookupActions.CONTAINER) || actions.contains(LookupActions.INSPECT_CONTAINER) || actions.contains(LookupActions.ITEM) || amount > -1) {
                                     byte[] metadata = data[11] == null ? null : data[11].getBytes(StandardCharsets.ISO_8859_1);
                                     String itemTooltip = ItemUtils.getEnchantments(metadata, dtype, amount);
@@ -621,19 +621,19 @@ public class StandardLookupThread implements Runnable {
                                         phrase = Phrase.LOOKUP_ITEM; // {picked up|dropped}
                                         selector = (daction != ItemTransactionActions.DROP ? Selector.FIRST : Selector.SECOND);
                                         tag = (daction != ItemTransactionActions.DROP ? Color.GREEN + "+" : Color.RED + "-");
-                                        action = "a:item";
+                                        action = "-a item";
                                     }
                                     else if (daction == ItemTransactionActions.REMOVE_ENDER || daction == ItemTransactionActions.ADD_ENDER) {
                                         phrase = Phrase.LOOKUP_STORAGE; // {deposited|withdrew}
                                         selector = (daction != ItemTransactionActions.REMOVE_ENDER ? Selector.FIRST : Selector.SECOND);
                                         tag = (daction != ItemTransactionActions.REMOVE_ENDER ? Color.RED + "-" : Color.GREEN + "+");
-                                        action = "a:item";
+                                        action = "-a item";
                                     }
                                     else if (daction == ItemTransactionActions.THROW || daction == ItemTransactionActions.SHOOT) {
                                         phrase = Phrase.LOOKUP_PROJECTILE; // {threw|shot}
                                         selector = (daction != ItemTransactionActions.SHOOT ? Selector.FIRST : Selector.SECOND);
                                         tag = Color.RED + "-";
-                                        action = "a:item";
+                                        action = "-a item";
                                     }
                                     else {
                                         phrase = Phrase.LOOKUP_CONTAINER; // {added|removed}
@@ -641,7 +641,7 @@ public class StandardLookupThread implements Runnable {
                                                 && ItemTransactionActions.getInventoryActionId(daction) == ItemTransactionActions.ADD);
                                         selector = added ? Selector.FIRST : Selector.SECOND;
                                         tag = added ? Color.GREEN + "+" : Color.RED + "-";
-                                        action = "a:container";
+                                        action = "-a container";
                                     }
 
                                     Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(phrase, Color.DARK_AQUA + rbd + dplayer + Color.WHITE + rbd, "x" + amount, ChatUtils.createTooltip(Color.DARK_AQUA + rbd + dname, tooltip) + ChatUtils.filterComponent(player.hasPermission("serverprotect.give"), ChatUtils.createGiveItemComponent(Color.GREY + "(↓)", command.getName(), itemId)) + Color.WHITE, selector));
@@ -650,26 +650,26 @@ public class StandardLookupThread implements Runnable {
                                     if (entityInteraction) {
                                         phrase = Phrase.LOOKUP_ENTITY_INTERACTION;
                                         selector = EntityInteractionLookup.actionSelector(ddata);
-                                        action = "a:click";
+                                        action = "-a click";
                                     }
                                     else if (daction == LookupActions.ENTITY_SPAWN) {
                                         phrase = placedEntitySpawn ? Phrase.LOOKUP_BLOCK : Phrase.LOOKUP_ENTITY_SPAWN;
                                         selector = Selector.FIRST;
                                         tag = Color.GREEN + "+";
-                                        action = placedEntitySpawn ? "a:block" : "a:spawn";
+                                        action = placedEntitySpawn ? "-a block" : "-a spawn";
                                     }
                                     else if (daction == LookupActions.INTERACTION || daction == LookupActions.ENTITY_KILL) {
                                         if (placedEntityKill) {
                                             phrase = Phrase.LOOKUP_BLOCK;
                                             selector = Selector.SECOND;
                                             tag = Color.RED + "-";
-                                            action = "a:block";
+                                            action = "-a block";
                                         }
                                         else {
                                             phrase = Phrase.LOOKUP_INTERACTION; // {clicked|killed}
                                             selector = (daction != LookupActions.ENTITY_KILL ? Selector.FIRST : Selector.SECOND);
                                             tag = (daction != LookupActions.ENTITY_KILL ? Color.WHITE + "-" : Color.RED + "-");
-                                            action = (daction == LookupActions.INTERACTION ? "a:click" : "a:kill");
+                                            action = (daction == LookupActions.INTERACTION ? "-a click" : "-a kill");
                                         }
                                     }
                                     else {
@@ -698,7 +698,7 @@ public class StandardLookupThread implements Runnable {
 
                                 boolean added = tag.contains("+");
                                 int packetAmount = amount >= 0 ? amount : (added ? 1 : -1);
-                                PluginChannelListener.getInstance().sendData(player, time, phrase, selector, dplayer, dname, packetAmount, dataX, dataY, dataZ, wid, rbd, action.equals("a:container"), added);
+                                PluginChannelListener.getInstance().sendData(player, time, phrase, selector, dplayer, dname, packetAmount, dataX, dataY, dataZ, wid, rbd, action.equals("-a container"), added);
                                 action = (actions.size() == 0 ? " (" + action + ")" : "");
                                 String coordinates = ChatUtils.getCoordinates(command.getName(), wid, dataX, dataY, dataZ, true, true);
                                 String coordinateInfo = entityLocation == null ? "" : entityLocation.getOriginTooltip();

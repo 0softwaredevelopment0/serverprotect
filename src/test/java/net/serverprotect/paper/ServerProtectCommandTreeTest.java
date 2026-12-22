@@ -102,38 +102,43 @@ class ServerProtectCommandTreeTest {
     void buildsSuggestionArgumentArrays() {
         assertArrayEquals(new String[] { "lookup", "" }, ServerProtectCommandTree.suggestionArguments("lookup", ""));
         assertArrayEquals(new String[] { "lookup", "" }, ServerProtectCommandTree.suggestionArguments("lookup", " "));
-        assertArrayEquals(new String[] { "lookup", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "u:No"));
-        assertArrayEquals(new String[] { "lookup", "t:1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h "));
-        assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h  u:No"));
+        assertArrayEquals(new String[] { "lookup", "-u", "No" }, ServerProtectCommandTree.suggestionArguments("lookup", "-u No"));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "-t 1h "));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h", "-u", "No" }, ServerProtectCommandTree.suggestionArguments("lookup", "-t 1h  -u No"));
     }
 
     @Test
     void buildsSuggestionArgumentArraysAfterATypedFlag() {
-        assertArrayEquals(new String[] { "lookup", "t:1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h", ""));
-        assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.suggestionArguments("lookup", "t:1h", "u:No"));
+        assertArrayEquals(new String[] { "lookup", "-t", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "-t", ""));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h", "" }, ServerProtectCommandTree.suggestionArguments("lookup", "-t", "1h "));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h", "-u", "No" }, ServerProtectCommandTree.suggestionArguments("lookup", "-t", "1h -u No"));
     }
 
     @Test
     void buildsAliasSuggestionArgumentArrays() {
         assertArrayEquals(new String[] { "" }, ServerProtectCommandTree.tokenArguments(""));
         assertArrayEquals(new String[] { "l", "" }, ServerProtectCommandTree.tokenArguments("l "));
-        assertArrayEquals(new String[] { "l", "u:No" }, ServerProtectCommandTree.tokenArguments("l u:No"));
+        assertArrayEquals(new String[] { "l", "-u", "No" }, ServerProtectCommandTree.tokenArguments("l -u No"));
     }
 
     @Test
     void buildsDispatchArgumentArrays() {
         assertArrayEquals(new String[] { "lookup" }, ServerProtectCommandTree.arguments("lookup", ""));
-        assertArrayEquals(new String[] { "lookup", "t:1h" }, ServerProtectCommandTree.arguments("lookup", " t:1h "));
-        assertArrayEquals(new String[] { "purge", "t:", "1h" }, ServerProtectCommandTree.arguments("purge", "t: 1h"));
-        assertArrayEquals(new String[] { "lookup", "t:1h", "u:No" }, ServerProtectCommandTree.arguments("lookup", "t:1h", "u:No"));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h" }, ServerProtectCommandTree.arguments("lookup", " -t 1h "));
+        assertArrayEquals(new String[] { "purge", "-t", "1h" }, ServerProtectCommandTree.arguments("purge", "-t", "1h"));
+        assertArrayEquals(new String[] { "lookup", "-t", "1h", "-u", "No" }, ServerProtectCommandTree.arguments("lookup", "-t", "1h -u No"));
     }
 
     @Test
     void suggestsLookupParametersAfterTheLiteral() {
         withMockServer(() -> {
             List<String> texts = texts(complete("co lookup "));
-            assertTrue(texts.contains("user:"), "expected parameter suggestions, got " + texts);
-            assertTrue(texts.contains("time:"));
+            assertTrue(texts.contains("-u"), "expected dash parameter suggestions, got " + texts);
+            assertTrue(texts.contains("-t"));
+            assertTrue(texts.contains("-r"));
+            assertTrue(texts.contains("-a"));
+            assertTrue(texts.contains("-i"));
+            assertTrue(texts.contains("-e"));
             assertFalse(texts.contains("lookup"), "the literal itself must not be suggested again");
         });
     }
@@ -142,8 +147,8 @@ class ServerProtectCommandTreeTest {
     void suggestsLookupParametersAfterTheAlias() {
         withMockServer(() -> {
             List<String> texts = texts(complete("co l "));
-            assertTrue(texts.contains("user:"), "expected parameter suggestions for the alias, got " + texts);
-            assertTrue(texts.contains("time:"));
+            assertTrue(texts.contains("-u"), "expected dash parameter suggestions for the alias, got " + texts);
+            assertTrue(texts.contains("-t"));
         });
     }
 
@@ -153,7 +158,7 @@ class ServerProtectCommandTreeTest {
             List<String> texts = texts(complete("co "));
             assertTrue(texts.contains("lookup"));
             assertTrue(texts.contains("rollback"));
-            assertFalse(texts.contains("user:"), "option parameters must not be suggested at the first level");
+            assertFalse(texts.contains("-u"), "option parameters must not be suggested at the first level");
             assertFalse(texts.contains("l"), "aliases stay out of the completion list by default");
             assertFalse(texts.contains("rb"));
         });
@@ -173,22 +178,22 @@ class ServerProtectCommandTreeTest {
     @Test
     void suggestsNativeTimeNumbersAndUnits() {
         withMockServer(() -> {
-            List<String> texts = texts(complete("co lookup t:1"));
-            assertTrue(texts.contains("t:1d"), "expected time unit suggestions, got " + texts);
-            assertTrue(texts.contains("t:1h"));
+            List<String> texts = texts(complete("co lookup -t 1"));
+            assertTrue(texts.contains("1d"), "expected time unit suggestions, got " + texts);
+            assertTrue(texts.contains("1h"));
 
-            List<String> digits = texts(complete("co lookup t:"));
-            assertTrue(digits.contains("t:0"), "expected digit suggestions, got " + digits);
-            assertEquals(1, Collections.frequency(digits, "t:0"), "typed flag and fallback must not duplicate");
+            List<String> digits = texts(complete("co lookup -t "));
+            assertTrue(digits.contains("0"), "expected digit suggestions, got " + digits);
+            assertEquals(1, Collections.frequency(digits, "0"), "flag suggestions must not duplicate");
         });
     }
 
     @Test
     void suggestsNativeRadiusNumbers() {
         withMockServer(() -> {
-            List<String> texts = texts(complete("co lookup r:1"));
-            assertTrue(texts.contains("r:10"), "expected radius suggestions, got " + texts);
-            assertTrue(texts.contains("r:19"));
+            List<String> texts = texts(complete("co lookup -r 1"));
+            assertTrue(texts.contains("10"), "expected radius suggestions, got " + texts);
+            assertTrue(texts.contains("19"));
         });
     }
 
@@ -197,21 +202,21 @@ class ServerProtectCommandTreeTest {
         Player tester = mock(Player.class);
         when(tester.getName()).thenReturn("Tester");
         withMockServer(List.of(tester), () -> {
-            List<String> direct = texts(complete("co lookup u:Te"));
-            assertTrue(direct.contains("u:Tester"), "expected player suggestions, got " + direct);
+            List<String> direct = texts(complete("co lookup -u Te"));
+            assertTrue(direct.contains("Tester"), "expected player suggestions, got " + direct);
 
-            List<String> afterTime = texts(complete("co lookup t:1h u:Te"));
-            assertTrue(afterTime.contains("u:Tester"), "expected player suggestions after a typed flag, got " + afterTime);
+            List<String> afterTime = texts(complete("co lookup -t 1h -u Te"));
+            assertTrue(afterTime.contains("Tester"), "expected player suggestions after a typed flag, got " + afterTime);
         });
     }
 
     @Test
     void replacesOnlyTheCurrentOptionToken() {
         withMockServer(() -> {
-            Suggestions suggestions = complete("co lookup t:1h a:b");
+            Suggestions suggestions = complete("co lookup -t 1h -a b");
             assertFalse(suggestions.getList().isEmpty());
             for (var suggestion : suggestions.getList()) {
-                assertEquals("a:b".length(), suggestion.getRange().getEnd() - suggestion.getRange().getStart(),
+                assertEquals("b".length(), suggestion.getRange().getEnd() - suggestion.getRange().getStart(),
                         "suggestion " + suggestion.getText() + " should replace only the current token");
             }
         });

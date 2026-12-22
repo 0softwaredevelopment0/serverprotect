@@ -47,13 +47,13 @@ If enabling automatic purging on a new database, no additional action is require
 If enabling automatic purging on an existing database, it is recommended to run a manual purge first using the same time value:
 
 ```text
-/co purge t:180d
+/co purge -t 180d
 ```
 
 For MySQL, add `#optimize` if you want to reclaim disk space during the initial manual purge:
 
 ```text
-/co purge t:180d #optimize
+/co purge -t 180d #optimize
 ```
 
 This lets the manual purge reduce the existing database size, while automatic purging helps keep the database from growing beyond the configured retention period afterward.

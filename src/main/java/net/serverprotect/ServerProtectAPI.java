@@ -962,7 +962,7 @@ public class ServerProtectAPI extends Queue {
         }
         Runnable purge = () -> {
             if (isEnabled()) {
-                server.dispatchCommand(server.getConsoleSender(), "co purge t:" + time + "s");
+                server.dispatchCommand(server.getConsoleSender(), "co purge -t " + time + "s");
             }
         };
         if (!ConfigHandler.isFolia && server.isPrimaryThread()) {
