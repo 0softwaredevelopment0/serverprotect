@@ -137,7 +137,7 @@ public class ConfigHandler {
     public static final String COMMUNITY_EDITION = "Community Edition";
     public static final String JAVA_VERSION = "25.0";
     public static final String MINECRAFT_VERSION = "1.16.5";
-    public static final String PATCH_VERSION = "28.3.2-release.2";
+    public static final String PATCH_VERSION = "28.3.2-release.3";
     private static final String DEFAULT_SQLITE_DATABASE = "database.db";
     private static final String DEFAULT_DUCKDB_DATABASE = "database.duckdb";
     private static final Pattern TABLE_PREFIX_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");

@@ -184,7 +184,8 @@ ___
 ### `t:<time>`
 
 *You can specify weeks, days, hours, minutes, and seconds.*  
-*Time amounts can be combined, and decimals may be used.*
+*Time amounts can be combined, and decimals may be used.*  
+*`-t <time>` is also accepted as a shorthand alias.*
 
 * Example: `t:2w,5d,7h,2m,10s`
 * Example: `t:5d2h`
@@ -195,7 +196,8 @@ ___
 
 ### `r:<radius>`
 
-*A numeric radius targets within that many blocks of your player location.*
+*A numeric radius targets within that many blocks of your player location.*  
+*`-r <radius>` is also accepted as a shorthand alias.*
 
 * Example: `r:10` *(target within 10 blocks of your location)*
 * Example: `r:#world_the_end` *(target a specific world)*
