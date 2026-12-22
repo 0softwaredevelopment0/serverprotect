@@ -62,6 +62,46 @@ public final class CommandArguments {
     private CommandArguments() {
     }
 
+    /**
+     * Expands dash-style aliases for the radius and time options into the canonical {@code key:value} tokens
+     * understood by the option parsers. Supports {@code -r 5}, {@code --radius 5}, {@code -t 1s} and
+     * {@code --time 1s}. The first token (the subcommand) is preserved unchanged.
+     */
+    public static String[] normalizeLegacyFlags(String[] args) {
+        if (args == null || args.length <= 1) {
+            return args;
+        }
+        List<String> normalized = new ArrayList<>(args.length);
+        normalized.add(args[0]);
+        for (int index = 1; index < args.length; index++) {
+            String raw = args[index];
+            String key = legacyFlagKey(normalize(raw));
+            if (key == null) {
+                normalized.add(raw);
+                continue;
+            }
+            if (index + 1 < args.length && !isLegacyFlag(args[index + 1])) {
+                normalized.add(key + args[++index]);
+            }
+            else {
+                normalized.add(key);
+            }
+        }
+        return normalized.toArray(new String[0]);
+    }
+
+    private static boolean isLegacyFlag(String raw) {
+        return legacyFlagKey(normalize(raw)) != null;
+    }
+
+    private static String legacyFlagKey(String normalized) {
+        return switch (normalized) {
+            case "-r", "--radius" -> "r:";
+            case "-t", "--time" -> "t:";
+            default -> null;
+        };
+    }
+
     public static List<String> mergeSeparatedValues(List<String> args) {
         if (args == null || args.isEmpty()) {
             return Collections.emptyList();
