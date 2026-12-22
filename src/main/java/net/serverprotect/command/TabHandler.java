@@ -28,8 +28,8 @@ import net.serverprotect.config.ConfigHandler;
 public class TabHandler implements CommandSuggestions {
 
     private static final String[] HELP = { "inspect", "i", "rollback", "restore", "lookup", "near", "page", "purge", "teleport", "tp", "status", "stats", "version",
-            "params", "users", "time", "radius", "c:", "coord:", "coords:", "location:", "action", "include", "i:", "exclude", "filter" };
-    private static final String[] PARAMS = new String[] { "user:", "time:", "radius:", "action:", "include:", "exclude:", "filter:", "#container" };
+            "params", "users", "time", "radius", "-c", "action", "include", "-i", "exclude", "filter" };
+    private static final String[] PARAMS = new String[] { "-u", "-t", "-r", "-a", "-i", "-e", "-f", "#container" };
     private static final String[] ACTIONS = new String[] { "block", "+block", "-block", "click", "kill", "spawn", "+container", "-container", "container", "chat", "command", "+inventory", "-inventory", "inventory", "item", "+item", "-item", "sign", "session", "+session", "-session", "username" };
     private static final String[] NUMBERS = new String[] { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
     private static final String[] TIMES = new String[] { "w", "d", "h", "m", "s" };
@@ -216,34 +216,48 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private boolean isActionParam(String lastArg, String currentArg) {
-        return lastArg.equals("a:") || lastArg.equals("action:") || currentArg.startsWith("a:") || currentArg.startsWith("action:");
+        return lastArg.equals("a:") || lastArg.equals("action:") || isDashFlag(lastArg, "a:")
+                || currentArg.startsWith("a:") || currentArg.startsWith("action:");
     }
 
     private boolean isUserParam(String lastArg, String currentArg) {
+        if (isDashFlag(lastArg, "u:")) {
+            return true;
+        }
         int separator = currentArg.indexOf(':');
         String key = separator < 0 ? lastArg : currentArg.substring(0, separator + 1);
         return key.equals("u:") || key.equals("user:") || key.equals("users:") || key.equals("p:");
     }
 
     private boolean isTimeParam(String lastArg, String currentArg) {
-        return lastArg.equals("t:") || lastArg.equals("time:") || currentArg.startsWith("t:") || currentArg.startsWith("time:");
+        return lastArg.equals("t:") || lastArg.equals("time:") || isDashFlag(lastArg, "t:")
+                || currentArg.startsWith("t:") || currentArg.startsWith("time:");
     }
 
     private boolean isPageParam(String lastArg, String currentArg) {
-        return currentArg.startsWith("page:") || (lastArg.equals("page:") && currentArg.indexOf(':') < 0);
+        return currentArg.startsWith("page:") || isDashFlag(lastArg, "page:")
+                || (lastArg.equals("page:") && currentArg.indexOf(':') < 0);
     }
 
     private boolean isRadiusParam(String lastArg, String currentArg) {
-        return lastArg.equals("r:") || lastArg.equals("radius:") || currentArg.startsWith("r:") || currentArg.startsWith("radius:");
+        return lastArg.equals("r:") || lastArg.equals("radius:") || isDashFlag(lastArg, "r:")
+                || currentArg.startsWith("r:") || currentArg.startsWith("radius:");
     }
 
     private boolean isMaterialParam(String lastArg, String currentArg) {
+        if (isDashFlag(lastArg, "i:") || isDashFlag(lastArg, "e:")) {
+            return true;
+        }
         for (String prefix : MATERIAL_PREFIXES) {
             if (lastArg.equals(prefix) || currentArg.startsWith(prefix)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isDashFlag(String raw, String key) {
+        return key.equals(CommandArguments.dashFlagKey(ParserUtils.normalize(raw)));
     }
 
     private static class ParamState {
@@ -275,6 +289,14 @@ public class TabHandler implements CommandSuggestions {
 
         for (int i = 1; i < args.length; i++) {
             String arg = ParserUtils.normalize(args[i]);
+            String dashKey = CommandArguments.dashFlagKey(arg);
+            if (dashKey != null) {
+                markDashState(state, dashKey);
+                if (i + 1 < args.length && !CommandArguments.isDashFlag(args[i + 1])) {
+                    i++;
+                }
+                continue;
+            }
             if (arg.equals("#container")) {
                 state.hasContainer = true;
             }
@@ -323,6 +345,37 @@ public class TabHandler implements CommandSuggestions {
         return state;
     }
 
+    private static void markDashState(ParamState state, String dashKey) {
+        switch (dashKey) {
+            case "u:":
+                state.hasUser = true;
+                break;
+            case "a:":
+                state.hasAction = true;
+                break;
+            case "i:":
+                state.hasInclude = true;
+                break;
+            case "e:":
+                state.hasExclude = true;
+                break;
+            case "f:":
+                state.hasFilter = true;
+                break;
+            case "r:":
+                state.hasRadius = true;
+                break;
+            case "t:":
+                state.hasTime = true;
+                break;
+            case "page:":
+                state.hasPage = true;
+                break;
+            default:
+                break;
+        }
+    }
+
     private List<String> handleActionParamCompletions(String currentArg, String lastArg, String baseCommand) {
         String arg = "";
         String filter = lastArg;
@@ -347,7 +400,8 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private List<String> handleUserParamCompletions(String currentArg) {
-        String prefix = currentArg.substring(0, currentArg.indexOf(':') + 1);
+        int separator = currentArg.indexOf(':');
+        String prefix = separator < 0 ? "" : currentArg.substring(0, separator + 1);
         List<String> completions = Bukkit.getOnlinePlayers().stream().map(player -> prefix + player.getName()).collect(Collectors.toList());
         return StringUtil.copyPartialMatches(currentArg, completions, new ArrayList<>(completions.size()));
     }
@@ -391,7 +445,8 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private List<String> handlePageParamCompletions(String currentArg) {
-        String page = currentArg.substring(currentArg.indexOf(':') + 1);
+        int separator = currentArg.indexOf(':');
+        String page = separator < 0 ? currentArg : currentArg.substring(separator + 1);
         if (!page.chars().allMatch(Character::isDigit)) {
             return null;
         }
@@ -488,7 +543,7 @@ public class TabHandler implements CommandSuggestions {
         String argument1 = cmd1.toLowerCase(Locale.ROOT);
 
         if (argument0.equals("purge") && sender.hasPermission("serverprotect.purge")) {
-            List<String> completions = new ArrayList<>(Arrays.asList("t:", "r:", "i:", "e:", "a:kill"));
+            List<String> completions = new ArrayList<>(Arrays.asList("-t", "-r", "-i", "-e", "-a"));
             return StringUtil.copyPartialMatches(argument1, completions, new ArrayList<>(completions.size()));
         }
         else if ((argument0.equals("inspect") || argument0.equals("i") || argument0.equals("inspector")) && sender.hasPermission("serverprotect.inspect")) {
@@ -505,25 +560,31 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private List<String> handlePurgeThirdArgCompletions(String arg1, String arg2) {
-        String argument1 = ParserUtils.normalize(arg1);
+        String argument1 = canonicalPrefix(arg1);
         String argument2 = arg2.toLowerCase(Locale.ROOT);
 
         if (argument1.startsWith("t:") || argument1.startsWith("time:")) {
-            List<String> completions = new ArrayList<>(Arrays.asList("r:", "i:", "e:", "a:kill"));
+            List<String> completions = new ArrayList<>(Arrays.asList("-r", "-i", "-e", "-a"));
             return StringUtil.copyPartialMatches(argument2, completions, new ArrayList<>(completions.size()));
         }
         else if (argument1.startsWith("r:") || argument1.startsWith("radius:")
                 || argument1.startsWith("a:") || argument1.startsWith("action:")
                 || MaterialParser.stripIncludePrefix(argument1) != null
                 || MaterialParser.stripExcludePrefix(argument1) != null) {
-            List<String> completions = new ArrayList<>(Arrays.asList("t:"));
+            List<String> completions = new ArrayList<>(Arrays.asList("-t"));
             return StringUtil.copyPartialMatches(argument2, completions, new ArrayList<>(completions.size()));
         }
         return Arrays.asList("");
     }
 
+    private static String canonicalPrefix(String raw) {
+        String normalized = ParserUtils.normalize(raw);
+        String dashKey = CommandArguments.dashFlagKey(normalized);
+        return dashKey != null ? dashKey : normalized;
+    }
+
     private static boolean isBarePurgePrefix(String arg) {
-        String normalized = ParserUtils.normalize(arg);
+        String normalized = canonicalPrefix(arg);
         return normalized.equals("t:") || normalized.equals("time:")
                 || normalized.equals("r:") || normalized.equals("radius:")
                 || normalized.equals("a:") || normalized.equals("action:")
@@ -532,7 +593,7 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private static boolean isCompletedSpacedPurgeValue(String prefix, String value) {
-        String normalizedPrefix = ParserUtils.normalize(prefix);
+        String normalizedPrefix = canonicalPrefix(prefix);
         String normalizedValue = ParserUtils.normalize(value);
         if (normalizedValue.isEmpty() || normalizedValue.endsWith(",")
                 || "#worldedit".equals(normalizedValue) || "#we".equals(normalizedValue)) {
@@ -568,25 +629,25 @@ public class TabHandler implements CommandSuggestions {
     private ArrayList<String> filterParams(boolean firstParam, String lastArgument, String argument, ParamState state) {
         ArrayList<String> params = new ArrayList<>();
         for (String param : PARAMS) {
-            if (param.equals("user:") && !state.hasUser) {
+            if (param.equals("-u") && !state.hasUser) {
                 params.add(param);
             }
-            else if (param.equals("action:") && !state.hasAction) {
+            else if (param.equals("-a") && !state.hasAction) {
                 params.add(param);
             }
-            else if (param.equals("include:") && !state.hasInclude) {
+            else if (param.equals("-i") && !state.hasInclude) {
                 params.add(param);
             }
-            else if (param.equals("exclude:") && !state.hasExclude) {
+            else if (param.equals("-e") && !state.hasExclude) {
                 params.add(param);
             }
-            else if (param.equals("filter:") && !state.hasFilter && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
+            else if (param.equals("-f") && !state.hasFilter && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
                 params.add(param);
             }
-            else if (param.equals("radius:") && !state.hasRadius) {
+            else if (param.equals("-r") && !state.hasRadius) {
                 params.add(param);
             }
-            else if (param.equals("time:") && !state.hasTime) {
+            else if (param.equals("-t") && !state.hasTime) {
                 params.add(param);
             }
             else if (param.equals("#container") && !state.hasContainer && !state.hasRadius && state.validContainer) {
@@ -594,7 +655,7 @@ public class TabHandler implements CommandSuggestions {
             }
         }
         if (firstParam && state.pageLookup && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
-            params.add("page:");
+            params.add("-p");
         }
         if (argument.startsWith("#")) {
             if (!state.hasCount && !state.hasSummary && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
