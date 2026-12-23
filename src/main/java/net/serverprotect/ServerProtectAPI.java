@@ -1,24 +1,12 @@
 package net.serverprotect;
 
-import java.sql.Connection;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -26,9 +14,12 @@ import net.serverprotect.api.BlockAPI;
 import net.serverprotect.api.EntityAPI;
 import net.serverprotect.api.InventoryAPI;
 import net.serverprotect.api.ItemAPI;
+import net.serverprotect.api.LoggingAPI;
+import net.serverprotect.api.LookupAPI;
 import net.serverprotect.api.LookupOptions;
 import net.serverprotect.api.MessageAPI;
 import net.serverprotect.api.QueueLookup;
+import net.serverprotect.api.RollbackAPI;
 import net.serverprotect.api.SessionLookup;
 import net.serverprotect.api.SignAPI;
 import net.serverprotect.api.UsernameAPI;
@@ -42,24 +33,9 @@ import net.serverprotect.api.result.SignResult;
 import net.serverprotect.api.result.SessionResult;
 import net.serverprotect.api.result.UsernameResult;
 import net.serverprotect.config.Config;
-import net.serverprotect.config.ConfigHandler;
-import net.serverprotect.consumer.Consumer;
-import net.serverprotect.consumer.Queue;
-import net.serverprotect.database.Database;
-import net.serverprotect.database.Lookup;
-import net.serverprotect.database.rollback.Rollback;
 import net.serverprotect.language.Phrase;
-import net.serverprotect.listener.player.InventoryChangeListener;
 import net.serverprotect.model.action.LookupActions;
-import net.serverprotect.model.item.ItemTransactionActions;
-import net.serverprotect.paper.PaperAdapter;
-import net.serverprotect.services.ServerProtectRuntime;
-import net.serverprotect.thread.Scheduler;
-import net.serverprotect.utility.BlockUtils;
 import net.serverprotect.utility.Chat;
-import net.serverprotect.utility.MaterialUtils;
-import net.serverprotect.utility.ErrorReporter;
-import net.serverprotect.utility.Util;
 
 /**
  * The main API class for ServerProtect.
@@ -67,13 +43,12 @@ import net.serverprotect.utility.Util;
  * This class provides methods for interacting with the ServerProtect database,
  * including lookups, rollbacks, and logging operations.
  */
-public class ServerProtectAPI extends Queue {
+public class ServerProtectAPI {
 
     /**
      * Current version of the API
      */
     private static final int API_VERSION = 13;
-    private static final AtomicLong API_ROLLBACK_SEQUENCE = new AtomicLong();
     private final ServerProtect plugin;
 
     public ServerProtectAPI() {
@@ -95,34 +70,6 @@ public class ServerProtectAPI extends Queue {
         public ParseResult(String[] data) {
             super(data);
         }
-    }
-
-    /**
-     * Converts a list of objects to a map for internal processing
-     * 
-     * @param list
-     *            List of objects to convert
-     * @return Map with objects as keys and Boolean false as values
-     */
-    private static Map<Object, Boolean> parseList(List<Object> list) {
-        Map<Object, Boolean> result = new HashMap<>();
-
-        if (list != null) {
-            for (Object value : list) {
-                if (value instanceof Integer) {
-                    value = MaterialUtils.getType((Integer) value);
-                }
-                if (value instanceof Material || value instanceof EntityType || value instanceof String) {
-                    result.put(value, false);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    private static boolean isSupportedLegacyAction(Integer action, int lookup) {
-        return action != null && (action == LookupActions.BLOCK_BREAK || action == LookupActions.BLOCK_PLACE || action == LookupActions.INTERACTION || (lookup == 1 && action == LookupActions.CONTAINER) || action == LookupActions.ENTITY_KILL || action == LookupActions.ENTITY_SPAWN);
     }
 
     /**
@@ -494,16 +441,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the message was logged
      */
     public boolean logChat(Player player, String message) {
-        if (!isEnabledForPlayer(player) || message == null || message.isBlank() || message.startsWith("/")) {
-            return false;
-        }
-
-        String actor = player.getName();
-        if (actor == null || actor.isBlank() || ConfigHandler.isBlacklisted(actor) || Consumer.isPersistenceHalted()) {
-            return false;
-        }
-
-        return Queue.queuePlayerChat(player, message, System.currentTimeMillis() / 1000L, false);
+        return LoggingAPI.logChat(player, message);
     }
 
     /**
@@ -516,29 +454,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the command was logged
      */
     public boolean logCommand(Player player, String command) {
-        if (!isEnabledForPlayer(player) || command == null) {
-            return false;
-        }
-
-        String content = command.trim();
-        if (!content.startsWith("/")) {
-            return false;
-        }
-
-        String actor = player.getName();
-        if (actor == null || actor.isBlank() || ConfigHandler.isCommandBlacklisted(actor, content) || Consumer.isPersistenceHalted()) {
-            return false;
-        }
-
-        Location location = player.getLocation();
-        World world = location == null ? null : location.getWorld();
-        if (world == null) {
-            return false;
-        }
-
-        Config config = Config.getConfig(world);
-        return config != null && config.PLAYER_COMMANDS
-                && queuePlayerCommand(player, content, System.currentTimeMillis() / 1000L, location);
+        return LoggingAPI.logCommand(player, command);
     }
 
     /**
@@ -551,13 +467,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the interaction was logged
      */
     public boolean logInteraction(String user, Location location) {
-        if (!isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        Block block = location.getBlock();
-        Queue.queuePlayerInteraction(user, block.getLocation(), block.getType(), block.getBlockData().getAsString());
-        return true;
+        return LoggingAPI.logInteraction(user, location);
     }
 
     /**
@@ -570,11 +480,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the transaction was logged
      */
     public boolean logContainerTransaction(String user, Location location) {
-        if (!isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        return InventoryChangeListener.inventoryTransaction(user, location, null);
+        return LoggingAPI.logContainerTransaction(user, location);
     }
 
     /**
@@ -591,36 +497,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the transaction was logged
      */
     public boolean logContainerTransaction(String user, Location location, ItemStack item, String action) {
-        if (!isEnabled() || !isValidUserAndLocation(user, location) || !isValidTransactionItem(item) || Consumer.isPersistenceHalted()) {
-            return false;
-        }
-
-        Material itemType = item.getType();
-        if (ConfigHandler.isBlacklisted(user) || ConfigHandler.isFilterBlacklisted(user, getMaterialKey(itemType))) {
-            return false;
-        }
-
-        Location clonedLocation = location.clone();
-        Location capturedLocation = clonedLocation != null ? clonedLocation : location;
-        ItemStack clonedItem = item.clone();
-        ItemStack capturedItem = clonedItem != null ? clonedItem : item;
-        int parsedAction = parseContainerAction(action);
-        World world = capturedLocation.getWorld();
-        if (ConfigHandler.isFolia && PaperAdapter.ADAPTER != null
-                && !PaperAdapter.ADAPTER.isOwnedByCurrentRegion(world, capturedLocation.getBlockX() >> 4, capturedLocation.getBlockZ() >> 4)) {
-            ServerProtect plugin = ServerProtect.getInstance();
-            if (plugin == null || !plugin.isEnabled()) {
-                return false;
-            }
-            Scheduler.runTask(plugin, () -> {
-                if (isEnabled() && !Consumer.isPersistenceHalted()) {
-                    queueContainerItemTransaction(user, capturedLocation, capturedItem, parsedAction);
-                }
-            }, capturedLocation);
-            return true;
-        }
-
-        return queueContainerItemTransaction(user, capturedLocation, capturedItem, parsedAction);
+        return LoggingAPI.logContainerTransaction(user, location, item, action);
     }
 
     /**
@@ -637,17 +514,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the transaction was logged
      */
     public boolean logItemTransaction(String user, Location location, ItemStack item, String action) {
-        if (!isEnabled() || !isValidUserAndLocation(user, location) || !isValidTransactionItem(item) || Consumer.isPersistenceHalted()) {
-            return false;
-        }
-
-        Material itemType = item.getType();
-        if (ConfigHandler.isBlacklisted(user) || ConfigHandler.isFilterBlacklisted(user, getMaterialKey(itemType))) {
-            return false;
-        }
-
-        int parsedAction = ItemTransactionActions.parseAction(action);
-        return Queue.queueSpecifiedItemTransaction(user, location, item, parsedAction);
+        return LoggingAPI.logItemTransaction(user, location, item, action);
     }
 
     /**
@@ -660,12 +527,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the placement was logged
      */
     public boolean logPlacement(String user, BlockState blockState) {
-        if (!isEnabled() || !isValidUserAndBlockState(user, blockState)) {
-            return false;
-        }
-
-        Queue.queueBlockPlace(user, blockState, blockState.getType(), null, blockState.getType(), -1, 0, blockState.getBlockData().getAsString());
-        return true;
+        return LoggingAPI.logPlacement(user, blockState);
     }
 
     /**
@@ -682,19 +544,12 @@ public class ServerProtectAPI extends Queue {
      * @return True if the placement was logged
      */
     public boolean logPlacement(String user, Location location, Material type, BlockData blockData) {
-        if (type == null || !isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        BlockState blockState = location.getBlock().getState();
-        String blockDataString = blockData == null ? null : blockData.getAsString();
-        Queue.queueBlockPlace(user, blockState, type, null, type, -1, 0, blockDataString);
-        return true;
+        return LoggingAPI.logPlacement(user, location, type, blockData);
     }
 
     /**
      * Logs a block placement by a user with specific block data.
-     *
+     * 
      * @param user
      *            The username
      * @param location
@@ -704,7 +559,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the placement was logged
      */
     public boolean logPlacement(String user, Location location, BlockData blockData) {
-        return blockData != null && logPlacement(user, location, blockData.getMaterial(), blockData);
+        return LoggingAPI.logPlacement(user, location, blockData);
     }
 
     /**
@@ -723,12 +578,7 @@ public class ServerProtectAPI extends Queue {
      */
     @Deprecated
     public boolean logPlacement(String user, Location location, Material type, byte data) {
-        if (type == null || !isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        Queue.queueBlockPlace(user, location.getBlock().getState(), type, null, type, data, 1, null);
-        return true;
+        return LoggingAPI.logPlacement(user, location, type, data);
     }
 
     /**
@@ -741,12 +591,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the removal was logged
      */
     public boolean logRemoval(String user, BlockState blockState) {
-        if (!isEnabled() || !isValidUserAndBlockState(user, blockState)) {
-            return false;
-        }
-
-        Queue.queueBlockBreak(user, blockState, blockState.getType(), blockState.getBlockData().getAsString(), 0);
-        return true;
+        return LoggingAPI.logRemoval(user, blockState);
     }
 
     /**
@@ -763,22 +608,12 @@ public class ServerProtectAPI extends Queue {
      * @return True if the removal was logged
      */
     public boolean logRemoval(String user, Location location, Material type, BlockData blockData) {
-        if (type == null || !isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        String blockDataString = blockData == null ? null : blockData.getAsString();
-        Block block = location.getBlock();
-        if (block.getType() == type) {
-            Database.containerBreakCheck(user, type, block, null, location);
-        }
-        Queue.queueBlockBreak(user, block.getState(), type, blockDataString, 0);
-        return true;
+        return LoggingAPI.logRemoval(user, location, type, blockData);
     }
 
     /**
      * Logs a block removal by a user with specific block data.
-     *
+     * 
      * @param user
      *            The username
      * @param location
@@ -788,7 +623,7 @@ public class ServerProtectAPI extends Queue {
      * @return True if the removal was logged
      */
     public boolean logRemoval(String user, Location location, BlockData blockData) {
-        return blockData != null && logRemoval(user, location, blockData.getMaterial(), blockData);
+        return LoggingAPI.logRemoval(user, location, blockData);
     }
 
     /**
@@ -807,12 +642,7 @@ public class ServerProtectAPI extends Queue {
      */
     @Deprecated
     public boolean logRemoval(String user, Location location, Material type, byte data) {
-        if (type == null || !type.isBlock() || !isEnabled() || !isValidUserAndLocation(user, location)) {
-            return false;
-        }
-
-        Queue.queueBlockBreak(user, location.getBlock().getState(), type, type.createBlockData().getAsString(), data);
-        return true;
+        return LoggingAPI.logRemoval(user, location, type, data);
     }
 
     /**
@@ -852,7 +682,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(time, radius, radiusLocation, parseList(restrictBlocks), parseList(excludeBlocks), restrictUsers, excludeUsers, actionList, 0, 1, -1, -1, false);
+        return LookupAPI.performLookup(time, restrictUsers, excludeUsers, restrictBlocks, excludeBlocks, actionList, radius, radiusLocation);
     }
 
     /**
@@ -879,7 +709,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(user, time, radius, location, parseList(restrict), parseList(exclude), 0, 1, -1, -1, false);
+        return LookupAPI.performLookup(user, time, radius, location, restrict, exclude);
     }
 
     /**
@@ -912,7 +742,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(time, radius, radiusLocation, parseList(restrictBlocks), parseList(excludeBlocks), restrictUsers, excludeUsers, actionList, 0, 1, limitOffset, limitCount, true);
+        return LookupAPI.performPartialLookup(time, restrictUsers, excludeUsers, restrictBlocks, excludeBlocks, actionList, radius, radiusLocation, limitOffset, limitCount);
     }
 
     /**
@@ -943,7 +773,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(user, time, radius, location, parseList(restrict), parseList(exclude), 0, 1, limitOffset, limitCount, true);
+        return LookupAPI.performPartialLookup(user, time, radius, location, restrict, exclude, limitOffset, limitCount);
     }
 
     /**
@@ -956,24 +786,7 @@ public class ServerProtectAPI extends Queue {
         if (time <= 0 || !isEnabled()) {
             return;
         }
-        Server server = Bukkit.getServer();
-        if (server == null) {
-            return;
-        }
-        Runnable purge = () -> {
-            if (isEnabled()) {
-                server.dispatchCommand(server.getConsoleSender(), "co purge -t " + time + "s");
-            }
-        };
-        if (!ConfigHandler.isFolia && server.isPrimaryThread()) {
-            purge.run();
-        }
-        else {
-            ServerProtect plugin = ServerProtect.getInstance();
-            if (plugin != null) {
-                Scheduler.runTask(plugin, purge);
-            }
-        }
+        RollbackAPI.performPurge(time);
     }
 
     /**
@@ -1002,7 +815,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(time, radius, radiusLocation, parseList(restrictBlocks), parseList(excludeBlocks), restrictUsers, excludeUsers, actionList, 1, 2, -1, -1, false);
+        return RollbackAPI.performRestore(time, restrictUsers, excludeUsers, restrictBlocks, excludeBlocks, actionList, radius, radiusLocation);
     }
 
     /**
@@ -1029,7 +842,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(user, time, radius, location, parseList(restrict), parseList(exclude), 1, 2, -1, -1, false);
+        return RollbackAPI.performRestore(user, time, radius, location, restrict, exclude);
     }
 
     /**
@@ -1058,7 +871,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(time, radius, radiusLocation, parseList(restrictBlocks), parseList(excludeBlocks), restrictUsers, excludeUsers, actionList, 0, 2, -1, -1, false);
+        return RollbackAPI.performRollback(time, restrictUsers, excludeUsers, restrictBlocks, excludeBlocks, actionList, radius, radiusLocation);
     }
 
     /**
@@ -1085,192 +898,7 @@ public class ServerProtectAPI extends Queue {
             return null;
         }
 
-        return processData(user, time, radius, location, parseList(restrict), parseList(exclude), 0, 2, -1, -1, false);
-    }
-
-    /**
-     * Processes a data request with various filters.
-     * 
-     * @param time
-     *            Time constraint in seconds
-     * @param radius
-     *            Radius for the operation
-     * @param location
-     *            Center location for the radius
-     * @param restrictBlocksMap
-     *            Map of blocks to include in the operation
-     * @param excludeBlocks
-     *            Map of blocks to exclude from the operation
-     * @param restrictUsers
-     *            List of users to include in the operation
-     * @param excludeUsers
-     *            List of users to exclude from the operation
-     * @param actionList
-     *            List of actions to include in the operation
-     * @param action
-     *            Action type for the operation
-     * @param lookup
-     *            Lookup type for the operation
-     * @param offset
-     *            Offset for pagination
-     * @param rowCount
-     *            Maximum number of results to return
-     * @param useLimit
-     *            Whether to use pagination limits
-     * @return List of results or null if the parameters are invalid
-     */
-    private List<String[]> processData(int time, int radius, Location location, Map<Object, Boolean> restrictBlocksMap, Map<Object, Boolean> excludeBlocks, List<String> restrictUsers, List<String> excludeUsers, List<Integer> actionList, int action, int lookup, int offset, int rowCount, boolean useLimit) {
-        boolean restrictWorld = location != null;
-        if ((restrictWorld && !location.isWorldLoaded()) || (!restrictWorld && radius > 0)) {
-            return null;
-        }
-        List<String[]> result = new ArrayList<>();
-        List<String> uuids = new ArrayList<>();
-
-        restrictUsers = restrictUsers == null ? new ArrayList<>() : new ArrayList<>(restrictUsers);
-        restrictUsers.removeIf(Objects::isNull);
-        restrictUsers.replaceAll(user -> "#global".equalsIgnoreCase(user) ? "#global" : user);
-        excludeUsers = excludeUsers == null ? new ArrayList<>() : new ArrayList<>(excludeUsers);
-        excludeUsers.removeIf(Objects::isNull);
-        boolean explicitActions = actionList != null && !actionList.isEmpty();
-        actionList = actionList == null ? new ArrayList<>() : new ArrayList<>(actionList);
-        if (explicitActions) {
-            actionList.removeIf(actionListItem -> !isSupportedLegacyAction(actionListItem, lookup));
-            if (actionList.isEmpty()) {
-                return result;
-            }
-        }
-
-        List<Object> restrictBlocks = new ArrayList<>(restrictBlocksMap.keySet());
-        if (actionList.isEmpty() && !restrictBlocks.isEmpty()) {
-            boolean addedMaterial = false;
-            boolean addedEntity = false;
-
-            for (Object argBlock : restrictBlocks) {
-                if (argBlock instanceof Material && !addedMaterial) {
-                    actionList.add(LookupActions.BLOCK_BREAK);
-                    actionList.add(LookupActions.BLOCK_PLACE);
-                    addedMaterial = true;
-                }
-                else if (argBlock instanceof EntityType && !addedEntity) {
-                    actionList.add(LookupActions.ENTITY_KILL);
-                    addedEntity = true;
-                }
-            }
-        }
-
-        if (actionList.isEmpty()) {
-            actionList.add(LookupActions.BLOCK_BREAK);
-            actionList.add(LookupActions.BLOCK_PLACE);
-        }
-
-        if (restrictUsers.isEmpty()) {
-            restrictUsers.add("#global");
-        }
-
-        long timestamp = System.currentTimeMillis() / 1000L;
-        long startTime = timestamp - time;
-        long endTime = 0;
-
-        if (radius < 1 && restrictUsers.contains("#global")) {
-            return null;
-        }
-
-        if (lookup != 1 && Bukkit.isPrimaryThread()) {
-            Chat.console(Phrase.build(Phrase.PRIMARY_THREAD_ERROR));
-            return result;
-        }
-
-        Integer[] argRadius = null;
-        if (radius > 0) {
-            int x = location.getBlockX();
-            int z = location.getBlockZ();
-            int xMin = Util.clampCoordinate((long) x - radius);
-            int xMax = Util.clampCoordinate((long) x + radius);
-            int zMin = Util.clampCoordinate((long) z - radius);
-            int zMax = Util.clampCoordinate((long) z + radius);
-            argRadius = new Integer[] { radius, xMin, xMax, null, null, zMin, zMax, 0 };
-        }
-
-        if (lookup == 1 && ServerProtectRuntime.isReadGated() && !ServerProtectRuntime.active().canAcquireUnscopedRead()) {
-            return result;
-        }
-
-        try (Connection connection = lookup == 1
-                ? ServerProtectRuntime.acquirePostOpenReadConnection(Database.getConnection(false, 1000))
-                : Database.getConnection(false, 1000)) {
-            if (connection == null) {
-                return result;
-            }
-            try (Statement statement = connection.createStatement()) {
-                if (lookup == 1) {
-                    if (useLimit) {
-                        result = Lookup.performPartialLookup(statement, null, uuids, restrictUsers, restrictBlocks, excludeBlocks, excludeUsers, actionList, location, argRadius, null, startTime, endTime, offset, rowCount, restrictWorld, true);
-                    }
-                    else {
-                        result = Lookup.performLookup(statement, null, uuids, restrictUsers, restrictBlocks, excludeBlocks, excludeUsers, actionList, location, argRadius, startTime, endTime, restrictWorld, true);
-                    }
-                }
-                else {
-                    String rollbackKey = "#api-" + API_ROLLBACK_SEQUENCE.incrementAndGet();
-                    if (Consumer.claimRollback(rollbackKey) == Consumer.OperationStartResult.STARTED) {
-                        try {
-                            boolean verbose = false;
-                            result = Rollback.performRollbackRestore(statement, null, uuids, restrictUsers, null, restrictBlocks, excludeBlocks, excludeUsers, actionList, location, argRadius, startTime, endTime, restrictWorld, false, verbose, action, 0);
-                        }
-                        finally {
-                            Consumer.releaseRollback(rollbackKey);
-                        }
-                    }
-                    else { // only print exception on development branch
-                        ErrorReporter.report(new IllegalStateException("API rollback skipped: another database operation is active or persistence is halted"), ConfigHandler.EDITION_BRANCH.contains("-dev"));
-                    }
-                }
-            }
-        }
-        catch (Exception e) {
-            ErrorReporter.report(e);
-        }
-
-        return result;
-    }
-
-    /**
-     * Processes a data request with basic filters.
-     * 
-     * @param user
-     *            The user to include in the operation
-     * @param time
-     *            Time constraint in seconds
-     * @param radius
-     *            Radius for the operation
-     * @param location
-     *            Center location for the radius
-     * @param restrictBlocks
-     *            Map of blocks to include in the operation
-     * @param excludeBlocks
-     *            Map of blocks to exclude from the operation
-     * @param action
-     *            Action type for the operation
-     * @param lookup
-     *            Lookup type for the operation
-     * @param offset
-     *            Offset for pagination
-     * @param rowCount
-     *            Maximum number of results to return
-     * @param useLimit
-     *            Whether to use pagination limits
-     * @return List of results
-     * @deprecated Use {@link #processData(int, int, Location, Map, Map, List, List, List, int, int, int, int, boolean)} instead
-     */
-    @Deprecated
-    private List<String[]> processData(String user, int time, int radius, Location location, Map<Object, Boolean> restrictBlocks, Map<Object, Boolean> excludeBlocks, int action, int lookup, int offset, int rowCount, boolean useLimit) {
-        ArrayList<String> restrictUsers = new ArrayList<>();
-        if (user != null) {
-            restrictUsers.add(user);
-        }
-
-        return processData(time, radius, location, restrictBlocks, excludeBlocks, restrictUsers, null, null, action, lookup, offset, rowCount, useLimit);
+        return RollbackAPI.performRollback(user, time, radius, location, restrict, exclude);
     }
 
     /**
@@ -1278,85 +906,5 @@ public class ServerProtectAPI extends Queue {
      */
     public void testAPI() {
         Chat.console(Phrase.build(Phrase.API_TEST));
-    }
-
-    /**
-     * Helper method to check if the API is enabled and the player is not null.
-     * 
-     * @param player
-     *            The player to check
-     * @return True if the API is enabled and the player is not null
-     */
-    private boolean isEnabledForPlayer(Player player) {
-        return isEnabled() && player != null;
-    }
-
-    /**
-     * Helper method to check if a user and location are valid.
-     * 
-     * @param user
-     *            The username to check
-     * @param location
-     *            The location to check
-     * @return True if the user and location are valid
-     */
-    private static boolean isValidUserAndLocation(String user, Location location) {
-        if (user == null || user.isBlank() || location == null) {
-            return false;
-        }
-        try {
-            return location.getWorld() != null;
-        }
-        catch (IllegalArgumentException ignored) {
-            return false;
-        }
-    }
-
-    private static boolean isValidTransactionItem(ItemStack item) {
-        if (item == null || item.getAmount() <= 0) {
-            return false;
-        }
-        Material itemType = item.getType();
-        return itemType != null && !BlockUtils.isAir(itemType);
-    }
-
-    private static String getMaterialKey(Material material) {
-        return material.getKey() == null ? material.name() : material.getKey().toString();
-    }
-
-    private static int parseContainerAction(String action) {
-        if (action == null) {
-            return ItemTransactionActions.REMOVE;
-        }
-        String normalized = action.trim().toLowerCase(Locale.ROOT);
-        return ("add".equals(normalized) || "container_add".equals(normalized))
-                ? ItemTransactionActions.ADD
-                : ItemTransactionActions.REMOVE;
-    }
-
-    private static boolean queueContainerItemTransaction(String user, Location location, ItemStack item, int action) {
-        Block block = location.getBlock();
-        Material containerType = block != null && block.getType() != null ? block.getType() : Material.CHEST;
-        if (ConfigHandler.isBlacklisted(user) || ConfigHandler.isFilterBlacklisted(user, getMaterialKey(containerType))) {
-            return false;
-        }
-        ItemStack[] empty = new ItemStack[0];
-        ItemStack[] items = new ItemStack[] { item };
-        InventoryChangeListener.flushCapturedContainerTransactions(location);
-        return action == ItemTransactionActions.ADD
-                ? tryQueueSpecifiedContainerTransaction(user, location, containerType, null, empty, items)
-                : tryQueueSpecifiedContainerTransaction(user, location, containerType, null, items, empty);
-    }
-
-    private static boolean isValidUserAndBlockState(String user, BlockState blockState) {
-        if (user == null || user.isBlank() || blockState == null) {
-            return false;
-        }
-        try {
-            return blockState.getWorld() != null;
-        }
-        catch (IllegalArgumentException | IllegalStateException ignored) {
-            return false;
-        }
     }
 }

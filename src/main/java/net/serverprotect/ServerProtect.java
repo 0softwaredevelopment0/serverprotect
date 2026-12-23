@@ -2,7 +2,6 @@ package net.serverprotect;
 
 import java.io.File;
 
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import net.serverprotect.config.ConfigHandler;
@@ -89,10 +88,5 @@ public final class ServerProtect extends JavaPlugin {
                 ServerProtectRuntime.unbindActive(activeRuntime);
             }
         }
-    }
-
-    public boolean isAdvancedChestsEnabled() {
-        Plugin advancedChests = getServer().getPluginManager().getPlugin("AdvancedChests");
-        return advancedChests != null && advancedChests.isEnabled();
     }
 }

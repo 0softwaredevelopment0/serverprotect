@@ -24,7 +24,7 @@ repositories {
     maven { url = 'https://maven.enginehub.org/repo/' }
     // Spigot API (transitive dependencies of WorldEdit and friends)
     maven { url = 'https://hub.spigotmc.org/nexus/content/groups/public/' }
-    // AdvancedChestsAPI and MockBukkit (com.github.* coordinates are JitPack builds)
+    // MockBukkit (com.github.* coordinates are JitPack builds)
     maven { url = 'https://jitpack.io' }
 }
 
@@ -39,7 +39,6 @@ dependencies {
     compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.15.0') {
         transitive = false
     }
-    compileOnly 'com.github.DeadSilenceIV:AdvancedChestsAPI:3.2-BETA'
     compileOnly 'org.apache.logging.log4j:log4j-core:2.25.4'
     compileOnly 'org.apache.logging.log4j:log4j-api:2.25.5'
 

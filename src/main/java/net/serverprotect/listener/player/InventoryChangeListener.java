@@ -45,8 +45,6 @@ import net.serverprotect.utility.ErrorReporter;
 import net.serverprotect.utility.HopperTransactionUtils;
 import net.serverprotect.utility.ItemUtils;
 import net.serverprotect.utility.Validate;
-import us.lynuxcraft.deadsilenceiv.advancedchests.AdvancedChestsAPI;
-import us.lynuxcraft.deadsilenceiv.advancedchests.chest.AdvancedChest;
 
 public final class InventoryChangeListener implements Listener {
 
@@ -181,18 +179,7 @@ public final class InventoryChangeListener implements Listener {
                 else {
                     InventoryHolder inventoryHolder = PaperAdapter.ADAPTER.getHolder(inventory, false);
                     if (inventoryHolder == null) {
-                        if (ServerProtect.getInstance().isAdvancedChestsEnabled()) {
-                            AdvancedChest<?, ?> advancedChest = AdvancedChestsAPI.getInventoryManager().getAdvancedChest(inventory);
-                            if (advancedChest != null) {
-                                playerLocation = advancedChest.getLocation();
-                            }
-                            else {
-                                return false;
-                            }
-                        }
-                        else {
-                            return false;
-                        }
+                        return false;
                     }
                     if (inventoryHolder instanceof BlockState) {
                         BlockState state = (BlockState) inventoryHolder;
@@ -305,14 +292,8 @@ public final class InventoryChangeListener implements Listener {
             return;
         }
 
-        if (location == null && !ServerProtect.getInstance().isAdvancedChestsEnabled()) {
+        if (location == null) {
             return;
-        }
-        if (ServerProtect.getInstance().isAdvancedChestsEnabled()) {
-            AdvancedChest<?, ?> chest = AdvancedChestsAPI.getInventoryManager().getAdvancedChest(inventory);
-            if (chest != null) {
-                location = chest.getLocation();
-            }
         }
 
         if (location == null || location.getWorld() == null) {
@@ -561,11 +542,7 @@ public final class InventoryChangeListener implements Listener {
         Player player = (Player) viewer;
         InventoryHolder inventoryHolder = PaperAdapter.ADAPTER.getHolder(inventory, false);
         boolean enderChest = inventory.equals(player.getEnderChest());
-        boolean advancedChest = isAdvancedChest(inventory);
-        if (!isSupportedContainer(inventoryHolder) && !enderChest && !advancedChest) {
-            return;
-        }
-        if (advancedChest && event.getSlot() > inventory.getSize() - 10) {
+        if (!isSupportedContainer(inventoryHolder) && !enderChest) {
             return;
         }
         onInventoryInteractAsync(player, event.getInventory(), enderChest);
@@ -593,7 +570,7 @@ public final class InventoryChangeListener implements Listener {
             return;
         }
 
-        if (isSupportedContainer(inventoryHolder) || enderChest || isAdvancedChest(inventory)) {
+        if (isSupportedContainer(inventoryHolder) || enderChest) {
             onInventoryInteractAsync(player, inventory, enderChest);
         }
     }
@@ -843,10 +820,6 @@ public final class InventoryChangeListener implements Listener {
         int amount = itemStack.getAmount();
         long remaining = ItemUtils.insertIntoContainerSnapshot(result, itemStack, amount, inventoryMaxStackSize);
         return remaining == amount ? null : result;
-    }
-
-    private static boolean isAdvancedChest(Inventory inventory) {
-        return ServerProtect.getInstance().isAdvancedChestsEnabled() && AdvancedChestsAPI.getInventoryManager().getAdvancedChest(inventory) != null;
     }
 
 }
