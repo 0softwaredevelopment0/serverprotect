@@ -63,7 +63,7 @@ public final class CommandRouter {
         router.register(new SimpleSubcommand("migrate-db", "serverprotect.migrate",
                 (sender, command, label, fullArgs) -> {
                     if (!sender.hasPermission("serverprotect.migrate")) {
-                        Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+                        Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
                     }
                     else {
                         Extensions.runDatabaseMigrationWithLabel(label, "migrate-db", sender, fullArgs);
@@ -109,7 +109,7 @@ public final class CommandRouter {
         Subcommand subcommand = byName.get(key);
         if (subcommand == null) {
             String stripped = ChatUtils.stripFormatting(rawKey);
-            Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_NOT_FOUND, Color.WHITE, "/" + safeLabel + " " + stripped));
+            Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_NOT_FOUND, Color.WHITE, "/" + safeLabel + " " + stripped));
             return true;
         }
 
@@ -148,14 +148,14 @@ public final class CommandRouter {
             }
         }
         if (permitted.isEmpty()) {
-            Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return true;
         }
-        Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_AVAILABLE_COMMANDS));
+        Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.HELP_AVAILABLE_COMMANDS));
         for (String name : permitted) {
             Chat.sendMessage(sender, Color.DARK_AQUA + "/" + label + " " + name);
         }
-        Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_TIP, Color.DARK_AQUA + "/" + label + " help" + Color.WHITE));
+        Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.HELP_TIP, Color.DARK_AQUA + "/" + label + " help" + Color.WHITE));
         return true;
     }
 
@@ -267,7 +267,7 @@ public final class CommandRouter {
         @Override
         public void execute(CommandSender sender, Command command, String label, String[] fullArgs) {
             if (!canUse(sender)) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+                Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
                 return;
             }
             List<String> remaining = fullArgs.length > 1
@@ -282,7 +282,7 @@ public final class CommandRouter {
             boolean hasCoordinate = containsCoordinateFlag(remaining) || containsCoordinateFlag(merged);
             boolean hasContainer = containsContainerFlag(remaining) || containsContainerFlag(merged);
             if ((hasRadius || hasCoordinate || hasContainer) && !sender.hasPermission("serverprotect.lookup")) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+                Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
                 return;
             }
             String[] routedArgs = new String[merged.size() + (hasRadius ? 1 : 2)];

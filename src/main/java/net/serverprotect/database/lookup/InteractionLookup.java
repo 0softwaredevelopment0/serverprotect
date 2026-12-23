@@ -1,5 +1,7 @@
 package net.serverprotect.database.lookup;
 
+import net.serverprotect.utility.Chat;
+
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.Locale;
@@ -114,10 +116,10 @@ public class InteractionLookup {
             }
             else {
                 if (pageQuery.end > count && count > 0) {
-                    result = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND);
+                    result = Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND);
                 }
                 else {
-                    result = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.THIRD);
+                    result = Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.THIRD);
                 }
             }
 

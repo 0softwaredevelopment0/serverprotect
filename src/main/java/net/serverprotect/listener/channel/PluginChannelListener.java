@@ -218,7 +218,7 @@ public class PluginChannelListener {
     public void sendTest(CommandSender commandSender, String type) throws IOException {
         if (!isRegisteredChannelPlayer(commandSender)) {
             if (commandSender != null) {
-                Chat.sendMessage(commandSender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NETWORK_DEBUG_UNAVAILABLE));
+                Chat.sendMessage(commandSender, Chat.getPrefix() + Phrase.build(Phrase.NETWORK_DEBUG_UNAVAILABLE));
             }
             return;
         }
@@ -251,7 +251,7 @@ public class PluginChannelListener {
                 break;
         }
 
-        Chat.sendMessage(commandSender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NETWORK_TEST));
+        Chat.sendMessage(commandSender, Chat.getPrefix() + Phrase.build(Phrase.NETWORK_TEST));
     }
 
     private static int resolveTestWorldId(CommandSender commandSender) {

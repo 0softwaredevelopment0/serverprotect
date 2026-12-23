@@ -5,9 +5,9 @@ import org.bukkit.ChatColor;
 public class ChatMessage {
 
     /**
-     * Returns the plugin name with the DARK_AQUA chat color.
+     * Returns the configured plugin prefix translated to legacy color codes.
      */
-    String pluginName = Color.DARK_AQUA + "ServerProtect";
+    String pluginName = Chat.getPrefix();
 
     String message;
     String textColor = Color.WHITE;
@@ -167,7 +167,7 @@ public class ChatMessage {
     }
 
     public String build() {
-        return (this.useTag ? pluginName : createSpaces(pluginName, true, this.useSpaces)) + this.textColor + " " + this.separator + " " + this.textStyle + this.message;
+        return (this.useTag ? pluginName : createSpaces(pluginName, true, this.useSpaces)) + this.textColor + this.textStyle + this.message;
     }
 
     @Override

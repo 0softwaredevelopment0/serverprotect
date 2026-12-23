@@ -62,13 +62,13 @@ public final class ReadConnectionLeases {
         }
         if (!runtime.isReadyForCommand()) {
             if (sender != null) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + " - " + Phrase.build(Phrase.CORE_NOT_READY));
+                Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.CORE_NOT_READY));
             }
             return false;
         }
         if (requiresServer && !runtime.isServerReady()) {
             if (sender != null) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + " - " + Phrase.build(Phrase.SERVER_NOT_READY));
+                Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.SERVER_NOT_READY));
             }
             return false;
         }

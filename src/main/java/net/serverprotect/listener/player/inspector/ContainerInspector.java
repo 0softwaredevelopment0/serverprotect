@@ -72,7 +72,7 @@ public class ContainerInspector extends BaseInspector {
                         }
                         ConfigHandler.lookupCommand.remove(name);
                     });
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.SECOND));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.SECOND));
                     return;
                 }
 

@@ -1,5 +1,7 @@
 package net.serverprotect.database.lookup;
 
+import net.serverprotect.utility.Chat;
+
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -95,10 +97,10 @@ public class SignMessageLookup {
             }
             else {
                 if (pageQuery.end > count && count > 0) {
-                    result.add(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND));
+                    result.add(Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND));
                 }
                 else {
-                    result.add(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FOURTH));
+                    result.add(Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FOURTH));
                 }
             }
 

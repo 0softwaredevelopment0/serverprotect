@@ -1,5 +1,6 @@
 package net.serverprotect.utility;
 
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
@@ -14,6 +15,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
+import net.serverprotect.config.Config;
+import net.serverprotect.config.core.ConfigSchema;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.paper.PaperAdapter;
 import net.serverprotect.spigot.SpigotAdapter;
@@ -31,6 +34,7 @@ public final class Chat {
     public static final String COMPONENT_ESCAPE = "<ESC/>";
     private static final String LINK_TARGET_TOKEN = "\u0007__CP_LINK_TARGET__\u0007";
     private static final Pattern DARK_AQUA_HEX_PATTERN = Pattern.compile("(?i)§x§3§1§b§0§e§8");
+    private static final Pattern COLOR_TAG_PATTERN = Pattern.compile("(?i)<([^<>]+)>");
 
     private Chat() {
         throw new IllegalStateException("Utility class");
@@ -189,6 +193,113 @@ public final class Chat {
             return null;
         }
         return ChatColor.translateAlternateColorCodes('&', text);
+    }
+
+    public static String getPrefix() {
+        String raw = Config.getGlobal().MESSAGE_PREFIX;
+        if (raw == null || raw.isBlank()) {
+            raw = ConfigSchema.DEFAULT_PREFIX;
+        }
+        return translateColorCodes(translateTags(raw));
+    }
+
+    public static String translateTags(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        Matcher matcher = COLOR_TAG_PATTERN.matcher(text);
+        StringBuilder result = new StringBuilder(text.length());
+        int cursor = 0;
+        while (matcher.find()) {
+            result.append(text, cursor, matcher.start());
+            String token = matcher.group(1).trim().toLowerCase(Locale.ROOT);
+            String replacement = tagReplacement(token);
+            if (replacement == null) {
+                result.append(matcher.group());
+            }
+            else {
+                result.append(replacement);
+            }
+            cursor = matcher.end();
+        }
+        result.append(text, cursor, text.length());
+        return result.toString();
+    }
+
+    private static String tagReplacement(String token) {
+        switch (token) {
+            case "black":
+                return Color.BLACK;
+            case "dark_blue":
+                return Color.DARK_BLUE;
+            case "dark_green":
+                return Color.DARK_GREEN;
+            case "dark_aqua":
+                return Color.DARK_AQUA;
+            case "dark_red":
+                return Color.DARK_RED;
+            case "dark_purple":
+                return Color.DARK_PURPLE;
+            case "gold":
+                return Color.GOLD;
+            case "gray":
+            case "grey":
+                return Color.GREY;
+            case "dark_gray":
+            case "dark_grey":
+                return Color.DARK_GREY;
+            case "blue":
+                return Color.BLUE;
+            case "green":
+                return Color.GREEN;
+            case "aqua":
+                return Color.AQUA;
+            case "red":
+                return Color.RED;
+            case "light_purple":
+                return Color.LIGHT_PURPLE;
+            case "yellow":
+                return Color.YELLOW;
+            case "white":
+                return Color.WHITE;
+            case "reset":
+            case "r":
+                return Color.RESET;
+            case "bold":
+            case "b":
+                return Color.BOLD;
+            case "italic":
+            case "i":
+            case "em":
+                return Color.ITALIC;
+            case "underlined":
+            case "u":
+                return Color.UNDERLINE;
+            case "strikethrough":
+            case "st":
+                return Color.STRIKETHROUGH;
+            case "obfuscated":
+            case "obf":
+                return Color.MAGIC;
+            default:
+                return hexTagReplacement(token);
+        }
+    }
+
+    private static String hexTagReplacement(String token) {
+        if (token.length() != 7 || token.charAt(0) != '#') {
+            return null;
+        }
+        StringBuilder result = new StringBuilder(14);
+        result.append(ChatColor.COLOR_CHAR).append('x');
+        for (int index = 1; index < token.length(); index++) {
+            char digit = token.charAt(index);
+            if (Character.digit(digit, 16) < 0) {
+                return null;
+            }
+            result.append(ChatColor.COLOR_CHAR).append(digit);
+        }
+        return result.toString();
     }
 
     public static String downsampleDarkAqua(String text) {
@@ -414,7 +525,7 @@ public final class Chat {
 
     public static void sendGlobalMessage(CommandSender user, String string) {
         if (user instanceof ConsoleCommandSender) {
-            sendMessage(user, Color.DARK_AQUA + "[ServerProtect] " + Color.WHITE + string);
+            sendMessage(user, getPrefix() + Color.WHITE + string);
             return;
         }
 
@@ -422,12 +533,12 @@ public final class Chat {
         server.getConsoleSender().sendMessage("[ServerProtect] " + string);
         for (Player player : server.getOnlinePlayers()) {
             if (player.isOp() && !player.getName().equals(user.getName())) {
-                sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + string);
+                sendMessage(player, Chat.getPrefix() + string);
             }
         }
         if (user instanceof Player) {
             if (((Player) user).isOnline()) {
-                sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + string);
+                sendMessage(user, Chat.getPrefix() + string);
             }
         }
     }

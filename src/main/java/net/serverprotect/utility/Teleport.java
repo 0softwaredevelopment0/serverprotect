@@ -1,5 +1,6 @@
 package net.serverprotect.utility;
 
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -170,14 +171,14 @@ public class Teleport {
                         }
                     }
                     if (alert) {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + Color.ITALIC + "- " + Phrase.build(Phrase.DIRT_BLOCK));
+                        Chat.sendMessage(player, Chat.getPrefix() + Color.ITALIC + Phrase.build(Phrase.DIRT_BLOCK));
                     }
                 }
 
                 checkY++;
             }
             if (!safeBlock && enforceTeleport) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.TELEPORT_UNSAFE));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.TELEPORT_UNSAFE));
             }
         }
         catch (Exception e) {
@@ -188,10 +189,10 @@ public class Teleport {
     private static void sendTeleportSuccess(Player player, Location destination, double oldY, boolean enforceTeleport) {
         if (enforceTeleport) {
             String coordinates = "x" + destination.getBlockX() + "/y" + destination.getBlockY() + "/z" + destination.getBlockZ() + "/" + destination.getWorld().getName();
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.TELEPORTED, coordinates));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.TELEPORTED, coordinates));
         }
         else if (destination.getY() >= oldY + 1.0D) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.TELEPORTED_SAFETY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.TELEPORTED_SAFETY));
         }
     }
 

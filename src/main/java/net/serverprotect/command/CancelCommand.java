@@ -17,7 +17,7 @@ import net.serverprotect.utility.ErrorReporter;
 public class CancelCommand {
     protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
         if (!permission) {
-            Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
 
@@ -47,6 +47,6 @@ public class CancelCommand {
                 return;
             }
         }
-        Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_ROLLBACK, Selector.FIRST));
+        Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.NO_ROLLBACK, Selector.FIRST));
     }
 }

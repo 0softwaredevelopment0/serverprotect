@@ -719,7 +719,7 @@ public class StandardLookupThread implements Runnable {
                         }
                         saveSession(scopedWorldId, rowData, cursor, entityContainerId);
                         claim.close();
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.FIRST));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.FIRST));
                     }
                     else {
                         if (!senderConnection.isConnected()) {
@@ -727,13 +727,13 @@ public class StandardLookupThread implements Runnable {
                         }
                         saveSession(scopedWorldId, rowData, cursor, entityContainerId);
                         claim.close();
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS));
                     }
                 }
                 else {
                     if (senderConnection.isConnected()) {
                         claim.close();
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.USER_NOT_FOUND, baduser));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.USER_NOT_FOUND, baduser));
                     }
                 }
             }
@@ -762,13 +762,13 @@ public class StandardLookupThread implements Runnable {
 
     private void sendLookupBusy() {
         if (senderConnection.isConnected()) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
         }
     }
 
     private void sendLookupThrottled() {
         if (senderConnection.isConnected()) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
         }
     }
 
@@ -817,7 +817,7 @@ public class StandardLookupThread implements Runnable {
 
     private void outputRowCount(long rows) {
         String formattedRows = NumberFormat.getInstance().format(rows);
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.LOOKUP_ROWS_FOUND, formattedRows, rows == 1 ? Selector.FIRST : Selector.SECOND));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.LOOKUP_ROWS_FOUND, formattedRows, rows == 1 ? Selector.FIRST : Selector.SECOND));
     }
 
     private void outputSummary(Connection connection, List<LookupSummaryRow> summaryRows, long totalRows, long recordRows) {
@@ -826,7 +826,7 @@ public class StandardLookupThread implements Runnable {
                 outputRowCount(recordRows);
             }
             else {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.FIRST));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.FIRST));
             }
             return;
         }

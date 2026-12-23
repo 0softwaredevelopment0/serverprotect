@@ -30,24 +30,24 @@ public class StatusCommand {
 
     protected static void runCommand(CommandSender player, boolean permission, String[] args) {
         if (!permission) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
         if (args != null && args.length > 1) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
             return;
         }
 
         ServerProtect instance = ServerProtect.getInstance();
         if (instance == null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.CORE_NOT_READY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.CORE_NOT_READY));
             return;
         }
         if (!ServerProtectRuntime.checkCommandReadiness(player, false)) {
             return;
         }
         if (instance.getServer() == null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.SERVER_NOT_READY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.SERVER_NOT_READY));
             return;
         }
         PluginMeta description = instance.getPluginMeta();

@@ -12,14 +12,14 @@ import net.serverprotect.utility.ErrorReporter;
 public class NetworkDebugCommand {
     protected static void runCommand(CommandSender player, boolean permission, String[] args) {
         if (!permission || !Config.getGlobal().NETWORK_DEBUG) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
 
         PluginChannelListener channelListener = PluginChannelListener.getInstance();
         if (channelListener == null) {
             if (player != null) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NETWORK_DEBUG_UNAVAILABLE));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NETWORK_DEBUG_UNAVAILABLE));
             }
             return;
         }

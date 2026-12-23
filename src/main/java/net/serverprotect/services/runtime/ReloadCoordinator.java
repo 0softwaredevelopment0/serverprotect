@@ -161,7 +161,7 @@ public final class ReloadCoordinator {
         Util.SenderConnection connection = Util.captureSenderConnection(sender);
         if (state.commandBusyState.isConverterRunning() || state.commandBusyState.isMigrationRunning()
                 || (state.syncLegacyGlobals && (ConfigHandler.converterRunning || ConfigHandler.migrationRunning))) {
-            sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+            sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
             return false;
         }
         final boolean reopenRequiredBeforeStart;
@@ -174,25 +174,25 @@ public final class ReloadCoordinator {
         OperationStartResult startResult = Consumer.beginDatabaseReload();
         if (startResult != OperationStartResult.STARTED) {
             Phrase phrase = mapStartResultPhrase(startResult);
-            sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(phrase));
+            sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(phrase));
             return false;
         }
         long deadline = System.nanoTime() + RuntimeState.DEFAULT_CONNECTION_DRAIN_TIMEOUT_MILLIS * 1_000_000L;
         try {
-            sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_STARTED));
+            sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_STARTED));
             if (!awaitDatabaseReadDrain(remainingMillis(deadline))) {
                 resumePersistence = shouldResumePersistenceOnPreInitFailure(resumePersistenceAfterCancellation);
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (!Consumer.lockDatabaseReload(RuntimeState.DEFAULT_CONNECTION_DRAIN_TIMEOUT_MILLIS)) {
                 resumePersistence = shouldResumePersistenceOnPreInitFailure(resumePersistenceAfterCancellation);
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (!Database.awaitConnectionDrain(remainingMillis(deadline))) {
                 resumePersistence = shouldResumePersistenceOnPreInitFailure(resumePersistenceAfterCancellation);
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             resumePersistence = false;
@@ -223,7 +223,7 @@ public final class ReloadCoordinator {
                 else {
                     resumePersistence = resumePersistenceAfterCancellation;
                 }
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (!initialized) {
@@ -234,11 +234,11 @@ public final class ReloadCoordinator {
                 }
                 state.clearRollbackSessionsIfSyncLegacy();
                 Database.closeConnection();
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (abortLegacyReloadIfShuttingDown(null)) {
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             ConfigHandler.ReloadSnapshot nextSnapshot = ConfigHandler.captureReloadSnapshot();
@@ -264,7 +264,7 @@ public final class ReloadCoordinator {
             if (abortedForShutdown) {
                 state.clearRollbackSessionsIfSyncLegacy();
                 Database.closeConnection();
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (state.syncLegacyGlobals) {
@@ -274,17 +274,17 @@ public final class ReloadCoordinator {
             EntitySpawnTracking.invalidateDatabaseVerification();
             NetworkHandler.stopThreads(2_000L);
             if (abortLegacyReloadIfShuttingDown(null)) {
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             DuckDBRecovery.reset();
             Consumer.notifyConfigReloaded();
             if (abortLegacyReloadIfShuttingDown(null)) {
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             if (abortLegacyReloadIfShuttingDown(null)) {
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
             }
             resumePersistence = true;
@@ -293,9 +293,9 @@ public final class ReloadCoordinator {
             if (beforeCompletionOutput != null) {
                 beforeCompletionOutput.run();
             }
-            sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_SUCCESS));
+            sendConnectedMessage(connection, sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_SUCCESS));
             for (String note : notes) {
-                sendConnectedMessage(connection, sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + note);
+                sendConnectedMessage(connection, sender, Chat.getPrefix() + note);
             }
             UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
             NetworkHandler.startThread(new NetworkHandler(false, Config.getGlobal().CHECK_UPDATES));
@@ -437,9 +437,9 @@ public final class ReloadCoordinator {
                 return ReloadOutcome.failure(Phrase.RELOAD_FAILED, null);
             }
             if (sender != null) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_SUCCESS));
+                Chat.sendMessage(sender, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_SUCCESS));
                 for (String note : notes) {
-                    Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + note);
+                    Chat.sendMessage(sender, Chat.getPrefix() + note);
                 }
             }
             if (abortLegacyReloadIfShuttingDown(claim)) {

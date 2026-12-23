@@ -1,5 +1,7 @@
 package net.serverprotect.utility;
 
+import net.serverprotect.utility.Chat;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -44,7 +46,7 @@ public class Extensions {
         }
         catch (ClassNotFoundException | NoSuchMethodException e) {
             // plugin not compiled with extension
-            Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_NOT_FOUND, Color.WHITE, "/" + safeLabel + " " + command));
+            Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_NOT_FOUND, Color.WHITE, "/" + safeLabel + " " + command));
         }
         catch (InvocationTargetException e) {
             Throwable cause = e.getCause() != null ? e.getCause() : e;

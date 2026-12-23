@@ -97,7 +97,7 @@ public abstract class BaseInspector {
         }
         catch (RejectedExecutionException e) {
             claim.close();
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
         }
         catch (RuntimeException | Error e) {
             claim.close();
@@ -178,33 +178,33 @@ public abstract class BaseInspector {
         requireInspectionAvailable();
         LookupThrottle.Claim claim = LookupThrottle.acquire(player, 100);
         if (claim == null) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
         }
         return claim;
     }
 
     private static void requireInspectionAvailable() throws InspectionException {
         if (ConfigHandler.converterRunning || ConfigHandler.migrationRunning) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
         }
 
         if (ConfigHandler.purgeRunning) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_IN_PROGRESS));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.PURGE_IN_PROGRESS));
         }
 
         if (Consumer.isDatabaseReloadBlocked()) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
         }
     }
 
     protected Connection getDatabaseConnection(Player player) throws Exception {
         requireInspectionAvailable();
         if (!ServerProtectRuntime.canAcquireActiveUnscopedRead()) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
         }
         Connection connection = ServerProtectRuntime.acquirePostOpenReadConnection(Database.getConnection(true));
         if (connection == null) {
-            throw new InspectionException(Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            throw new InspectionException(Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
         }
 
         return connection;

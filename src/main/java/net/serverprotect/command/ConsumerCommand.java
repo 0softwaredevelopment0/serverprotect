@@ -26,23 +26,23 @@ public class ConsumerCommand {
     protected static void runCommand(final CommandSender player, String label, boolean permission, String[] args) {
         String safeLabel = (label == null || label.trim().isEmpty()) ? "co" : label.trim();
         if (!permission) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
         if (!(player instanceof ConsoleCommandSender)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_CONSOLE));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_CONSOLE));
             return;
         }
         if (ConfigHandler.converterRunning || ConfigHandler.migrationRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
             return;
         }
         if (ConfigHandler.purgeRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_IN_PROGRESS));
             return;
         }
         if (Consumer.isPersistenceHalted() || Consumer.isDatabaseReloadPaused()) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
             return;
         }
         if (!ServerProtectRuntime.checkCommandReadiness(player, false)) {
@@ -57,19 +57,19 @@ public class ConsumerCommand {
             if (pauseCommand || resumeCommand) {
                 String selector = pauseCommand ? Selector.FIRST : Selector.SECOND;
                 if (ConfigHandler.pauseConsumer == pauseCommand) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.CONSUMER_ERROR, selector));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.CONSUMER_ERROR, selector));
                 }
                 else if (Consumer.trySetManualPause(pauseCommand)) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.CONSUMER_TOGGLED, selector));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.CONSUMER_TOGGLED, selector));
                 }
                 else {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
                 }
                 return;
             }
         }
 
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, Color.WHITE, "/" + safeLabel + " consumer <pause|resume>"));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, Color.WHITE, "/" + safeLabel + " consumer <pause|resume>"));
     }
 
 }
