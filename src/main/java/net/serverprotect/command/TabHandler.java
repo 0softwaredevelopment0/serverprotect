@@ -23,7 +23,9 @@ import net.serverprotect.command.parser.ActionParser;
 import net.serverprotect.command.parser.MaterialParser;
 import net.serverprotect.command.parser.ParserUtils;
 import net.serverprotect.command.parser.RollbackStateParser;
+import net.serverprotect.config.Config;
 import net.serverprotect.config.ConfigHandler;
+import net.serverprotect.config.core.ConfigSchema;
 
 public class TabHandler implements CommandSuggestions {
 
@@ -409,18 +411,41 @@ public class TabHandler implements CommandSuggestions {
         int lastComma = currentArg.lastIndexOf(',');
         String prefix;
         String filter;
+        Set<String> alreadyTyped = new HashSet<>();
         if (lastComma >= 0) {
-            // Comma-separated user lists keep suggesting online players after every comma.
+            // Comma-separated user lists keep suggesting online players after every comma,
+            // excluding players that are already present earlier in the list.
             prefix = currentArg.substring(0, lastComma + 1);
             filter = currentArg.substring(lastComma + 1);
+            String typedList = prefix.substring(0, prefix.length() - 1);
+            int separator = typedList.indexOf(':');
+            if (separator >= 0) {
+                typedList = typedList.substring(separator + 1);
+            }
+            for (String typed : typedList.split(",")) {
+                String name = typed.trim().toLowerCase(Locale.ROOT);
+                if (!name.isEmpty()) {
+                    alreadyTyped.add(name);
+                }
+            }
         }
         else {
             int separator = currentArg.indexOf(':');
             prefix = separator < 0 ? "" : currentArg.substring(0, separator + 1);
             filter = separator < 0 ? currentArg : currentArg.substring(separator + 1);
         }
-        List<String> completions = Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
-        List<String> matches = StringUtil.copyPartialMatches(filter, completions, new ArrayList<>(completions.size()));
+        List<String> online = Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
+        List<String> remaining = online.stream()
+                .filter(name -> !alreadyTyped.contains(name.toLowerCase(Locale.ROOT)))
+                .collect(Collectors.toList());
+        if (!online.isEmpty() && remaining.isEmpty()) {
+            String message = Config.getGlobal().TAB_COMPLETION_ALL_USERS;
+            if (message == null || message.isBlank()) {
+                message = ConfigSchema.DEFAULT_TAB_COMPLETION_ALL_USERS;
+            }
+            return new ArrayList<>(List.of(prefix + message));
+        }
+        List<String> matches = StringUtil.copyPartialMatches(filter, remaining, new ArrayList<>(remaining.size()));
         for (int index = 0; index < matches.size(); index++) {
             matches.set(index, prefix + matches.get(index));
         }

@@ -18,6 +18,7 @@ public final class ConfigSchema {
     public static final int MIN_LOOKUP_ROWS = 1;
     public static final int MAX_LOOKUP_ROWS = 15;
     public static final String DEFAULT_FILE_HEADER = "# ServerProtect Config";
+    public static final String DEFAULT_TAB_COMPLETION_ALL_USERS = "Every online players are affected";
 
     private static final Map<String, String[]> HEADERS = new HashMap<>();
     private static final Map<String, String> DEFAULT_VALUES = new LinkedHashMap<>();
@@ -73,6 +74,7 @@ public final class ConfigSchema {
         DEFAULT_VALUES.put("default-radius", "10");
         DEFAULT_VALUES.put("max-radius", "100");
         DEFAULT_VALUES.put("lookup-rows", "5");
+        DEFAULT_VALUES.put("tab-completion-all-users", DEFAULT_TAB_COMPLETION_ALL_USERS);
         DEFAULT_VALUES.put("rollback-items", "true");
         DEFAULT_VALUES.put("rollback-entities", "true");
         DEFAULT_VALUES.put("skip-generic-data", "true");
@@ -126,6 +128,7 @@ public final class ConfigSchema {
         HEADERS.put("default-radius", new String[] { "# If no radius is specified in a rollback or restore, this value will be", "# used as the radius. Set to \"0\" to disable automatically adding a radius." });
         HEADERS.put("max-radius", new String[] { "# The maximum radius that can be used in a command. Set to \"0\" to disable.", "# To run a rollback or restore without a radius, you can use \"-r #global\"." });
         HEADERS.put("lookup-rows", new String[] { "# Default number of lookup rows per page (min 1, max 15)." });
+        HEADERS.put("tab-completion-all-users", new String[] { "# Message suggested by tab completion after a comma when every online player is already listed." });
         HEADERS.put("rollback-items", new String[] { "# If enabled, items taken from containers (etc) will be included in rollbacks." });
         HEADERS.put("rollback-entities", new String[] { "# If enabled, entity kills and player-attributed entity spawns will be included in rollbacks." });
         HEADERS.put("skip-generic-data", new String[] { "# If enabled, generic data, like zombies burning in daylight, won't be logged." });

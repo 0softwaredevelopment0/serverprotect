@@ -41,6 +41,16 @@ class CommandArgumentsTest {
     }
 
     @Test
+    void stripsTabCompletionAllUsersSentenceAcrossTokens() {
+        String[] normalized = CommandArguments.normalizeDashFlags(new String[] {
+                "lookup", "-u", "rizer001,Every", "online", "players", "are", "affected"
+        });
+        assertArrayEquals(
+                new String[] { "lookup", "u:rizer001," },
+                CommandArguments.stripTabCompletionSentence(normalized));
+    }
+
+    @Test
     void preservesInternalAndColonSyntaxForBackwardCompatibility() {
         String[] args = new String[] { "rollback", "r:5", "t:1s", "u:Notch" };
         assertArrayEquals(args, CommandArguments.normalizeDashFlags(args));
