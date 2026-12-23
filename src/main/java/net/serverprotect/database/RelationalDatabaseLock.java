@@ -154,7 +154,7 @@ public final class RelationalDatabaseLock implements AutoCloseable {
                 false, null, null);
     }
 
-    static RelationalDatabaseLock claim(ConnectionFactory factory, String prefix, boolean enabled,
+    public static RelationalDatabaseLock claim(ConnectionFactory factory, String prefix, boolean enabled,
             Long retainedTime, boolean wait, Runnable onLockLost,
             boolean pooledConnection, BooleanSupplier connectionBusyCheck, BooleanSupplier sqliteBusyDeferral) throws SQLException {
         return claim(factory, prefix, enabled, retainedTime, wait, onLockLost,

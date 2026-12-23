@@ -17,7 +17,7 @@ import org.duckdb.DuckDBConnection;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.consumer.process.Process;
 
-final class DuckDBDatabase {
+public final class DuckDBDatabase {
 
     private static DuckDBConnection rootConnection;
 
@@ -70,12 +70,12 @@ final class DuckDBDatabase {
         rootConnection = connection;
     }
 
-    static synchronized Connection getConnection() throws Exception {
+    public static synchronized Connection getConnection() throws Exception {
         open();
         return rootConnection.duplicate();
     }
 
-    static synchronized boolean isOpen() {
+    public static synchronized boolean isOpen() {
         try {
             return rootConnection != null && !rootConnection.isClosed();
         }
@@ -84,7 +84,7 @@ final class DuckDBDatabase {
         }
     }
 
-    static synchronized void close() throws Exception {
+    public static synchronized void close() throws Exception {
         DuckDBConnection connection = rootConnection;
         rootConnection = null;
         try {
@@ -97,7 +97,7 @@ final class DuckDBDatabase {
         }
     }
 
-    static void createTables(String prefix, Connection forceConnection, boolean purge) throws Exception {
+    public static void createTables(String prefix, Connection forceConnection, boolean purge) throws Exception {
         Connection connection = forceConnection != null ? forceConnection : getConnection();
         try {
             try (Statement statement = connection.createStatement()) {
@@ -144,7 +144,7 @@ final class DuckDBDatabase {
         }
     }
 
-    static void ensureBlockDataHashSchema(Statement statement, String prefix) throws SQLException {
+    public static void ensureBlockDataHashSchema(Statement statement, String prefix) throws SQLException {
         statement.executeUpdate("ALTER TABLE " + prefix + "blockdata_map ADD COLUMN IF NOT EXISTS data_hash VARCHAR");
         statement.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS " + prefix + "blockdata_map_hash_index ON " + prefix + "blockdata_map (data_hash)");
     }

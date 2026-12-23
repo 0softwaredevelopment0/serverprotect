@@ -94,7 +94,7 @@ public final class RelationalConsumerWriteBatch implements ConsumerWriteBatch {
         this(connection, databaseType, null, ConfigHandler.mappingCache());
     }
 
-    RelationalConsumerWriteBatch(Connection connection, DatabaseType databaseType, RelationalDatabaseLock relationalLock) throws SQLException {
+    public RelationalConsumerWriteBatch(Connection connection, DatabaseType databaseType, RelationalDatabaseLock relationalLock) throws SQLException {
         this(connection, databaseType, relationalLock, ConfigHandler.mappingCache());
     }
 
