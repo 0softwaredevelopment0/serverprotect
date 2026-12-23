@@ -13,13 +13,13 @@ import net.serverprotect.database.Lookup;
 import net.serverprotect.database.logger.BlockBreakLogger;
 import net.serverprotect.utility.MaterialUtils;
 
-class NaturalBlockBreakProcess {
+public class NaturalBlockBreakProcess {
 
-    static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, Material blockType, int blockData, String overrideData) {
+    public static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, Material blockType, int blockData, String overrideData) {
         process(statement, preparedStmt, batchCount, processId, id, user, object, blockType, blockData, overrideData, null);
     }
 
-    static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, Material blockType, int blockData, String overrideData, String deferredArtName) {
+    public static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, Material blockType, int blockData, String overrideData, String deferredArtName) {
         if (object instanceof BlockState) {
             BlockState block = (BlockState) object;
             if (blockType == Material.PAINTING && blockData < 0) {

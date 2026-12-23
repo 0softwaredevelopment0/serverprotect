@@ -11,9 +11,9 @@ import net.serverprotect.database.statement.EntityStatement;
 import net.serverprotect.utility.EntitySpawnTracking;
 import net.serverprotect.utility.entity.EntityUtil;
 
-class EntitySpawnProcess {
+public class EntitySpawnProcess {
 
-    static void process(Statement statement, Object object, int rowId) {
+    public static void process(Statement statement, Object object, int rowId) {
         if (object instanceof Object[]) {
             BlockState block = (BlockState) ((Object[]) object)[0];
             Object recordedType = ((Object[]) object)[1];

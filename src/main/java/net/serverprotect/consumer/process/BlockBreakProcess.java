@@ -18,9 +18,9 @@ import net.serverprotect.utility.EntityUtils;
 import net.serverprotect.utility.MaterialUtils;
 import net.serverprotect.worldedit.WorldEditBlockState;
 
-class BlockBreakProcess {
+public class BlockBreakProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, int processId, int id, Material blockType, int blockDataId, Material replaceType, int forceData, String user, Object object, String blockData) {
+    public static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, int processId, int id, Material blockType, int blockDataId, Material replaceType, int forceData, String user, Object object, String blockData) {
         if (object instanceof BlockState) {
             BlockState block = (BlockState) object;
             if (blockType == Material.SPAWNER && blockDataId < 0 && block instanceof CreatureSpawner) {

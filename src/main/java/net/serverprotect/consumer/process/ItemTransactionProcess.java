@@ -11,11 +11,11 @@ import net.serverprotect.consumer.Queue;
 import net.serverprotect.database.ConsumerWriteBatch;
 import net.serverprotect.database.logger.ItemLogger;
 
-class ItemTransactionProcess {
+public class ItemTransactionProcess {
 
-    static final long NOT_DEFERRED = -1L;
+    public static final long NOT_DEFERRED = -1L;
 
-    static long process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, int forceData, int time, int offset, String user, Object object, boolean lastRun) {
+    public static long process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, int forceData, int time, int offset, String user, Object object, boolean lastRun) {
         if (object instanceof ItemLogger.PreparedTransaction) {
             ((ItemLogger.PreparedTransaction) object).log(preparedStmt, batchCount, user);
             return 0L;
@@ -44,11 +44,11 @@ class ItemTransactionProcess {
         return NOT_DEFERRED;
     }
 
-    static String getLoggingId(String user, Location location) {
+    public static String getLoggingId(String user, Location location) {
         return ItemLogger.getLoggingId(user, location);
     }
 
-    static void discard(int forceData, String user, Location location) {
+    public static void discard(int forceData, String user, Location location) {
         String loggingId = getLoggingId(user, location);
         synchronized (Queue.class) {
             Integer generation = ConfigHandler.loggingItem.get(loggingId);

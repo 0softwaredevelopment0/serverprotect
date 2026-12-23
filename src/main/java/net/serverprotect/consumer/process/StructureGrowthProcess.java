@@ -12,9 +12,9 @@ import net.serverprotect.database.Lookup;
 import net.serverprotect.database.logger.BlockBreakLogger;
 import net.serverprotect.database.logger.BlockPlaceLogger;
 
-class StructureGrowthProcess {
+public class StructureGrowthProcess {
 
-    static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, int replaceBlockCount) {
+    public static void process(Statement statement, ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, String user, Object object, int replaceBlockCount) {
         if (object instanceof BlockState) {
             BlockState block = (BlockState) object;
             List<BlockState> blockStates = QueuePayload.detail(Consumer.consumerObjects.get(processId).get(id));

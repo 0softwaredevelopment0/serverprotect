@@ -11,9 +11,9 @@ import net.serverprotect.consumer.Consumer;
 import net.serverprotect.consumer.QueuePayload;
 import net.serverprotect.database.logger.EntityKillLogger;
 
-class EntityKillProcess {
+public class EntityKillProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtEntities, ConsumerWriteBatch preparedStmtEntityKillLinks, int batchCount, int processId, int id, Object object, String user) {
+    public static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtEntities, ConsumerWriteBatch preparedStmtEntityKillLinks, int batchCount, int processId, int id, Object object, String user) {
         if (object instanceof Object[]) {
             Object[] values = (Object[]) object;
             if (values.length <= 1 || !(values[1] instanceof EntityType)) {
@@ -32,7 +32,7 @@ class EntityKillProcess {
         }
     }
 
-    static Location getLocation(Object value) {
+    public static Location getLocation(Object value) {
         if (value instanceof Location) {
             return ((Location) value).clone();
         }

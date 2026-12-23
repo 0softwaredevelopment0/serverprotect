@@ -6,9 +6,9 @@ import net.serverprotect.database.ConsumerWriteBatch;
 import net.serverprotect.database.logger.ChatLogger;
 import net.serverprotect.database.logger.CommandLogger;
 
-class PlayerMessageProcess {
+public class PlayerMessageProcess {
 
-    static void process(ConsumerWriteBatch batch, int batchCount, Object object, String user, String message, boolean command) {
+    public static void process(ConsumerWriteBatch batch, int batchCount, Object object, String user, String message, boolean command) {
         if (!(object instanceof Object[])) {
             return;
         }

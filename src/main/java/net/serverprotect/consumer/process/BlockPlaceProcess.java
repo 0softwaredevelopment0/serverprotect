@@ -13,13 +13,13 @@ import net.serverprotect.utility.BlockUtils;
 import net.serverprotect.utility.EntityUtils;
 import net.serverprotect.utility.MaterialUtils;
 
-class BlockPlaceProcess {
+public class BlockPlaceProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, Material blockType, int blockData, Material replaceType, int replaceData, int forceData, String user, Object object, String newBlockData, String replacedBlockData) {
+    public static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, Material blockType, int blockData, Material replaceType, int replaceData, int forceData, String user, Object object, String newBlockData, String replacedBlockData) {
         process(preparedStmt, preparedStmtSkulls, batchCount, blockType, blockData, replaceType, replaceData, forceData, user, object, newBlockData, replacedBlockData, null);
     }
 
-    static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, Material blockType, int blockData, Material replaceType, int replaceData, int forceData, String user, Object object, String newBlockData, String replacedBlockData, String deferredArtName) {
+    public static void process(ConsumerWriteBatch preparedStmt, ConsumerWriteBatch preparedStmtSkulls, int batchCount, Material blockType, int blockData, Material replaceType, int replaceData, int forceData, String user, Object object, String newBlockData, String replacedBlockData, String deferredArtName) {
         if (object instanceof BlockState) {
             BlockState block = (BlockState) object;
             if (blockType == Material.SPAWNER && blockData < 0 && block instanceof CreatureSpawner) {

@@ -10,9 +10,9 @@ import net.serverprotect.model.SignState;
 import net.serverprotect.utility.BlockUtils;
 import net.serverprotect.utility.WorldUtils;
 
-class SignUpdateProcess {
+public class SignUpdateProcess {
 
-    static void process(Connection connection, Object object, int userId, int action, int time) throws SQLException {
+    public static void process(Connection connection, Object object, int userId, int action, int time) throws SQLException {
         if (!(object instanceof Sign) || userId <= 0) {
             return;
         }

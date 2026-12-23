@@ -19,9 +19,9 @@ import net.serverprotect.model.entity.EntitySpawnIdentity;
 import net.serverprotect.utility.ErrorReporter;
 import net.serverprotect.utility.HopperTransactionUtils;
 
-class ContainerTransactionProcess {
+public class ContainerTransactionProcess {
 
-    static boolean processEntity(ConsumerWriteBatch preparedStmtContainer, int batchCount, String user, Object object, EntitySpawnIdentity identity) throws Exception {
+    public static boolean processEntity(ConsumerWriteBatch preparedStmtContainer, int batchCount, String user, Object object, EntitySpawnIdentity identity) throws Exception {
         if (!(object instanceof EntityContainerTransaction) || identity == null) {
             return false;
         }
@@ -40,7 +40,7 @@ class ContainerTransactionProcess {
         return true;
     }
 
-    static void process(ConsumerWriteBatch preparedStmtContainer, ConsumerWriteBatch preparedStmtItems, int batchCount, int processId, int id, Material type, int forceData, String user, Object object) {
+    public static void process(ConsumerWriteBatch preparedStmtContainer, ConsumerWriteBatch preparedStmtItems, int batchCount, int processId, int id, Material type, int forceData, String user, Object object) {
         if (object instanceof ContainerLogger.PreparedTransaction) {
             ((ContainerLogger.PreparedTransaction) object).log(preparedStmtContainer, preparedStmtItems, batchCount, user);
             return;
@@ -120,7 +120,7 @@ class ContainerTransactionProcess {
         HopperTransactionUtils.removeOwner(transactionId, loggingId);
     }
 
-    static void discard(int processId, int failedIndex, Material type, int forceData, String user, Location location) {
+    public static void discard(int processId, int failedIndex, Material type, int forceData, String user, Location location) {
         if (location.getWorld() == null) {
             return;
         }

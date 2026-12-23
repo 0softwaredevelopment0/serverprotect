@@ -12,27 +12,27 @@ import net.serverprotect.database.ConsumerWriteBatch;
 import net.serverprotect.model.rollback.RollbackUpdateTargets;
 import net.serverprotect.utility.MaterialUtils;
 
-class RollbackUpdateProcess {
+public class RollbackUpdateProcess {
 
-    static void process(ConsumerWriteBatch batch, int processId, int id, int action, int table) throws Exception {
+    public static void process(ConsumerWriteBatch batch, int processId, int id, int action, int table) throws Exception {
         process(batch, processId, id, action, table, RollbackUpdateTargets.usesInventoryRollbackState(table));
     }
 
-    static void process(ConsumerWriteBatch batch, int processId, int id, int action, int table, boolean inventoryRollback) throws Exception {
+    public static void process(ConsumerWriteBatch batch, int processId, int id, int action, int table, boolean inventoryRollback) throws Exception {
         List<Object[]> list = QueuePayload.detail(Consumer.consumerObjects.get(processId).get(id));
         if (list != null) {
             process(batch, list, action, table, inventoryRollback);
         }
     }
 
-    static void process(ConsumerWriteBatch batch, List<Object[]> list, int action, int table, boolean inventoryRollback) throws Exception {
+    public static void process(ConsumerWriteBatch batch, List<Object[]> list, int action, int table, boolean inventoryRollback) throws Exception {
         Map<Integer, List<Object[]>> rowsByValue = groupRowsByValue(list, action, inventoryRollback);
         for (Entry<Integer, List<Object[]>> entry : rowsByValue.entrySet()) {
             batch.updateRolledBackRows(table, entry.getKey(), entry.getValue());
         }
     }
 
-    static void processChecked(ConsumerWriteBatch batch, List<Object[]> list, int action, int table, boolean inventoryRollback) throws Exception {
+    public static void processChecked(ConsumerWriteBatch batch, List<Object[]> list, int action, int table, boolean inventoryRollback) throws Exception {
         process(batch, list, action, table, inventoryRollback);
     }
 

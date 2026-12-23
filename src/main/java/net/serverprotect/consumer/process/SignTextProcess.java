@@ -8,9 +8,9 @@ import net.serverprotect.consumer.Consumer;
 import net.serverprotect.consumer.QueuePayload;
 import net.serverprotect.database.logger.SignTextLogger;
 
-class SignTextProcess {
+public class SignTextProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, int forceData, String user, Object object, int action, int color) {
+    public static void process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, int forceData, String user, Object object, int action, int color) {
         if (object instanceof Location) {
             Location location = (Location) object;
             Object[] SIGN_DATA = QueuePayload.detail(Consumer.consumerObjects.get(processId).get(id));

@@ -6,9 +6,9 @@ import org.bukkit.Location;
 
 import net.serverprotect.database.logger.PlayerKillLogger;
 
-class PlayerKillProcess {
+public class PlayerKillProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, int batchCount, int id, Object object, String user) {
+    public static void process(ConsumerWriteBatch preparedStmt, int batchCount, int id, Object object, String user) {
         if (object instanceof Object[]) {
             Object[] values = (Object[]) object;
             if (values.length <= 1 || !(values[1] instanceof String)) {

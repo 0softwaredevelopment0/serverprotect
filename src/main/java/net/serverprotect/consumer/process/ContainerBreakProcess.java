@@ -11,9 +11,9 @@ import net.serverprotect.consumer.QueuePayload;
 import net.serverprotect.database.logger.ContainerBreakLogger;
 import net.serverprotect.utility.HopperTransactionUtils;
 
-class ContainerBreakProcess {
+public class ContainerBreakProcess {
 
-    static void process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, Material type, String user, Object object) {
+    public static void process(ConsumerWriteBatch preparedStmt, int batchCount, int processId, int id, Material type, String user, Object object) {
         if (object instanceof Location) {
             Location location = (Location) object;
             ItemStack[] container = QueuePayload.detail(Consumer.consumerObjects.get(processId).get(id));

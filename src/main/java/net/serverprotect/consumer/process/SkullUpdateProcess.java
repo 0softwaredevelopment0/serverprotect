@@ -8,9 +8,9 @@ import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.database.statement.SkullStatement;
 import net.serverprotect.utility.BlockUtils;
 
-class SkullUpdateProcess {
+public class SkullUpdateProcess {
 
-    static void process(Statement statement, Object object, int rowId) {
+    public static void process(Statement statement, Object object, int rowId) {
         /*
          * We're switching blocks around quickly.
          * This block could already be removed again by the time the server tries to modify it.

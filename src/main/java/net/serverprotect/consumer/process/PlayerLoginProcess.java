@@ -10,9 +10,9 @@ import net.serverprotect.database.logger.PlayerSessionLogger;
 import net.serverprotect.database.logger.UsernameLogger;
 import net.serverprotect.model.action.SessionActions;
 
-class PlayerLoginProcess {
+public class PlayerLoginProcess {
 
-    static void process(ConsumerWriteBatch batch, int batchCount, int processId, int id, Object object, int configSessions, int configUsernames, int time, String user) {
+    public static void process(ConsumerWriteBatch batch, int batchCount, int processId, int id, Object object, int configSessions, int configUsernames, int time, String user) {
         if (object instanceof Location) {
             String uuid = QueuePayload.detail(Consumer.consumerObjects.get(processId).get(id));
             if (uuid != null) {
