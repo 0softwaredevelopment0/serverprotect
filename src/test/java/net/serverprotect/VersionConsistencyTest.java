@@ -8,8 +8,8 @@ import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.services.BuildMetadata;
 
 /**
- * Guards the startup version check: the plugin disables itself when {@link ConfigHandler#PATCH_VERSION} is older
- * than the version baked into the jar, so both values must stay in sync with {@code gradle.properties}.
+ * Guards consistency between {@link ConfigHandler#PATCH_VERSION} and the version baked into the jar,
+ * so both values stay in sync with {@code gradle.properties}.
  */
 class VersionConsistencyTest {
 
