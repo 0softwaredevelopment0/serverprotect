@@ -14,7 +14,6 @@ import java.util.logging.Level;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -34,10 +33,9 @@ import io.papermc.paper.command.brigadier.Commands;
  * <p>
  * Every subcommand is a real Brigadier literal, so the client shows and filters them natively and unauthorized
  * subcommands are removed from the per-player command tree. Option tokens of a subcommand stay a greedy argument
- * because the syntax is an unordered set of {@code key:value} flags rather than positional arguments; the common
- * first flags ({@code t:}, {@code u:}, {@code r:}) additionally get a typed argument node whose value is the whole
- * flag token, so Brigadier produces number and player-name suggestions itself. The greedy remainder after a typed
- * flag keeps the mixed-order syntax working.
+ * because the syntax is an unordered set of dash flags rather than positional arguments. The canonical dash flags
+ * are real literal children of each subcommand so the client renders them locally right after one space, while a
+ * greedy argument remains as the fallback for long aliases, legacy key:value tokens and values.
  * <p>
  * This class is loaded by the bootstrap classloader, which is a sibling of the plugin classloader. It therefore only
  * references platform classes and reaches the plugin's classes through reflection, so that commands run against the
@@ -52,19 +50,11 @@ public final class ServerProtectCommandTree {
     private static final String CONFIG_CLASS = "net.serverprotect.config.Config";
     private static final String ALIASES_FIELD = "COMMAND_ALIASES_IN_COMPLETION";
     private static final String OPTIONS_ARGUMENT = "options";
-    private static final String REMAINING_ARGUMENT = "remaining";
     private static final String FALLBACK_ARGUMENT = "legacy";
 
     private static final String LOOKUP_PERMISSION = "serverprotect.lookup";
     private static final String ROLLBACK_PERMISSION = "serverprotect.rollback";
     private static final String RESTORE_PERMISSION = "serverprotect.restore";
-
-    private static final Flag TIME_FLAG = new Flag("time", new FlagArgumentType(FlagArgumentType.Kind.TIME, List.of("-t", "--time")));
-    private static final Flag USER_FLAG = new Flag("user", new FlagArgumentType(FlagArgumentType.Kind.USER, List.of("-u", "--user")));
-    private static final Flag RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("-r", "--radius")));
-    private static final Flag PURGE_RADIUS_FLAG = new Flag("radius", new FlagArgumentType(FlagArgumentType.Kind.RADIUS, List.of("-r", "--radius"), true));
-
-    private static final List<Flag> TIME_USER_RADIUS = List.of(TIME_FLAG, USER_FLAG, RADIUS_FLAG);
 
     /**
      * Canonical subcommands in alphabetical order, which is the order the client renders them in. Aliases are
@@ -72,24 +62,24 @@ public final class ServerProtectCommandTree {
      * {@code command-aliases-in-completion} is enabled.
      */
     private static final List<Subcommand> SUBCOMMANDS = List.of(
-            new Subcommand("apply", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of(), List.of()),
-            new Subcommand("cancel", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of(), List.of()),
-            new Subcommand("consumer", anyPermission("serverprotect.consumer"), List.of(), List.of()),
-            new Subcommand("give", anyPermission("serverprotect.give"), List.of(), List.of()),
-            new Subcommand("help", anyPermission("serverprotect.help"), List.of(), List.of()),
-            new Subcommand("inspect", anyPermission("serverprotect.inspect"), List.of("i", "inspector"), List.of()),
-            new Subcommand("lookup", anyPermission(LOOKUP_PERMISSION), List.of("l"), TIME_USER_RADIUS),
-            new Subcommand("migrate-db", anyPermission("serverprotect.migrate"), List.of(), List.of()),
-            new Subcommand("near", anyPermission(LOOKUP_PERMISSION + ".near"), List.of(), TIME_USER_RADIUS),
-            new Subcommand("network-debug", anyPermission("serverprotect.networking"), List.of(), List.of()),
-            new Subcommand("page", anyPermission(LOOKUP_PERMISSION, "serverprotect.inspect", LOOKUP_PERMISSION + ".near"), List.of("pg"), List.of()),
-            new Subcommand("purge", anyPermission("serverprotect.purge"), List.of(), List.of(TIME_FLAG, PURGE_RADIUS_FLAG)),
-            new Subcommand("reload", anyPermission("serverprotect.reload"), List.of(), List.of()),
-            new Subcommand("restore", anyPermission(RESTORE_PERMISSION), List.of("rs", "re"), TIME_USER_RADIUS),
-            new Subcommand("rollback", anyPermission(ROLLBACK_PERMISSION), List.of("rb", "ro"), TIME_USER_RADIUS),
-            new Subcommand("status", anyPermission("serverprotect.status"), List.of("stats", "version"), List.of()),
-            new Subcommand("teleport", anyPermission("serverprotect.teleport"), List.of("tp"), List.of()),
-            new Subcommand("undo", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of(), List.of()));
+            new Subcommand("apply", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()),
+            new Subcommand("cancel", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()),
+            new Subcommand("consumer", anyPermission("serverprotect.consumer"), List.of()),
+            new Subcommand("give", anyPermission("serverprotect.give"), List.of()),
+            new Subcommand("help", anyPermission("serverprotect.help"), List.of()),
+            new Subcommand("inspect", anyPermission("serverprotect.inspect"), List.of("i", "inspector")),
+            new Subcommand("lookup", anyPermission(LOOKUP_PERMISSION), List.of("l")),
+            new Subcommand("migrate-db", anyPermission("serverprotect.migrate"), List.of()),
+            new Subcommand("near", anyPermission(LOOKUP_PERMISSION + ".near"), List.of()),
+            new Subcommand("network-debug", anyPermission("serverprotect.networking"), List.of()),
+            new Subcommand("page", anyPermission(LOOKUP_PERMISSION, "serverprotect.inspect", LOOKUP_PERMISSION + ".near"), List.of("pg")),
+            new Subcommand("purge", anyPermission("serverprotect.purge"), List.of()),
+            new Subcommand("reload", anyPermission("serverprotect.reload"), List.of()),
+            new Subcommand("restore", anyPermission(RESTORE_PERMISSION), List.of("rs", "re")),
+            new Subcommand("rollback", anyPermission(ROLLBACK_PERMISSION), List.of("rb", "ro")),
+            new Subcommand("status", anyPermission("serverprotect.status"), List.of("stats", "version")),
+            new Subcommand("teleport", anyPermission("serverprotect.teleport"), List.of("tp")),
+            new Subcommand("undo", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()));
 
     private static Object sharedSuggestionProvider;
     private static ClassLoader sharedSuggestionLoader;
@@ -133,10 +123,6 @@ public final class ServerProtectCommandTree {
                 .requires(stack -> permission.test(stack.getSender()))
                 .executes(context -> dispatch(context.getSource(), new String[] { canonical }));
 
-        for (Flag flag : subcommand.flags()) {
-            builder.then(buildFlag(canonical, flag));
-        }
-
         // The dash flags are real literal children so the client renders them locally right after the subcommand
         // (a single trailing space), without depending on a server round-trip through the greedy options argument.
         // The greedy options argument stays as the fallback for the legacy key:value syntax and long aliases.
@@ -145,7 +131,7 @@ public final class ServerProtectCommandTree {
         }
 
         builder.then(Commands.argument(OPTIONS_ARGUMENT, StringArgumentType.greedyString())
-                .suggests((context, builder1) -> suggestOptions(context.getSource(), canonical, subcommand.flags(), builder1))
+                .suggests((context, builder1) -> suggestOptions(context.getSource(), canonical, builder1))
                 .executes(context -> dispatch(context.getSource(), arguments(canonical, context.getArgument(OPTIONS_ARGUMENT, String.class)))));
 
         LiteralCommandNode<CommandSourceStack> node = builder.build();
@@ -184,20 +170,6 @@ public final class ServerProtectCommandTree {
                                 arguments(canonical, flag, context.getArgument(OPTIONS_ARGUMENT, String.class)))));
     }
 
-    private RequiredArgumentBuilder<CommandSourceStack, String> buildFlag(String canonical, Flag flag) {
-        String argument = flag.argumentName();
-        RequiredArgumentBuilder<CommandSourceStack, String> node = Commands.argument(argument, flag.type())
-                .executes(context -> dispatch(context.getSource(),
-                        new String[] { canonical, context.getArgument(argument, String.class) }));
-
-        node.then(Commands.argument(REMAINING_ARGUMENT, StringArgumentType.greedyString())
-                .suggests((context, builder) -> suggestAfterFlag(context.getSource(), canonical, context.getArgument(argument, String.class), builder))
-                .executes(context -> dispatch(context.getSource(), arguments(canonical,
-                        context.getArgument(argument, String.class), context.getArgument(REMAINING_ARGUMENT, String.class)))));
-
-        return node;
-    }
-
     /**
      * Dispatches an already-tokenized invocation through the plugin's existing command router. The first token is
      * the canonical subcommand name (or the alias captured by the fallback argument).
@@ -226,16 +198,7 @@ public final class ServerProtectCommandTree {
      * last token boundary, so Brigadier replaces only the token currently being typed (the greedy argument spans all
      * option tokens).
      */
-    private CompletableFuture<Suggestions> suggestOptions(CommandSourceStack source, String name, List<Flag> flags, SuggestionsBuilder builder) {
-        String first = firstToken(builder.getRemaining());
-        if (first != null) {
-            for (Flag flag : flags) {
-                if (flag.type().matches(first)) {
-                    // The typed argument node for this flag produces the suggestions; avoid duplicates.
-                    return builder.buildFuture();
-                }
-            }
-        }
+    private CompletableFuture<Suggestions> suggestOptions(CommandSourceStack source, String name, SuggestionsBuilder builder) {
         return suggest(source, builder, suggestionArguments(name, builder.getRemaining()), new HashSet<>(literalFlagsFor(name)));
     }
 
@@ -361,15 +324,6 @@ public final class ServerProtectCommandTree {
         return trimmed.isEmpty() ? new String[0] : trimmed.split("\\s+");
     }
 
-    private static String firstToken(String text) {
-        String trimmed = text.trim();
-        if (trimmed.isEmpty()) {
-            return null;
-        }
-        int separator = trimmed.indexOf(' ');
-        return separator < 0 ? trimmed : trimmed.substring(0, separator);
-    }
-
     /**
      * Reads {@code Config.COMMAND_ALIASES_IN_COMPLETION} from the plugin classloader. Only completion is gated: alias
      * literals always stay in the command tree (so {@code /co l} and friends keep working) and are suppressed from
@@ -447,10 +401,7 @@ public final class ServerProtectCommandTree {
         };
     }
 
-    private record Subcommand(String name, Predicate<CommandSender> permission, List<String> aliases, List<Flag> flags) {
-    }
-
-    private record Flag(String argumentName, FlagArgumentType type) {
+    private record Subcommand(String name, Predicate<CommandSender> permission, List<String> aliases) {
     }
 
     /**

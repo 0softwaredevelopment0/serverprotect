@@ -82,20 +82,17 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
-    void commonFlagsAreTypedArgumentsWithAGreedyRemainder() {
+    void flagsAreLiteralsNotTypedArgumentNodes() {
         LiteralCommandNode<CommandSourceStack> root = build("co");
         CommandNode<CommandSourceStack> lookup = root.getChild("lookup");
 
-        for (String flag : List.of("time", "user", "radius")) {
-            CommandNode<CommandSourceStack> node = lookup.getChild(flag);
-            assertNotNull(node, "missing typed flag " + flag);
-            assertNotNull(node.getChild("remaining"), flag + " should have a greedy remainder");
+        for (String typed : List.of("time", "user", "radius", "remaining")) {
+            assertNull(lookup.getChild(typed), "legacy typed argument node " + typed + " must be gone");
         }
 
         CommandNode<CommandSourceStack> purge = root.getChild("purge");
-        assertNotNull(purge.getChild("time"));
-        assertNotNull(purge.getChild("radius"));
-        assertNull(purge.getChild("user"), "purge does not accept a user flag");
+        assertNull(purge.getChild("time"));
+        assertNull(purge.getChild("radius"));
     }
 
     @Test
