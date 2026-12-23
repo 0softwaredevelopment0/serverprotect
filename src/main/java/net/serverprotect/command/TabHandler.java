@@ -538,6 +538,11 @@ public class TabHandler implements CommandSuggestions {
             Set<String> materialList = new HashSet<>();
 
             for (Material material : Material.values()) {
+                // Legacy materials convert through CraftLegacy on isBlock()/isItem(), which runs a
+                // DataFixerUpper pass and can freeze the server thread for many seconds on first call.
+                if (material.isLegacy()) {
+                    continue;
+                }
                 if (material.isBlock() || material.isItem()) {
                     materialList.add(material.name().toLowerCase(Locale.ROOT));
                 }
