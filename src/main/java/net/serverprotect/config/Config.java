@@ -32,6 +32,7 @@ public class Config {
     public String CLICKHOUSE_PASSWORD;
     public String DUCKDB_MEMORY_LIMIT;
     public String DUCKDB_MAX_TEMP_DIRECTORY_SIZE;
+    public String DUCKDB_VERSION;
     public String DUCKDB_FILE = "database.duckdb";
     public String SQLITE_DATABASE;
     public String SQLITE_FILE;
@@ -145,6 +146,7 @@ public class Config {
         this.DUCKDB_MEMORY_LIMIT = this.getString("duckdb-memory-limit");
         this.DUCKDB_THREADS = this.getInt("duckdb-threads", 3);
         this.DUCKDB_MAX_TEMP_DIRECTORY_SIZE = this.getString("duckdb-max-temp-directory-size");
+        this.DUCKDB_VERSION = this.getString("duckdb-version");
         this.DUCKDB_CONSUMER_DELAY = Math.min(5000,
                 Math.max(500, this.getInt("duckdb-consumer-delay", 2500)));
         this.DUCKDB_FILE = this.getString("duckdb-file", "database.duckdb");

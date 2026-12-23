@@ -6,7 +6,6 @@ import net.serverprotect.bukkit.BukkitAdapter;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.utility.Chat;
-import net.serverprotect.utility.Color;
 import net.serverprotect.utility.VersionUtils;
 import net.serverprotect.utility.ErrorReporter;
 
@@ -48,23 +47,6 @@ public class VersionCheckService {
                 Chat.console(Phrase.build(Phrase.VERSION_REQUIRED, "Java", ConfigHandler.JAVA_VERSION));
                 return false;
             }
-
-            // Build metadata validation
-            String metadataError = BuildMetadata.validationError();
-            if (metadataError != null) {
-                Chat.sendConsoleMessage(Color.RED + "[ServerProtect] " + metadataError);
-                return false;
-            }
-
-            // Patch version validation
-            if (VersionUtils.newVersion(ConfigHandler.PATCH_VERSION, VersionUtils.getPluginVersion()) && !VersionUtils.isBranch("dev")) {
-                Chat.console(Phrase.build(Phrase.VERSION_INCOMPATIBLE, "ServerProtect", "v" + VersionUtils.getPluginVersion()));
-                Chat.sendConsoleMessage(Color.GREY + "[ServerProtect] " + Phrase.build(Phrase.INVALID_BRANCH_2));
-                return false;
-            }
-
-            // Branch validation intentionally skipped: any branch (including an
-            // unset one) is accepted so locally built jars always load.
 
             // Store Minecraft server version for later use
             int major = Integer.parseInt(bukkitVersion[0]);

@@ -460,10 +460,7 @@ public class Patch {
             }
         }
 
-        String branch = VersionUtils.getBranch();
-        if (branch == null) {
-            branch = ConfigHandler.EDITION_BRANCH;
-        }
+        String branch = ConfigHandler.EDITION_BRANCH;
         if (preRelease.isEmpty() && branch != null && branch.contains("-dev")) {
             preRelease = "-dev";
         }

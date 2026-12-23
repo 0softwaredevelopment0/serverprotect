@@ -9,7 +9,6 @@ description = 'Provides block protection for your server.'
 
 def duckdbVersion = providers.gradleProperty('duckdbVersion').get()
 def paperApiVersion = providers.gradleProperty('paperApiVersion').get()
-def releaseBranch = providers.gradleProperty('branch').getOrElse('')
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
@@ -77,10 +76,8 @@ def pluginVersion = project.version
 processResources {
     filteringCharset = 'UTF-8'
     inputs.property('version', pluginVersion)
-    inputs.property('branch', releaseBranch)
-    inputs.property('duckdbVersion', duckdbVersion)
-    filesMatching(['paper-plugin.yml', 'branch.txt', 'duckdb.properties', 'serverprotect-build.properties']) {
-        expand(version: pluginVersion, branch: releaseBranch, duckdbVersion: duckdbVersion)
+    filesMatching(['paper-plugin.yml']) {
+        expand(version: pluginVersion)
     }
 }
 

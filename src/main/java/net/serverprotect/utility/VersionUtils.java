@@ -9,7 +9,6 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import net.serverprotect.ServerProtect;
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.language.Phrase;
-import net.serverprotect.services.BuildMetadata;
 import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.worldedit.ServerProtectEditSessionEvent;
 
@@ -64,8 +63,7 @@ public class VersionUtils {
                 }
             }
         }
-        String metadataVersion = BuildMetadata.pluginVersion();
-        return metadataVersion == null ? "" : metadataVersion.trim();
+        return "";
     }
 
     public static String getPluginVersion() {
@@ -157,14 +155,6 @@ public class VersionUtils {
         }
 
         return true;
-    }
-
-    public static boolean isBranch(String branch) {
-        return ConfigHandler.EDITION_BRANCH.contains("-" + branch);
-    }
-
-    public static String getBranch() {
-        return BuildMetadata.editionBranch();
     }
 
     public static boolean newVersion(Integer[] oldVersion, Integer[] currentVersion) {

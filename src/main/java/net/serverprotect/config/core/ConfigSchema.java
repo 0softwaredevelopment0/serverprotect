@@ -62,6 +62,7 @@ public final class ConfigSchema {
         DEFAULT_VALUES.put("duckdb-memory-limit", "512MB");
         DEFAULT_VALUES.put("duckdb-threads", "3");
         DEFAULT_VALUES.put("duckdb-max-temp-directory-size", "10GB");
+        DEFAULT_VALUES.put("duckdb-version", "1.4.5.0");
         DEFAULT_VALUES.put("language", "en");
         DEFAULT_VALUES.put("discord-link", "https://discord.com/invite/ASfVV3gCcM");
         DEFAULT_VALUES.put("auto-purge", "false");
@@ -114,6 +115,7 @@ public final class ConfigSchema {
         HEADERS.put("mysql-host", new String[] { "# Connection settings for MySQL." });
         HEADERS.put("clickhouse-host", new String[] { "# Connection settings for ClickHouse 26.1 or newer.", "# The configured database must already exist; ServerProtect creates its prefixed tables and views.", "# Multiple writers require database-lock disabled, the same version and prefix, separate data directories, and direct connections to one physical server.", "# Keep writer clocks synchronized; a shared prefix is one logical namespace for worlds and players.", "# Do not reassign usernames, and record UUID-bearing logins before UUID-less activity under a changed name.", "# Stop every writer before migration or purge; purge requires database-lock on the remaining server.", "# Replicated, distributed, and load-balanced independent ClickHouse nodes are unsupported." });
         HEADERS.put("duckdb-memory-limit", new String[] { "# Resource limits for the embedded DuckDB database.", "# The memory limit controls DuckDB's buffer manager; the temporary limit caps spill data and is not preallocated." });
+        HEADERS.put("duckdb-version", new String[] { "# Version of the DuckDB JDBC driver downloaded by the plugin loader before startup.", "# Changing this requires a server restart." });
         HEADERS.put("language", new String[] { "# If modified, will automatically attempt to translate languages phrases.", "# List of language codes: https://serverprotect.net/languages/" });
         HEADERS.put("discord-link", new String[] { "# Discord invite link shown in the status command and the startup message." });
         HEADERS.put("auto-purge", new String[] { "# Automatically purge data older than the configured time.", "# Examples: 30d, 12w, 6mo. Set to false to disable." });

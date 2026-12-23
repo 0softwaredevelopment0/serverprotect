@@ -18,7 +18,6 @@ import net.serverprotect.database.DuckDBRecovery;
 import net.serverprotect.language.Phrase;
 import net.serverprotect.language.Selector;
 import net.serverprotect.patch.Patch;
-import net.serverprotect.services.BuildMetadata;
 import net.serverprotect.services.ServerProtectRuntime;
 import net.serverprotect.thread.NetworkHandler;
 import net.serverprotect.utility.Chat;
@@ -78,10 +77,7 @@ public class StatusCommand {
             Chat.sendMessage(player, Color.WHITE + "----- " + Color.DARK_AQUA + "ServerProtect" + Color.WHITE + " -----");
             String version = description != null && description.getVersion() != null
                     ? description.getVersion()
-                    : BuildMetadata.pluginVersion();
-            if (version == null) {
-                version = "";
-            }
+                    : "";
             String versionSuffix = version.isEmpty() ? "" : " v" + version;
             Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.STATUS_VERSION, Color.WHITE, ConfigHandler.EDITION_NAME + versionSuffix + ".") + versionCheck);
 
