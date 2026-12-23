@@ -156,7 +156,7 @@ public class CommandParser {
         if (invalid == null) {
             return true;
         }
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, invalid));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, invalid));
         return false;
     }
 
@@ -366,7 +366,7 @@ public class CommandParser {
             return false;
         }
         if (flags[0] && flags[1]) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_INCLUDE_COMBO));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_INCLUDE_COMBO));
             return false;
         }
         return true;
@@ -386,7 +386,7 @@ public class CommandParser {
                     }
                 }
                 else if (!isAllowedEntityForAction(argAction, entityActionFilter, allowInteraction, (EntityType) arg)) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_INCLUDE_COMBO));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_INCLUDE_COMBO));
                     return false;
                 }
             }

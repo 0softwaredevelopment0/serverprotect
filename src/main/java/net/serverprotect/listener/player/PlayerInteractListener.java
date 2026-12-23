@@ -104,7 +104,7 @@ public final class PlayerInteractListener implements Listener {
         if (player.hasPermission("serverprotect.inspect")) {
             return true;
         }
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
         ConfigHandler.inspecting.put(player.getName(), false);
         return false;
     }

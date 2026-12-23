@@ -28,17 +28,17 @@ public class TeleportCommand {
         int resultc = args == null ? 0 : args.length;
 
         if (!permission) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
 
         if (!(player instanceof Player)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.TELEPORT_PLAYERS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.TELEPORT_PLAYERS));
             return;
         }
 
         if (CommandThrottle.isTeleportThrottled(player, CommandThrottle.TELEPORT_MILLIS)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
             return;
         }
 
@@ -86,7 +86,7 @@ public class TeleportCommand {
 
         CommandThrottle.Claim claim = CommandThrottle.tryAcquireTeleport(player, CommandThrottle.TELEPORT_MILLIS);
         if (claim == null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
             return;
         }
 
@@ -114,7 +114,7 @@ public class TeleportCommand {
     }
 
     private static void sendUsage(CommandSender player, String label) {
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + label + " teleport <world> <x> <y> <z>"));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + label + " teleport <world> <x> <y> <z>"));
     }
 
     private static double parseCoordinate(String value) {

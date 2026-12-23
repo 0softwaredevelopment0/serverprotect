@@ -56,12 +56,12 @@ public class RollbackRestoreCommand {
         }
         String lookupOnlyFlag = findLookupOnlyFlag(args);
         if (lookupOnlyFlag != null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, lookupOnlyFlag));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, lookupOnlyFlag));
             return;
         }
         String unknownArgument = CommandParser.findUnknownKeyValueArgument(args, false, false);
         if (unknownArgument != null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, unknownArgument));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, unknownArgument));
             return;
         }
         if (!CommandParser.validateCoordinates(player, args)) {
@@ -70,10 +70,10 @@ public class RollbackRestoreCommand {
         TimeParser.ParsedTime requestedTime = TimeParser.parseDurationArguments(args);
         if (requestedTime.invalidArgument() != null) {
             if (requestedTime.isInvalidTimeRange()) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_TIME_RANGE, "-t 1d-1h"));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_TIME_RANGE, "-t 1d-1h"));
             }
             else {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, requestedTime.invalidArgument()));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, requestedTime.invalidArgument()));
             }
             return;
         }
@@ -108,11 +108,11 @@ public class RollbackRestoreCommand {
         }
 
         if (ConfigHandler.converterRunning || ConfigHandler.migrationRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
             return;
         }
         if (ConfigHandler.purgeRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_IN_PROGRESS));
             return;
         }
         if (!ServerProtectRuntime.checkCommandReadiness(player, true)) {
@@ -120,35 +120,35 @@ public class RollbackRestoreCommand {
         }
         if (argWid == -1) {
             String worldName = CommandParser.parseWorldName(args, true);
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.WORLD_NOT_FOUND, worldName));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.WORLD_NOT_FOUND, worldName));
             return;
         }
         if (preview > 0 && (!(player instanceof Player))) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PREVIEW_IN_GAME));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PREVIEW_IN_GAME));
             return;
         }
         if (preview > 0 && argAction.contains(LookupActions.SIGN)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
             return;
         }
         if (argAction.contains(-1)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_ACTION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_ACTION));
             return;
         }
         if (worldedit && argRadius == null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_SELECTION, "WorldEdit"));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_SELECTION, "WorldEdit"));
             return;
         }
         if (argRadius != null && argRadius[0] == -1) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_RADIUS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_RADIUS));
             return;
         }
         if (ConfigHandler.activeRollbacks.get(player.getName()) != null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ROLLBACK_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.ROLLBACK_IN_PROGRESS));
             return;
         }
         if (CommandThrottle.isThrottled(player, CommandThrottle.LOOKUP_MILLIS)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
             return;
         }
 
@@ -181,17 +181,17 @@ public class RollbackRestoreCommand {
 
             if (argUsers.size() == 0 && (argWid > 0 || forceglobal) && argRadius == null) {
                 if (finalAction == 0) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ROLLBACK_USER, Selector.FIRST));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ROLLBACK_USER, Selector.FIRST));
                 }
                 else {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ROLLBACK_USER, Selector.SECOND));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ROLLBACK_USER, Selector.SECOND));
                 }
                 return;
             }
 
             if (LookupActions.isInventoryLookup(argAction)) {
                 if (argUsers.size() == 0 || argUsers.stream().anyMatch(user -> user != null && user.startsWith("#"))) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ACTION_USER));
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ACTION_USER));
                     return;
                 }
 
@@ -209,24 +209,24 @@ public class RollbackRestoreCommand {
                 if (argRadius != null) {
                     int radiusValue = argRadius[0];
                     if (radiusValue > MAX_RADIUS && MAX_RADIUS > 0) {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MAXIMUM_RADIUS, MAX_RADIUS.toString(), (finalAction == 0 ? Selector.SECOND : Selector.THIRD)));
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.GLOBAL_ROLLBACK, "-r #global", (finalAction == 0 ? Selector.FIRST : Selector.SECOND)));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MAXIMUM_RADIUS, MAX_RADIUS.toString(), (finalAction == 0 ? Selector.SECOND : Selector.THIRD)));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.GLOBAL_ROLLBACK, "-r #global", (finalAction == 0 ? Selector.FIRST : Selector.SECOND)));
                         return;
                     }
                 }
                 if (argAction.size() > 0) {
                     if (argAction.contains(LookupActions.CONTAINER)) {
                         if (argUsers.contains("#global") || (argUsers.size() == 0 && argRadius == null)) {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ACTION_USER));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ACTION_USER));
                             return;
                         }
                         else if (preview > 0) {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PREVIEW_TRANSACTION, !argAction.contains(LookupActions.ITEM) ? Selector.FIRST : Selector.SECOND));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PREVIEW_TRANSACTION, !argAction.contains(LookupActions.ITEM) ? Selector.FIRST : Selector.SECOND));
                             return;
                         }
                     }
                     if (argAction.contains(LookupActions.SESSION) || (argAction.contains(LookupActions.ITEM) && !argAction.contains(LookupActions.CONTAINER)) || (!argAction.contains(LookupActions.BLOCK_BREAK) && !argAction.contains(LookupActions.BLOCK_PLACE) && !argAction.contains(LookupActions.ENTITY_KILL) && !argAction.contains(LookupActions.ENTITY_SPAWN) && !argAction.contains(LookupActions.CONTAINER) && !argAction.contains(LookupActions.SIGN))) {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
                         return;
                     }
                 }
@@ -250,7 +250,7 @@ public class RollbackRestoreCommand {
                     if (LookupActions.isInventoryLookup(argAction)) {
                         Player onlineUser = Bukkit.getServer().getPlayer(ruser);
                         if (onlineUser == null || !onlineUser.isOnline()) {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.USER_OFFLINE, ruser));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.USER_OFFLINE, ruser));
                             return;
                         }
                     }
@@ -261,13 +261,13 @@ public class RollbackRestoreCommand {
                 Integer resolvedContainerEntityId = savedEntry != null ? savedEntry.containerEntityId() : null;
                 if (rollbackusers.contains("#container")) {
                     if (argAction.contains(LookupActions.ITEM)) {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_USERNAME, "#container"));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_USERNAME, "#container"));
                         return;
                     }
 
                     if (savedRollback != null) {
                         if (preview > 0) {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PREVIEW_TRANSACTION, Selector.FIRST));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PREVIEW_TRANSACTION, Selector.FIRST));
                             return;
                         }
                         if (preResolvedSnapshot != null) {
@@ -284,7 +284,7 @@ public class RollbackRestoreCommand {
                                 ? resolvedContainerEntityId == null
                                 : (!preResolvedSnapshot.isEmpty() && preResolvedSnapshot.containerRowIds().length > 0);
                         if (requiresSavedLocation && lo == null) {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_CONTAINER));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_CONTAINER));
                             return;
                         }
                         argAction.add(LookupActions.INSPECT_CONTAINER);
@@ -295,14 +295,14 @@ public class RollbackRestoreCommand {
                         StandardLookupRequest.Scope container = LookupCommand.containerScope(player.getName());
                         if (container != null) {
                             if (preview > 0) {
-                                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PREVIEW_TRANSACTION, Selector.FIRST));
+                                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PREVIEW_TRANSACTION, Selector.FIRST));
                                 return;
                             }
                             else {
                                 String containerWorldName = WorldUtils.getWorldName(container.worldId);
                                 World containerWorld = Bukkit.getServer().getWorld(containerWorldName);
                                 if (containerWorld == null) {
-                                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.WORLD_NOT_FOUND, containerWorldName));
+                                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.WORLD_NOT_FOUND, containerWorldName));
                                     return;
                                 }
                                 argAction.add(LookupActions.INSPECT_CONTAINER);
@@ -319,7 +319,7 @@ public class RollbackRestoreCommand {
                             }
                         }
                         else {
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_CONTAINER));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_CONTAINER));
                             return;
                         }
                     }
@@ -359,7 +359,7 @@ public class RollbackRestoreCommand {
                             Phrase phrase = startResult == Consumer.OperationStartResult.PURGE_RUNNING ? Phrase.PURGE_IN_PROGRESS
                                     : startResult == Consumer.OperationStartResult.PERSISTENCE_HALTED ? Phrase.DATABASE_PERSISTENCE_HALTED
                                             : startResult == Consumer.OperationStartResult.RELOAD_RUNNING ? Phrase.DATABASE_BUSY : Phrase.ROLLBACK_IN_PROGRESS;
-                            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(phrase));
+                            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(phrase));
                             return;
                         }
                         final Consumer.RollbackClaim rollbackClaim = Consumer.consumeRollbackClaim(player.getName());
@@ -382,7 +382,7 @@ public class RollbackRestoreCommand {
                                 LookupThrottle.Claim claim = LookupThrottle.acquire(player, 100);
                                 if (claim == null) {
                                     releaseRollback.run();
-                                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+                                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
                                     return;
                                 }
                                 RollbackRowSnapshot replaySnapshot = savedRollback != null
@@ -451,7 +451,7 @@ public class RollbackRestoreCommand {
                                                 String worldName = WorldUtils.getWorldName(finalArgWid);
                                                 World world = Bukkit.getServer().getWorld(worldName);
                                                 if (world == null) {
-                                                    Chat.sendMessage(player2, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.WORLD_NOT_FOUND, worldName));
+                                                    Chat.sendMessage(player2, Chat.getPrefix() + Phrase.build(Phrase.WORLD_NOT_FOUND, worldName));
                                                     return;
                                                 }
                                                 location = new Location(world, 0, 0, 0);
@@ -481,7 +481,7 @@ public class RollbackRestoreCommand {
                                                 admission = () -> {
                                                     if (!operationOrigin.isCurrent(player2, ConfigHandler.savedRollbackStore())
                                                             || !consumeSavedRollback(player2, savedRollback)) {
-                                                        Chat.sendMessage(player2, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ROLLBACK_ABORTED));
+                                                        Chat.sendMessage(player2, Chat.getPrefix() + Phrase.build(Phrase.ROLLBACK_ABORTED));
                                                         return false;
                                                     }
                                                     sendStarted(player2, userLabel, finalPreview, action);
@@ -529,11 +529,11 @@ public class RollbackRestoreCommand {
                                             }
                                         }
                                         else {
-                                            Chat.sendMessage(player2, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.USER_NOT_FOUND, baduser));
+                                            Chat.sendMessage(player2, Chat.getPrefix() + Phrase.build(Phrase.USER_NOT_FOUND, baduser));
                                         }
                                     }
                                     else {
-                                        Chat.sendMessage(player2, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.DATABASE_BUSY));
+                                        Chat.sendMessage(player2, Chat.getPrefix() + Phrase.build(Phrase.DATABASE_BUSY));
                                     }
                                 }
                                 catch (Exception e) {
@@ -559,29 +559,29 @@ public class RollbackRestoreCommand {
                 }
                 else {
                     if (finalAction == 0) {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_LOOKUP_TIME, Selector.SECOND));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_LOOKUP_TIME, Selector.SECOND));
                     }
                     else {
-                        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_LOOKUP_TIME, Selector.THIRD));
+                        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_LOOKUP_TIME, Selector.THIRD));
                     }
                 }
             }
             else {
                 if (finalAction == 0) {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ROLLBACK_RADIUS, Selector.FIRST)); // rollback
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ROLLBACK_RADIUS, Selector.FIRST)); // rollback
                 }
                 else {
-                    Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_ROLLBACK_RADIUS, Selector.SECOND)); // restore
+                    Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_ROLLBACK_RADIUS, Selector.SECOND)); // restore
                 }
             }
         }
         else {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
         }
     }
 
     private static void sendStarted(CommandSender sender, String users, int preview, int action) {
-        String prefix = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- ";
+        String prefix = Chat.getPrefix();
         if (preview == 2) {
             Chat.sendMessage(sender, prefix + Phrase.build(Phrase.PREVIEW_CANCELLING));
         }

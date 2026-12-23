@@ -18,11 +18,11 @@ import net.serverprotect.utility.ErrorReporter;
 public class UndoCommand {
     protected static void runCommand(CommandSender user, Command command, boolean permission, String[] args) {
         if (!permission) {
-            Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
         if (args != null && args.length > 1) {
-            Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
+            Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
             return;
         }
 
@@ -56,7 +56,7 @@ public class UndoCommand {
                 }
             }
             else {
-                Chat.sendMessage(user, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_ROLLBACK, Selector.SECOND));
+                Chat.sendMessage(user, Chat.getPrefix() + Phrase.build(Phrase.NO_ROLLBACK, Selector.SECOND));
             }
         }
         catch (Exception e) {

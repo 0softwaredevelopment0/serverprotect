@@ -292,28 +292,28 @@ public class PurgeCommand {
     protected static void runCommand(final CommandSender player, String label, boolean permission, String[] args) {
         String safeLabel = (label == null || label.trim().isEmpty()) ? "co" : label.trim();
         if (ConfigHandler.converterRunning || ConfigHandler.migrationRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
             return;
         }
         if (ConfigHandler.purgeRunning) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_IN_PROGRESS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_IN_PROGRESS));
             return;
         }
         if (!permission) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
         if (!ServerProtectRuntime.checkCommandReadiness(player, false)) {
             return;
         }
         if (args == null || args.length <= 1) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time>"));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time>"));
             return;
         }
         String unsupportedArgument = findUnsupportedPurgeArgument(args);
         if (unsupportedArgument != null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, unsupportedArgument));
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " help purge"));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, unsupportedArgument));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " help purge"));
             return;
         }
 
@@ -336,12 +336,12 @@ public class PurgeCommand {
             String argument = ParserUtils.normalize(raw);
             if ((argBlocks.isEmpty() && MaterialParser.stripIncludePrefix(argument) != null)
                     || (argExclude.isEmpty() && argExcludeUsers.isEmpty() && MaterialParser.stripExcludePrefix(argument) != null)) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, raw));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, raw));
                 return;
             }
         }
         if (startTime == 0L && endTime == 0L) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time>"));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time>"));
             return;
         }
         if (CommandParser.parseWorldEdit(args)) {
@@ -349,12 +349,12 @@ public class PurgeCommand {
             return;
         }
         if (argRadius != null && argRadius[0] == -1) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_RADIUS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_RADIUS));
             return;
         }
         int maxRadius = Config.getGlobal().MAX_RADIUS;
         if (argRadius != null && maxRadius > 0 && argRadius[0] > maxRadius) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MAXIMUM_PURGE_RADIUS, Integer.toString(maxRadius)));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MAXIMUM_PURGE_RADIUS, Integer.toString(maxRadius)));
             return;
         }
         if (argRadius != null && (location == null || location.getWorld() == null)) {
@@ -367,16 +367,16 @@ public class PurgeCommand {
             return;
         }
         if (player instanceof Player && endTime < 2592000) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_MINIMUM_TIME, "30", Selector.FIRST)); // 30 days
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_MINIMUM_TIME, "30", Selector.FIRST)); // 30 days
             return;
         }
         else if (endTime < 86400) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_MINIMUM_TIME, "24", Selector.SECOND)); // 24 hours
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_MINIMUM_TIME, "24", Selector.SECOND)); // 24 hours
             return;
         }
         for (int action : argAction) {
             if (!supportedActions.contains(action)) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
                 // Functions.sendMessage(player, new ChatMessage("Please specify a valid purge action.").build());
                 return;
             }
@@ -435,7 +435,7 @@ public class PurgeCommand {
                 restrictCount++;
             }
             if (includeBlockIds.isEmpty() && includeEntityIds.isEmpty()) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, "i:" + restrict));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, "i:" + restrict));
                 return;
             }
         }
@@ -445,25 +445,25 @@ public class PurgeCommand {
         for (Object excludeTarget : argExclude.keySet()) {
             if (!(excludeTarget instanceof EntityType)) {
                 // Purge exclusions only support entity types (kills to keep).
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + excludeTarget.toString().toLowerCase(Locale.ROOT)));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + excludeTarget.toString().toLowerCase(Locale.ROOT)));
                 return;
             }
             EntityType type = (EntityType) excludeTarget;
             String targetName = type.name().toLowerCase(Locale.ROOT);
             List<Integer> ids = EntityUtils.getEntityIds(type);
             if (ids.isEmpty() && ConfigHandler.databaseType.isMySQL() && !Config.getGlobal().DATABASE_LOCK) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + targetName));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + targetName));
                 return;
             }
             excludeEntityIds.addAll(ids);
             exclude.append(exclude.length() == 0 ? "" : ", ").append(targetName);
         }
         if (!argExclude.isEmpty() && excludeEntityIds.isEmpty()) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + exclude));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + exclude));
             return;
         }
         if (!argExcludeUsers.isEmpty()) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + argExcludeUsers.get(0)));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, "e:" + argExcludeUsers.get(0)));
             return;
         }
 
@@ -471,12 +471,12 @@ public class PurgeCommand {
         boolean entityFilter = entity || killsOnly || !excludeEntityIds.isEmpty();
         boolean excludeWithoutKills = !excludeEntityIds.isEmpty() && hasBlock && !entity; // a block restriction keeps every kill
         if ((killsOnly && hasBlock) || excludeWithoutKills || ((entityFilter || argRadius != null) && ConfigHandler.databaseType.isClickHouse())) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.ACTION_NOT_SUPPORTED));
             return;
         }
         if (argRadius != null && !hasBlock && !entity && !killsOnly) {
             // A radius only limits co_block rows, so the purge must be restricted to them
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time> -r <radius> -i <include>"));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.MISSING_PARAMETERS, "/" + safeLabel + " purge -t <time> -r <radius> -i <include>"));
             return;
         }
 

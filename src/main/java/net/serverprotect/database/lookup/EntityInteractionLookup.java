@@ -1,5 +1,7 @@
 package net.serverprotect.database.lookup;
 
+import net.serverprotect.utility.Chat;
+
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -114,7 +116,7 @@ public final class EntityInteractionLookup {
                 result.add(ChatUtils.getPageNavigation(resolvedCommand, page, totalPages));
             }
             else if (!found) {
-                result.add(pageQuery.end > count && count > 0 ? Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND) : noData());
+                result.add(pageQuery.end > count && count > 0 ? Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND) : noData());
             }
 
             String name = ConfigHandler.sessionIdentity(commandSender);
@@ -204,7 +206,7 @@ public final class EntityInteractionLookup {
     }
 
     private static String noData() {
-        return Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.THIRD);
+        return Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.THIRD);
     }
 
     private static void clearLookup(CommandSender commandSender, long inspectGeneration) {

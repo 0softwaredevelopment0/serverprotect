@@ -32,7 +32,7 @@ public final class HangingBreakByEntityListener implements Listener {
 
     public static void inspectEntity(BlockState block, Player player, UUID entityUuid) {
         if (!player.hasPermission("serverprotect.inspect")) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             ConfigHandler.inspecting.put(player.getName(), false);
             return;
         }

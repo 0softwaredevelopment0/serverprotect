@@ -264,7 +264,7 @@ public class MaterialParser {
     }
 
     private static boolean rejectTarget(CommandSender player, String token) {
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_INCLUDE, token));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_INCLUDE, token));
         return false;
     }
 

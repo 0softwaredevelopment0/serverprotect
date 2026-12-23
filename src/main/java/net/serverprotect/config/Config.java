@@ -42,6 +42,7 @@ public class Config {
     public String MYSQL_USERNAME;
     public String MYSQL_PASSWORD;
     public String LANGUAGE;
+    public String MESSAGE_PREFIX = ConfigSchema.DEFAULT_PREFIX;
     public String DISCORD_LINK;
     public String TAB_COMPLETION_ALL_USERS = ConfigSchema.DEFAULT_TAB_COMPLETION_ALL_USERS;
     public String AUTO_PURGE;
@@ -156,6 +157,7 @@ public class Config {
         this.SQLITE_CHECKPOINT_INTERVAL_SECONDS = Math.max(0,
                 this.getInt("sqlite-checkpoint-interval-seconds", 30));
         this.LANGUAGE = this.getString("language");
+        this.MESSAGE_PREFIX = this.getString("prefix", ConfigSchema.DEFAULT_PREFIX);
         String discordLink = this.getString("discord-link").trim();
         this.DISCORD_LINK = discordLink.isEmpty() ? ConfigSchema.defaultValue("discord-link") : discordLink;
         this.AUTO_PURGE = this.getString("auto-purge");

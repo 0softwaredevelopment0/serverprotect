@@ -23,11 +23,11 @@ public class InspectCommand {
 
     protected static void runCommand(CommandSender player, Command command, String label, boolean permission, String[] args) {
         if (!permission) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
             return;
         }
         if (!(player instanceof Player)) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_PLAYERS));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_PLAYERS));
             return;
         }
 
@@ -77,7 +77,7 @@ public class InspectCommand {
             }
         }
         if (invalidParameter != null) {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, invalidParameter));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, invalidParameter));
             return;
         }
 
@@ -91,6 +91,6 @@ public class InspectCommand {
             inspecting.put(playerName, enabled);
         }
         Phrase phrase = enabled == wasEnabled ? Phrase.INSPECTOR_ERROR : Phrase.INSPECTOR_TOGGLED;
-        Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(phrase, enabled ? Selector.FIRST : Selector.SECOND));
+        Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(phrase, enabled ? Selector.FIRST : Selector.SECOND));
     }
 }

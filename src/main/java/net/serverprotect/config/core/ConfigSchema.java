@@ -19,6 +19,7 @@ public final class ConfigSchema {
     public static final int MAX_LOOKUP_ROWS = 15;
     public static final String DEFAULT_FILE_HEADER = "# ServerProtect Config";
     public static final String DEFAULT_TAB_COMPLETION_ALL_USERS = "Every online players are affected";
+    public static final String DEFAULT_PREFIX = "<dark_gray>[<dark_aqua>SP<dark_gray>]<reset> ";
 
     private static final Map<String, String[]> HEADERS = new HashMap<>();
     private static final Map<String, String> DEFAULT_VALUES = new LinkedHashMap<>();
@@ -65,6 +66,7 @@ public final class ConfigSchema {
         DEFAULT_VALUES.put("duckdb-max-temp-directory-size", "10GB");
         DEFAULT_VALUES.put("duckdb-version", "1.4.5.0");
         DEFAULT_VALUES.put("language", "en");
+        DEFAULT_VALUES.put("prefix", DEFAULT_PREFIX);
         DEFAULT_VALUES.put("discord-link", "https://discord.com/invite/ASfVV3gCcM");
         DEFAULT_VALUES.put("auto-purge", "false");
         DEFAULT_VALUES.put("check-updates", "true");
@@ -119,6 +121,7 @@ public final class ConfigSchema {
         HEADERS.put("duckdb-memory-limit", new String[] { "# Resource limits for the embedded DuckDB database.", "# The memory limit controls DuckDB's buffer manager; the temporary limit caps spill data and is not preallocated." });
         HEADERS.put("duckdb-version", new String[] { "# Version of the DuckDB JDBC driver downloaded by the plugin loader before startup.", "# Changing this requires a server restart." });
         HEADERS.put("language", new String[] { "# If modified, will automatically attempt to translate languages phrases.", "# List of language codes: https://serverprotect.net/languages/" });
+        HEADERS.put("prefix", new String[] { "# Plugin message prefix. Supports color tags such as <dark_gray>, <dark_aqua>, <reset>, and & color codes." });
         HEADERS.put("discord-link", new String[] { "# Discord invite link shown in the status command and the startup message." });
         HEADERS.put("auto-purge", new String[] { "# Automatically purge data older than the configured time.", "# Examples: 30d, 12w, 6mo. Set to false to disable." });
         HEADERS.put("check-updates", new String[] { "# If enabled, ServerProtect will check for updates when your server starts up.", "# If an update is available, you'll be notified via your server console.", });

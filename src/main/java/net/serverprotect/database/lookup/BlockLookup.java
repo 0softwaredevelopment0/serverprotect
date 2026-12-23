@@ -1,5 +1,7 @@
 package net.serverprotect.database.lookup;
 
+import net.serverprotect.utility.Chat;
+
 import net.serverprotect.config.ConfigHandler;
 import net.serverprotect.utility.LookupThrottle;
 import net.serverprotect.database.Database;
@@ -49,7 +51,7 @@ public class BlockLookup {
                 ConfigHandler.lookupCommand.remove(name);
                 ConfigHandler.lookupPage.remove(name);
             });
-            return Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FIRST);
+            return Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FIRST);
         }
         return performLookup(command, statement, block, commandSender, 0, page, limit, entitySpawnRowId, inspectGeneration);
     }
@@ -205,13 +207,13 @@ public class BlockLookup {
             }
             else {
                 if (pageQuery.end > count && count > 0) {
-                    resultText = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND);
+                    resultText = Chat.getPrefix() + Phrase.build(Phrase.NO_RESULTS_PAGE, Selector.SECOND);
                 }
                 else {
-                    // resultText = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Color.WHITE + "No block data found at " + Color.ITALIC + "x" + x + "/y" + y + "/z" + z + ".";
-                    resultText = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FIRST);
+                    // resultText = Chat.getPrefix() + Color.WHITE + "No block data found at " + Color.ITALIC + "x" + x + "/y" + y + "/z" + z + ".";
+                    resultText = Chat.getPrefix() + Phrase.build(Phrase.NO_DATA_LOCATION, Selector.FIRST);
                     if (entitySpawnRowId == null && !BlockTypeUtils.isAir(blockName)) {
-                        resultText = Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_DATA, Color.ITALIC + block.getType().name().toLowerCase(Locale.ROOT) + Color.WHITE) + "\n";
+                        resultText = Chat.getPrefix() + Phrase.build(Phrase.NO_DATA, Color.ITALIC + block.getType().name().toLowerCase(Locale.ROOT) + Color.WHITE) + "\n";
                     }
                 }
             }

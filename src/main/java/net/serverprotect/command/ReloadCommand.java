@@ -16,19 +16,19 @@ public class ReloadCommand {
     protected static void runCommand(final CommandSender player, boolean permission, String[] args) {
         if (permission) {
             if (args != null && args.length > 1) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.INVALID_PARAMETER, args[1]));
                 return;
             }
             if (ConfigHandler.converterRunning || ConfigHandler.migrationRunning) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.UPGRADE_IN_PROGRESS));
                 return;
             }
             if (ConfigHandler.purgeRunning) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.PURGE_IN_PROGRESS));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.PURGE_IN_PROGRESS));
                 return;
             }
             if (Consumer.isDatabaseReloadRunning()) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_IN_PROGRESS));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.RELOAD_IN_PROGRESS));
                 return;
             }
             if (!ServerProtectRuntime.checkCommandReadiness(player, false)) {
@@ -36,7 +36,7 @@ public class ReloadCommand {
             }
             LookupThrottle.Claim claim = LookupThrottle.acquire(player, 100);
             if (claim == null) {
-                Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.COMMAND_THROTTLED));
+                Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.COMMAND_THROTTLED));
                 return;
             }
 
@@ -59,7 +59,7 @@ public class ReloadCommand {
             }
         }
         else {
-            Chat.sendMessage(player, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+            Chat.sendMessage(player, Chat.getPrefix() + Phrase.build(Phrase.NO_PERMISSION));
         }
     }
 
