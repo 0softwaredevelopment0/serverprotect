@@ -484,7 +484,7 @@ public class LookupCommand {
         String argument = args.length > 1 && args[1] != null ? args[1].trim() : "";
         boolean explicitPage = (args.length == 2 || isPaginationOnlyTokens(subArgs))
                 && argument.regionMatches(true, 0, PAGE_PREFIX, 0, PAGE_PREFIX.length());
-        if (!commandKey.equalsIgnoreCase("page") && !commandKey.equalsIgnoreCase("pg") && !explicitPage && !page.pageOnly
+        if (!commandKey.equalsIgnoreCase("page") && !explicitPage && !page.pageOnly
                 && (args.length != 2 || !looksLikePage(argument))) {
             return false;
         }

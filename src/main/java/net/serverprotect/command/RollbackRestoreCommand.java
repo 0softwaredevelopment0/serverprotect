@@ -154,7 +154,7 @@ public class RollbackRestoreCommand {
 
         if (permission) {
             int a = 0;
-            if (corecommand.equals("restore") || corecommand.equals("rs") || corecommand.equals("re")) {
+            if (corecommand.equals("restore")) {
                 a = 1;
             }
             final int finalAction = a;

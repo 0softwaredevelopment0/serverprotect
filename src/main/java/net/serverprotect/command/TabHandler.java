@@ -27,7 +27,7 @@ import net.serverprotect.config.ConfigHandler;
 
 public class TabHandler implements CommandSuggestions {
 
-    private static final String[] HELP = { "inspect", "i", "rollback", "restore", "lookup", "near", "page", "purge", "teleport", "tp", "status", "stats", "version",
+    private static final String[] HELP = { "inspect", "rollback", "restore", "lookup", "near", "page", "purge", "teleport", "status",
             "params", "users", "time", "radius", "-c", "action", "include", "-i", "exclude", "filter" };
     private static final String[] PARAMS = new String[] { "-u", "-t", "-r", "-c", "-a", "-i", "-e", "-f", "#container" };
     private static final String[] ACTIONS = new String[] { "block", "+block", "-block", "click", "kill", "spawn", "+container", "-container", "container", "chat", "command", "+inventory", "-inventory", "inventory", "item", "+item", "-item", "sign", "session", "+session", "-session", "username" };
@@ -112,7 +112,7 @@ public class TabHandler implements CommandSuggestions {
                 && isBarePurgePrefix(args[1]) && isCompletedSpacedPurgeValue(args[1], args[2])) {
             return handlePurgeThirdArgCompletions(args[1], args[3]);
         }
-        else if (hasLookupCommand(argument0, sender) && (!argument0.equals("l") && !argument0.equals("lookup") || !paramState.hasPage)) {
+        else if (hasLookupCommand(argument0, sender) && (!argument0.equals("lookup") || !paramState.hasPage)) {
             return handleGenericLookupCompletions(argument0, currentArg, paramState);
         }
 
@@ -132,7 +132,6 @@ public class TabHandler implements CommandSuggestions {
     private boolean canViewHelpTopic(CommandSender sender, String topic) {
         switch (topic) {
             case "inspect":
-            case "i":
                 return canUseSubcommand(sender, "inspect");
             case "rollback":
                 return canUseSubcommand(sender, "rollback");
@@ -147,11 +146,8 @@ public class TabHandler implements CommandSuggestions {
             case "purge":
                 return canUseSubcommand(sender, "purge");
             case "teleport":
-            case "tp":
                 return canUseSubcommand(sender, "teleport");
             case "status":
-            case "stats":
-            case "version":
                 return canUseSubcommand(sender, "status");
             case "filter":
                 return sender.hasPermission("serverprotect.lookup");
@@ -207,12 +203,11 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private boolean hasLookupCommand(String cmd, CommandSender sender) {
-        return (sender.hasPermission("serverprotect.lookup") && (cmd.equals("l") || cmd.equals("lookup"))) || (sender.hasPermission("serverprotect.lookup.near") && cmd.equals("near")) || (sender.hasPermission("serverprotect.rollback") && (cmd.equals("rollback") || cmd.equals("rb") || cmd.equals("ro"))) || (sender.hasPermission("serverprotect.restore") && (cmd.equals("restore") || cmd.equals("rs") || cmd.equals("re")));
+        return (sender.hasPermission("serverprotect.lookup") && cmd.equals("lookup")) || (sender.hasPermission("serverprotect.lookup.near") && cmd.equals("near")) || (sender.hasPermission("serverprotect.rollback") && cmd.equals("rollback")) || (sender.hasPermission("serverprotect.restore") && cmd.equals("restore"));
     }
 
     private static boolean isRollbackOrRestoreCommand(String cmd) {
-        return cmd.equals("rollback") || cmd.equals("rb") || cmd.equals("ro")
-                || cmd.equals("restore") || cmd.equals("rs") || cmd.equals("re");
+        return cmd.equals("rollback") || cmd.equals("restore");
     }
 
     private boolean isActionParam(String lastArg, String currentArg) {
@@ -562,7 +557,7 @@ public class TabHandler implements CommandSuggestions {
             List<String> completions = new ArrayList<>(Arrays.asList("-t", "-r", "-i", "-e", "-a"));
             return StringUtil.copyPartialMatches(argument1, completions, new ArrayList<>(completions.size()));
         }
-        else if ((argument0.equals("inspect") || argument0.equals("i") || argument0.equals("inspector")) && sender.hasPermission("serverprotect.inspect")) {
+        else if (argument0.equals("inspect") && sender.hasPermission("serverprotect.inspect")) {
             List<String> completions = new ArrayList<>(Arrays.asList("on", "off"));
             return StringUtil.copyPartialMatches(argument1, completions, new ArrayList<>(completions.size()));
         }
@@ -660,7 +655,7 @@ public class TabHandler implements CommandSuggestions {
             else if (param.equals("-e") && !state.hasExclude) {
                 params.add(param);
             }
-            else if (param.equals("-f") && !state.hasFilter && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
+            else if (param.equals("-f") && !state.hasFilter && lastArgument.equals("lookup")) {
                 params.add(param);
             }
             else if (param.equals("-r") && !state.hasRadius) {
@@ -673,15 +668,15 @@ public class TabHandler implements CommandSuggestions {
                 params.add(param);
             }
         }
-        if (firstParam && state.pageLookup && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
+        if (firstParam && state.pageLookup && lastArgument.equals("lookup")) {
             params.add("-p");
         }
         if (argument.startsWith("#")) {
-            if (!state.hasCount && !state.hasSummary && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
+            if (!state.hasCount && !state.hasSummary && lastArgument.equals("lookup")) {
                 params.add("#count");
                 params.add("#summary");
             }
-            if (!state.hasRollbackState && (lastArgument.equals("l") || lastArgument.equals("lookup"))) {
+            if (!state.hasRollbackState && lastArgument.equals("lookup")) {
                 params.add("#rolledback");
                 params.add("#restored");
             }

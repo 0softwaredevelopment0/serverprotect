@@ -18,14 +18,12 @@ ___
 | [/co consumer](#co-consumer) | Toggle consumer processing |
 | [/co migrate-db](#co-migrate-db) | Migrate between database backends |
 
-### Alias Commands
+### Additional Commands
 
 | Command | Description |
 | --- | --- |
 | /co near | Performs a lookup with a radius of 5 |
 | /co undo | Revert a rollback/restore via the opposite action|
-
-Command shortcuts such as `/co l`, `/co i` and `/co rb` always work. Set `command-aliases-in-completion = true` in `config.toml` to also list them in tab completion; the change reaches players when they reconnect, because the command tree is sent to the client on join.
 
 ---
 
@@ -38,7 +36,7 @@ Display a list of commands in-game.
 ___
 
 ### /co inspect
-Enable the inspector. Type the command again to disable it. You can also use just "/co i".
+Enable the inspector. Type the command again to disable it.
 ___
 
 ### /co lookup
@@ -47,7 +45,6 @@ Perform a lookup. Nearly all of the parameters are optional.
 | Command | Parameters |
 | --- | --- |
 | /co lookup | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
-| /co l | *`/co lookup <params>`* |
 
 #### Parameters
 | Parameter | Description |
@@ -66,7 +63,7 @@ Perform a lookup. Nearly all of the parameters are optional.
 If multiple pages are returned, use the command `/co lookup -p <page>` to switch pages.  
 To change the number of lines displayed on a page, use `/co lookup -p <page>:<lines>`. 
 
-> *For example, `/co l -p 1:10` will return 10 lines of data, starting at the first page.*
+> *For example, `/co lookup -p 1:10` will return 10 lines of data, starting at the first page.*
 
 ---
 
@@ -77,7 +74,6 @@ Perform a rollback. Uses the same [parameters](#parameters) as /co lookup.
 | Command | Parameters |
 | --- | --- |
 | /co rollback | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
-| /co rb | *`/co rollback <params>`* |
 
 ---
 
@@ -88,7 +84,6 @@ Perform a restore. Uses the same [parameters](#parameters) as /co lookup.
 | Command | Parameters |
 | --- | --- |
 | /co restore | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
-| /co rs | *`/co restore <params>`* |
 
 ---
 

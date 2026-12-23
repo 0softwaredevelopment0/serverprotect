@@ -1,17 +1,10 @@
 package net.serverprotect.command;
 
-import java.util.Collections;
-import java.util.Set;
-
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
 public interface Subcommand {
     String name();
-
-    default Set<String> aliases() {
-        return Collections.emptySet();
-    }
 
     default String permission() {
         return "";

@@ -24,31 +24,29 @@ public class HelpCommand {
                 if (helpcommand.equals("help")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " help " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LIST));
                 }
-                else if (helpcommand.equals("inspect") || helpcommand.equals("inspector") || helpcommand.equals("in") || (helpcommand.equals("i") && !helpcommand_original.contains(":"))) {
+                else if (helpcommand.equals("inspect") || helpcommand.equals("in")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + Phrase.build(Phrase.HELP_INSPECT_1));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_2));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_3));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_4));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_5));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_6));
-                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_INSPECT_7).replace("/co i", root + " i"));
                 }
                 else if (helpcommand.equals("params") || helpcommand.equals("param") || helpcommand.equals("parameters") || helpcommand.equals("parameter")) {
                     sendParamsHelp(player, root, "lookup", Selector.FIRST, true);
                 }
-                else if (helpcommand.equals("rollback") || helpcommand.equals("rollbacks") || helpcommand.equals("rb") || helpcommand.equals("ro")) {
+                else if (helpcommand.equals("rollback") || helpcommand.equals("rollbacks")) {
                     sendParamsHelp(player, root, "rollback", Selector.SECOND, false);
                 }
-                else if (helpcommand.equals("restore") || helpcommand.equals("restores") || helpcommand.equals("re") || helpcommand.equals("rs")) {
+                else if (helpcommand.equals("restore") || helpcommand.equals("restores")) {
                     sendParamsHelp(player, root, "restore", Selector.THIRD, false);
                 }
-                else if (helpcommand.equals("lookup") || helpcommand.equals("lookups") || helpcommand.equals("l")) {
+                else if (helpcommand.equals("lookup") || helpcommand.equals("lookups")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " lookup <params>");
-                    Chat.sendMessage(player, Color.DARK_AQUA + root + " l <params> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LOOKUP_1));
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " lookup -p <page[:rows]> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LOOKUP_2));
                     Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_PARAMETER, root + " help params"));
                 }
-                else if (helpcommand.equals("page") || helpcommand.equals("pg")) {
+                else if (helpcommand.equals("page")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " page -p <page[:rows]> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LOOKUP_2));
                 }
                 else if (helpcommand.equals("near")) {
@@ -66,10 +64,10 @@ public class HelpCommand {
                 else if (helpcommand.equals("reload")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " reload " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_RELOAD_COMMAND));
                 }
-                else if (helpcommand.equals("status") || helpcommand.equals("stats") || helpcommand.equals("version")) {
+                else if (helpcommand.equals("status")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " status " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_STATUS));
                 }
-                else if (helpcommand.equals("teleport") || helpcommand.equals("tp")) {
+                else if (helpcommand.equals("teleport")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " teleport <world> <x> <y> <z> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_TELEPORT));
                 }
                 else if (LocationParser.stripCoordinatePrefix(helpcommand + ":") != null) {

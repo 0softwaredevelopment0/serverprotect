@@ -1,6 +1,5 @@
 package net.serverprotect.paper;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,10 +13,8 @@ import java.util.logging.Level;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import org.bukkit.Bukkit;
@@ -47,8 +44,6 @@ public final class ServerProtectCommandTree {
     private static final String COMMAND_HANDLER_CLASS = "net.serverprotect.command.CommandHandler";
     private static final String SUGGESTIONS_INTERFACE = "net.serverprotect.command.CommandSuggestions";
     private static final String TAB_HANDLER_CLASS = "net.serverprotect.command.TabHandler";
-    private static final String CONFIG_CLASS = "net.serverprotect.config.Config";
-    private static final String ALIASES_FIELD = "COMMAND_ALIASES_IN_COMPLETION";
     private static final String OPTIONS_ARGUMENT = "options";
     private static final String FALLBACK_ARGUMENT = "legacy";
 
@@ -57,37 +52,31 @@ public final class ServerProtectCommandTree {
     private static final String RESTORE_PERMISSION = "serverprotect.restore";
 
     /**
-     * Canonical subcommands in alphabetical order, which is the order the client renders them in. Aliases are
-     * registered as additional literal nodes but hidden from completion unless
-     * {@code command-aliases-in-completion} is enabled.
+     * Canonical subcommands in alphabetical order, which is the order the client renders them in.
      */
     private static final List<Subcommand> SUBCOMMANDS = List.of(
-            new Subcommand("apply", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()),
-            new Subcommand("cancel", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()),
-            new Subcommand("consumer", anyPermission("serverprotect.consumer"), List.of()),
-            new Subcommand("give", anyPermission("serverprotect.give"), List.of()),
-            new Subcommand("help", anyPermission("serverprotect.help"), List.of()),
-            new Subcommand("inspect", anyPermission("serverprotect.inspect"), List.of("i", "inspector")),
-            new Subcommand("lookup", anyPermission(LOOKUP_PERMISSION), List.of("l")),
-            new Subcommand("migrate-db", anyPermission("serverprotect.migrate"), List.of()),
-            new Subcommand("near", anyPermission(LOOKUP_PERMISSION + ".near"), List.of()),
-            new Subcommand("network-debug", anyPermission("serverprotect.networking"), List.of()),
-            new Subcommand("page", anyPermission(LOOKUP_PERMISSION, "serverprotect.inspect", LOOKUP_PERMISSION + ".near"), List.of("pg")),
-            new Subcommand("purge", anyPermission("serverprotect.purge"), List.of()),
-            new Subcommand("reload", anyPermission("serverprotect.reload"), List.of()),
-            new Subcommand("restore", anyPermission(RESTORE_PERMISSION), List.of("rs", "re")),
-            new Subcommand("rollback", anyPermission(ROLLBACK_PERMISSION), List.of("rb", "ro")),
-            new Subcommand("status", anyPermission("serverprotect.status"), List.of("stats", "version")),
-            new Subcommand("teleport", anyPermission("serverprotect.teleport"), List.of("tp")),
-            new Subcommand("undo", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION), List.of()));
+            new Subcommand("apply", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION)),
+            new Subcommand("cancel", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION)),
+            new Subcommand("consumer", anyPermission("serverprotect.consumer")),
+            new Subcommand("give", anyPermission("serverprotect.give")),
+            new Subcommand("help", anyPermission("serverprotect.help")),
+            new Subcommand("inspect", anyPermission("serverprotect.inspect")),
+            new Subcommand("lookup", anyPermission(LOOKUP_PERMISSION)),
+            new Subcommand("migrate-db", anyPermission("serverprotect.migrate")),
+            new Subcommand("near", anyPermission(LOOKUP_PERMISSION + ".near")),
+            new Subcommand("network-debug", anyPermission("serverprotect.networking")),
+            new Subcommand("page", anyPermission(LOOKUP_PERMISSION, "serverprotect.inspect", LOOKUP_PERMISSION + ".near")),
+            new Subcommand("purge", anyPermission("serverprotect.purge")),
+            new Subcommand("reload", anyPermission("serverprotect.reload")),
+            new Subcommand("restore", anyPermission(RESTORE_PERMISSION)),
+            new Subcommand("rollback", anyPermission(ROLLBACK_PERMISSION)),
+            new Subcommand("status", anyPermission("serverprotect.status")),
+            new Subcommand("teleport", anyPermission("serverprotect.teleport")),
+            new Subcommand("undo", anyPermission(ROLLBACK_PERMISSION, RESTORE_PERMISSION)));
 
     private static Object sharedSuggestionProvider;
     private static ClassLoader sharedSuggestionLoader;
     private static Method sharedSuggestMethod;
-
-    private static volatile ClassLoader sharedConfigLoader;
-    private static volatile Method sharedGetGlobalMethod;
-    private static volatile Field sharedAliasesField;
 
     private final String label;
     private final String permission;
@@ -103,10 +92,7 @@ public final class ServerProtectCommandTree {
                 .executes(context -> dispatch(context.getSource(), new String[0]));
 
         for (Subcommand subcommand : SUBCOMMANDS) {
-            root.then(buildSubcommand(subcommand.name(), subcommand, false));
-            for (String alias : subcommand.aliases()) {
-                root.then(buildSubcommand(alias, subcommand, true));
-            }
+            root.then(buildSubcommand(subcommand.name(), subcommand));
         }
 
         root.then(Commands.argument(FALLBACK_ARGUMENT, StringArgumentType.greedyString())
@@ -116,7 +102,7 @@ public final class ServerProtectCommandTree {
         return root.build();
     }
 
-    private LiteralCommandNode<CommandSourceStack> buildSubcommand(String literal, Subcommand subcommand, boolean alias) {
+    private LiteralCommandNode<CommandSourceStack> buildSubcommand(String literal, Subcommand subcommand) {
         String canonical = subcommand.name();
         Predicate<CommandSender> permission = subcommand.permission();
         LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(literal)
@@ -134,17 +120,7 @@ public final class ServerProtectCommandTree {
                 .suggests((context, builder1) -> suggestOptions(context.getSource(), canonical, builder1))
                 .executes(context -> dispatch(context.getSource(), arguments(canonical, context.getArgument(OPTIONS_ARGUMENT, String.class)))));
 
-        LiteralCommandNode<CommandSourceStack> node = builder.build();
-        if (!alias) {
-            return node;
-        }
-
-        // Literal nodes always suggest themselves; this subclass hides the alias again when the config toggle is off.
-        AliasLiteralNode aliasNode = new AliasLiteralNode(literal, node.getCommand(), node.getRequirement());
-        for (CommandNode<CommandSourceStack> child : node.getChildren()) {
-            aliasNode.addChild(child);
-        }
-        return aliasNode;
+        return builder.build();
     }
 
     /**
@@ -172,7 +148,7 @@ public final class ServerProtectCommandTree {
 
     /**
      * Dispatches an already-tokenized invocation through the plugin's existing command router. The first token is
-     * the canonical subcommand name (or the alias captured by the fallback argument).
+     * the canonical subcommand name.
      */
     private int dispatch(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
@@ -207,8 +183,8 @@ public final class ServerProtectCommandTree {
     }
 
     /**
-     * Option suggestions for an alias invocation when aliases are not registered as literals. A bare alias or a
-     * partially typed canonical name must stay a plain literal completion.
+     * Option suggestions for a legacy invocation captured by the fallback argument. A partially typed canonical name
+     * must stay a plain literal completion.
      */
     private CompletableFuture<Suggestions> suggestLegacy(CommandSourceStack source, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
@@ -325,32 +301,6 @@ public final class ServerProtectCommandTree {
     }
 
     /**
-     * Reads {@code Config.COMMAND_ALIASES_IN_COMPLETION} from the plugin classloader. Only completion is gated: alias
-     * literals always stay in the command tree (so {@code /co l} and friends keep working) and are suppressed from
-     * suggestions while the toggle is off. The command tree is sent on join, so a reconnect picks up a reload.
-     */
-    private static boolean aliasesEnabled() {
-        Plugin plugin = getPlugin();
-        if (plugin == null) {
-            return false;
-        }
-        try {
-            ClassLoader classLoader = plugin.getClass().getClassLoader();
-            if (sharedConfigLoader != classLoader) {
-                Class<?> configClass = Class.forName(CONFIG_CLASS, true, classLoader);
-                sharedGetGlobalMethod = configClass.getMethod("getGlobal");
-                sharedAliasesField = configClass.getField(ALIASES_FIELD);
-                sharedConfigLoader = classLoader;
-            }
-            Object global = sharedGetGlobalMethod.invoke(null);
-            return Boolean.TRUE.equals(sharedAliasesField.get(global));
-        }
-        catch (ReflectiveOperationException e) {
-            return false;
-        }
-    }
-
-    /**
      * Returns an unregistered command descriptor so the plugin's Bukkit-style command dispatcher can resolve the
      * command name. Brigadier registration itself happens in {@code ServerProtectBootstrap}.
      */
@@ -401,26 +351,6 @@ public final class ServerProtectCommandTree {
         };
     }
 
-    private record Subcommand(String name, Predicate<CommandSender> permission, List<String> aliases) {
-    }
-
-    /**
-     * Alias literal that is only suggested while {@code command-aliases-in-completion} is enabled. The literal stays
-     * in the command tree so the alias keeps parsing, but Brigadier's literal suggestion code does not evaluate
-     * requirements, so the suggestion side is gated here.
-     */
-    private static final class AliasLiteralNode extends LiteralCommandNode<CommandSourceStack> {
-
-        private AliasLiteralNode(String literal, com.mojang.brigadier.Command<CommandSourceStack> command, Predicate<CommandSourceStack> requirement) {
-            super(literal, command, requirement, null, null, false);
-        }
-
-        @Override
-        public CompletableFuture<Suggestions> listSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-            if (!aliasesEnabled()) {
-                return Suggestions.empty();
-            }
-            return super.listSuggestions(context, builder);
-        }
+    private record Subcommand(String name, Predicate<CommandSender> permission) {
     }
 }

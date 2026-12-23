@@ -42,10 +42,10 @@ public class UndoCommand {
                 String[] undoArgs = savedArgs.clone();
                 boolean valid = true;
                 String subcommand = (undoArgs.length > 0 && undoArgs[0] != null) ? undoArgs[0].toLowerCase(Locale.ROOT) : "";
-                if (subcommand.equals("rollback") || subcommand.equals("rb") || subcommand.equals("ro")) {
+                if (subcommand.equals("rollback")) {
                     undoArgs[0] = "restore";
                 }
-                else if (subcommand.equals("restore") || subcommand.equals("rs") || subcommand.equals("re")) {
+                else if (subcommand.equals("restore")) {
                     undoArgs[0] = "rollback";
                 }
                 else {
