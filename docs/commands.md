@@ -1,337 +1,407 @@
 # Commands
+
+ServerProtect commands are registered through Paper's Brigadier command API. The canonical command roots are:
+
+- `/co`
+- `/core`
+- `/serverprotect`
+
+All three roots expose the same subcommands. The shorter root names are aliases for the command root only; subcommands do not have CoreProtect-style shortcuts such as `rb`, `rs`, `i`, or `l`.
+
+For access control, the root itself and the requested subcommand are checked separately. See [Permissions](/permissions/).
+
+## Command overview
+
+| Command | Description | Execution |
+| --- | --- | --- |
+| `/co help [topic]` | Show command help or help for a topic. | Player or console |
+| `/co inspect [on\|off\|toggle]` | Enable or disable the block inspector. | Player |
+| `/co lookup <filters>` | Search logged activity. | Player or console, subject to lookup scope |
+| `/co near [filters]` | Search activity near your current location. | Player |
+| `/co page -p <page[:rows]>` | Show another page of the latest lookup or inspector results. | Player |
+| `/co rollback <filters>` | Revert matching logged activity. | Player or console |
+| `/co restore <filters>` | Re-apply matching logged activity. | Player or console |
+| `/co apply` | Apply a rollback or restore preview. | Player |
+| `/co cancel` | Cancel a pending preview. | Player |
+| `/co undo` | Reverse the most recent rollback or restore. | Player or console |
+| `/co purge <filters>` | Permanently delete matching old log data. | Player or console |
+| `/co teleport [world] <x> [y] <z>` | Teleport yourself to coordinates. | Player |
+| `/co reload` | Reload the plugin configuration. | Player or console |
+| `/co status` | Display plugin, database, queue and system status. | Player or console |
+| `/co consumer <pause\|resume>` | Pause or resume queued log processing. | Console only |
+| `/co migrate-db <type> [--full-validation]` | Migrate data to another database backend. | Console only |
+| `/co network-debug [value]` | Run the plugin-channel diagnostic test. | Player or console; config option required |
+| `/co give <itemId>` | Give a supported ServerProtect item by its numeric ID. | Player; permission is opt-in |
+
+The command list available to a sender is filtered by their permissions. The `consumer` and `migrate-db` commands are console-only even when the sender has the required permission.
+
 ---
-You can access the following commands by using `/co`.
-___
 
-## Command Overview
+## Lookup, rollback and restore
 
-| Command | Description |
+These commands share the same filters:
+
+```text
+/co lookup <filters>
+/co rollback <filters>
+/co restore <filters>
+```
+
+Most filters are optional. The most useful ones are:
+
+| Flag | Description | Example |
+| --- | --- | --- |
+| `-u <users>` | Include one or more users. Separate names with commas. | `-u Notch,Steve` |
+| `-t <time>` | Limit results to a time range. | `-t 2d5h` |
+| `-r <radius>` | Limit the area, select a world, or use a WorldEdit selection. | `-r 20` |
+| `-c <x,y,z>` | Set the centre coordinates for a radius-based search or operation. | `-c 100,64,-20` |
+| `-a <action>` | Select the logged action types. | `-a -block` |
+| `-i <include>` | Include only the specified blocks, items or entities. | `-i stone,dirt` |
+| `-e <exclude>` | Exclude specified blocks, entities or users. | `-e tnt` |
+| `-f <filter>` | Filter chat, command or sign text by prefix. | `-a command -f /ban` |
+| `-p <page[:rows]>` | Open a result page and optionally set rows per page. | `-p 2:10` |
+
+### User filter: `-u`
+
+Specify one user or a comma-separated list:
+
+```text
+/co lookup -u Notch
+/co lookup -u Notch,Steve
+```
+
+Special user selectors can also be used where supported, for example `#fire`, `#tnt`, `#creeper`, and `#explosion`.
+
+### Time filter: `-t`
+
+Time values can combine weeks, days, hours, minutes and seconds. Decimal values and ranges are supported.
+
+```text
+-t 2w
+-t 5d2h
+-t 2w,5d,7h,2m,10s
+-t 2.5h
+-t 1h-2h
+```
+
+A range such as `1h-2h` means activity from one to two hours ago.
+
+### Radius and world filter: `-r`
+
+A number selects an area around the command sender. A world selector or WorldEdit selector can be used instead.
+
+| Value | Meaning |
 | --- | --- |
-| [/co help](#co-help) | Display a list of commands |
-| [/co inspect](#co-inspect) | Toggle the inspector |
-| [/co lookup](#co-lookup) | Lookup block data |
-| [/co rollback](#co-rollback) | Rollback block data |
-| [/co restore](#co-restore) | Restore block data |
-| [/co purge](#co-purge) | Delete old block data |
-| [/co reload](#co-reload) | Reload the configuration file |
-| [/co status](#co-status) | View the plugin status |
-| [/co consumer](#co-consumer) | Toggle consumer processing |
-| [/co migrate-db](#co-migrate-db) | Migrate between database backends |
+| `-r 10` | Within 10 blocks of your location. |
+| `-r 20` | Within 20 blocks of your location. |
+| `-r #global` | Search or operate across all worlds. |
+| `-r #world` | Select the world named `world`. Replace it with the actual world name. |
+| `-r #we` or `-r #worldedit` | Use your WorldEdit selection. Requires a supported WorldEdit integration. |
 
-### Additional Commands
+For a lookup, omitting `-r` searches globally by default. For rollback and restore, the standard default radius is 10 blocks; set `-r #global` for a global operation. The configured maximum radius still applies.
 
-| Command | Description |
+Use `-c <x,y,z>` with a radius when you need to centre the area somewhere other than your current position.
+
+### Action filter: `-a`
+
+Actions can be selected individually or combined with a leading `+` or `-` to distinguish additions from removals.
+
+| Action | Logged activity |
 | --- | --- |
-| /co near | Performs a lookup with a radius of 5 |
-| /co undo | Revert a rollback/restore via the opposite action|
+| `block` | Blocks placed or broken. |
+| `+block` | Blocks placed. |
+| `-block` | Blocks broken. |
+| `chat` | Chat messages. |
+| `click` | Player interactions. |
+| `command` | Player commands. |
+| `container` | Items moved into or out of containers. |
+| `+container` | Items put into containers. |
+| `-container` | Items taken from containers. |
+| `inventory` | Player inventory transactions. |
+| `+inventory` | Items added to player inventories. |
+| `-inventory` | Items removed from player inventories. |
+| `item` | Items dropped, thrown, picked up, deposited or withdrawn by players. |
+| `+item` | Items picked up or withdrawn by players. |
+| `-item` | Items dropped, thrown or deposited by players. |
+| `kill` | Entity kills. |
+| `spawn` | Entities placed or spawned by players. |
+| `session` | Player logins and logouts. |
+| `+session` | Player logins. |
+| `-session` | Player logouts. |
+| `sign` | Sign text changes. |
+| `username` | Player username changes. |
+
+### Include and exclude filters: `-i` and `-e`
+
+Use `-i` to restrict the result to specific block, item or entity types:
+
+```text
+/co lookup -i diamond_ore
+/co lookup -i stone,dirt,bedrock
+```
+
+Use `-e` to exclude specific block, item, entity or user targets:
+
+```text
+/co lookup -e tnt
+/co rollback -u Notch -t 1h -e stone,dirt
+```
+
+### Message prefix filter: `-f`
+
+Use `-f` with `-a chat`, `-a command` or `-a sign`. Prefixes are comma-separated. Prefixes beginning with `-` are exclusions.
+
+```text
+/co lookup -a command -f /ban
+/co lookup -a command -f /ban,/kick
+/co lookup -a command -f /ban,-/banlist
+/co lookup -a chat -f -hello
+```
+
+Each prefix must contain at least three characters, excluding the leading exclusion marker. Spaces are allowed.
+
+### Pagination
+
+Lookup and inspector results can contain multiple pages:
+
+```text
+/co lookup -p 2
+/co lookup -p 2:10
+/co page -p 2:10
+```
+
+The `page` subcommand opens a page from the latest available result session. The optional value after the colon controls the number of rows displayed.
 
 ---
 
-## Command Details
+## Rollback and restore previews
 
-*Detailed command information is listed below.*
+Append `#preview` to a rollback or restore to inspect the proposed changes before applying them:
 
-### /co help
-Display a list of commands in-game.
-___
+```text
+/co rollback -u Notch -t 1h -r 20 #preview
+```
 
-### /co inspect
-Enable the inspector. Type the command again to disable it.
-___
+After reviewing the preview:
 
-### /co lookup
-Perform a lookup. Nearly all of the parameters are optional.
+- Run `/co apply` to apply the preview.
+- Run `/co cancel` to discard the preview.
 
-| Command | Parameters |
+A preview must be created in-game. Sign actions cannot be previewed.
+
+### Undo
+
+`/co undo` reverses the most recent rollback or restore associated with the sender. A rollback is reversed with a restore; a restore is reversed with a rollback. It also cancels a preview when one is pending.
+
+---
+
+## Inspector
+
+Enable or disable the inspector:
+
+```text
+/co inspect
+/co inspect on
+/co inspect off
+/co inspect toggle
+```
+
+The inspector is player-only.
+
+| Action | Result |
 | --- | --- |
-| /co lookup | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
+| Left-click a block | Show who placed the block. |
+| Right-click a block | Show what adjacent block was removed. |
+| Right-click while placing a block at a location | Show what was removed at that location. |
+| Right-click while placing a block into another block | Show who placed the existing block, such as water. |
+| Right-click a door, button, lever or container | Show who last used it. |
 
-#### Parameters
-| Parameter | Description |
+---
+
+## Near
+
+`/co near` performs a lookup around your current location, using a default 5-block area:
+
+```text
+/co near
+/co near -t 1h
+/co near -u Notch -t 1h
+```
+
+The dedicated `serverprotect.lookup.near` permission controls this command. Supplying a custom scope, such as a different radius or coordinates, also requires `serverprotect.lookup`.
+
+---
+
+## Purge
+
+Purge permanently deletes old log records. Unlike rollback and restore, purged records cannot be recovered with `/co undo`.
+
+```text
+/co purge -t 30d
+/co purge -t 30d -r #world_nether
+/co purge -t 30d -i stone,dirt
+/co purge -t 30d -a kill
+/co purge -t 30d -i zombie,skeleton
+```
+
+| Filter | Description |
 | --- | --- |
-| [`-u <user>`](#-u-user) | Specify the user(s) to lookup. |
-| [`-t <time>`](#-t-time) | Specify the amount of time to lookup. |
-| [`-r <radius>`](#-r-radius) | Specify a radius area to limit the lookup to. |
-| [`-a <action>`](#-a-action) | Restrict the lookup to a certain action. |
-| [`-i <include>`](#-i-include) | Include specific blocks/entities in the lookup. |
-| [`-e <exclude>`](#-e-exclude) | Exclude blocks/entities from the lookup. |
-| [`-f <filter>`](#-f-filter) | Include or exclude chat, command, or sign text by prefix. |
-| [`#<hashtag>`](#hashtag) | Add a hashtag to perform additional actions. |
+| `-t <time>` | Required age threshold for records to delete. |
+| `-r <world>` | Optionally limit the purge to a world. |
+| `-r <radius>` | Limit eligible block or entity-kill records around your current location. |
+| `-i <targets>` | Limit deletion to selected blocks or entities. |
+| `-e <targets>` | Exclude selected entities or users where supported. |
+| `-a kill` | Purge entity-kill records separately from other activity. |
 
-#### Pagination
+**Minimum age restrictions:**
 
-If multiple pages are returned, use the command `/co lookup -p <page>` to switch pages.  
-To change the number of lines displayed on a page, use `/co lookup -p <page>:<lines>`. 
+- In-game purges can only delete data at least 30 days old.
+- Console purges can only delete data at least 24 hours old.
 
-> *For example, `/co lookup -p 1:10` will return 10 lines of data, starting at the first page.*
+A radius-based purge is only available in-game, applies to the current world, and must be restricted to block data or entity kills using `-i` or `-a kill`. It cannot be combined with a world selector.
 
----
+### Database optimization: `#optimize`
 
-### /co rollback
-Perform a rollback. Uses the same [parameters](#parameters) as /co lookup.  
-*Rollbacks can be used to revert player actions.*
+Append `#optimize` to request additional database optimization after a purge:
 
-| Command | Parameters |
-| --- | --- |
-| /co rollback | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
+```text
+/co purge -t 30d #optimize
+```
+
+The effect depends on the database backend. SQLite already rebuilds the database during a manual purge; DuckDB checkpoints after deletion; MySQL and ClickHouse can perform additional cleanup or table optimization. This option can make MySQL and ClickHouse purges significantly slower and is usually unnecessary.
 
 ---
 
-### /co restore
-Perform a restore. Uses the same [parameters](#parameters) as /co lookup.  
-*Restoring can be used to undo rollbacks or to restore player actions.*
+## Teleport
 
-| Command | Parameters |
-| --- | --- |
-| /co restore | `-u <user> -t <time> -r <radius> -a <action> -i <include> -e <exclude>` |
+Teleport yourself to coordinates in the current world or a named world:
 
----
+```text
+/co teleport 100 200
+/co teleport 100 64 200
+/co teleport world 100 64 200
+```
 
-### /co purge
-Purge old block data. Useful for freeing up space on your HDD if you don't need the older data.
-
-| Command | Parameters |
-| --- | --- |
-| /co purge | `-t <time> -r <world/radius> -i <include> -e <exclude> -a kill` |
-
-For example, `/co purge -t 30d` will delete all data older than one month, and only keep the last 30 days of data.
-
-> If used in-game, only data older than 30 days can be purged.  
-> If used from the console, only data older than 24 hours can be purged.
-
-**Purging Worlds**  
-You can optionally specify a world in ServerProtect v19+.  
-For example, `/co purge -t 30d -r #world_nether` will delete all data older than one month in the Nether, without removing data in any other worlds.
-
-**Purging by Radius**  
-A radius can limit a purge of specific block types or entity kills to the area around you. It only applies to block and entity kill data, so it must be combined with `-i` or `-a kill`, and it can only be used in-game. A radius always applies to the world you are in, so it cannot be combined with a world such as `-r #world_nether`. The radius is limited by `max-radius` in the config, like other commands.
-For example, `/co purge -t 30d -r 50 -i zombie` will delete zombie kills older than one month within 50 blocks of you, without removing any other data. Use `-r 50x10` to also limit the height to 10 blocks above and below you.
-
-**Purging Blocks**  
-You can optionally specify block types in ServerProtect v23+.  
-For example, `/co purge -t 30d -i stone,dirt` will delete all stone and dirt data older than one month, without removing other block data.
-
-**Purging Entity Kills**  
-Entity kill logs can be purged separately from other data on SQLite, MySQL, and DuckDB. Each kill also removes the saved entity data used to restore the mob on rollback.
-
-* `/co purge -t 30d -a kill` deletes all entity kills older than one month, and keeps all other data.
-* `/co purge -t 30d -i zombie,skeleton` deletes zombie and skeleton kills older than one month. Entity and block types can be combined in `-i`.
-* `/co purge -t 30d -e villager,wolf` deletes all data older than one month, but keeps villager and wolf kills.
-* `/co purge -t 30d -a kill -e villager -r #world` deletes entity kills older than one month in the overworld, except villager kills.
-
-`-e` only accepts entity types. It cannot be combined with entity types in `-i`, or with only block types in `-i`, because a block restriction already keeps every kill. `-a kill` cannot be combined with block types in `-i`.
-
-**Database Optimization**
-
-In ServerProtect v2.15+, adding `#optimize` to the end of the command (for example, `/co purge -t 30d #optimize`) will also optimize supported database tables and reclaim unused disk space. How this option is handled depends on the database backend:
-
-* SQLite already rebuilds the database from retained data and reclaims unused file space as part of a manual purge, so `#optimize` is not needed.
-* MySQL normally deletes matching rows. Adding `#optimize` also removes saved entity data in the purged time range that no entity kill references anymore (this requires the `CREATE TEMPORARY TABLES` privilege), then optimizes its tables to reclaim unused space.
-* DuckDB deletes matching rows in one transaction and checkpoints afterward. `#optimize` has no additional effect.
-* ClickHouse drops fully covered monthly partitions for an unfiltered time purge and synchronously removes rows from partial or filtered partitions. Adding `#optimize` also runs `OPTIMIZE TABLE ... FINAL`.
-
-`#optimize` can significantly slow MySQL and ClickHouse purges and is generally unnecessary.
-
-___
-
-### /co reload
-Reloads the configuration file.
-___
-
-### /co status
-Displays the plugin status and version information.
-___
-
-### /co consumer
-Console command to pause or resume consumer queue processing.
-___
-
-### /co migrate-db
-Migrate data from the active database backend to a different backend. This is a console-only command.
-
-| Command | Parameters |
-| --- | --- |
-| /co migrate-db | `<sqlite|mysql|duckdb|clickhouse> [--full-validation]` |
-
-By default, migration validates all table statistics and compares approximately 1% of each large history table, with full comparisons for small and reference tables. Add `--full-validation` to compare every copied row.
-
-The target namespace must contain no ServerProtect data; a DuckDB target must use a new database file, and `database-lock` must remain enabled. After a successful migration, ServerProtect automatically updates `database-type` in `config.toml` before queued writes resume.
-
-> **Note:** Migrations involving DuckDB or ClickHouse require ServerProtect 25.0+.
-
-For complete migration instructions, safety guidelines, and troubleshooting information, see the [Database Migration documentation](/database-migration/).
-
-___
-
-
-## Parameter Details
-
-### `-u <user>`
-
-*You can specify a single user or multiple users.* 
-
-* Example: `-u Notch`
-* Example: `-u Notch,Intelli`
-* Example: `-u #fire,#tnt,#creeper,#explosion`
+The two-coordinate form uses the current height. The three-coordinate form specifies X, Y and Z. Add a world name before the coordinates to change worlds. This command is player-only.
 
 ---
 
-### `-t <time>`
+## Consumer
 
-*You can specify weeks, days, hours, minutes, and seconds.*  
-*Time amounts can be combined, and decimals may be used.*
+Pause or resume queue processing from the server console:
 
-* Example: `-t 2w,5d,7h,2m,10s`
-* Example: `-t 5d2h`
-* Example: `-t 1h-2h` *(between one to two hours)*
-* Example: `-t 2.50h` *(two and a half hours)*
+```text
+/co consumer pause
+/co consumer resume
+```
 
----
-
-### `-r <radius>`
-
-*A numeric radius targets within that many blocks of your player location.*
-
-* Example: `-r 10` *(target within 10 blocks of your location)*
-* Example: `-r #world_the_end` *(target a specific world)*
-* Example: `-r #global` *(target the entire server)*
-* Example: `-r #worldedit` or `-r #we` *(target a WorldEdit selection)*
+The command also accepts `stop`/`disable` as pause aliases and `start`/`enable` as resume aliases. It is console-only. Pausing the consumer stops queued log records from being processed until it is resumed; use this only when you understand the storage and queue implications.
 
 ---
 
-### `-a <action>`
+## Database migration
 
-*Restrict the command to a specific action*
+Migrate data to another supported backend from the console:
 
-* Example: `-a +block` *(only include placed blocks)*
+```text
+/co migrate-db sqlite
+/co migrate-db mysql
+/co migrate-db duckdb
+/co migrate-db clickhouse
+/co migrate-db duckdb --full-validation
+```
 
-#### Actions
-| Action | Description |
-| --- | --- |
-| `-a block` | blocks placed/broken |
-| `-a +block` | blocks placed |
-| `-a -block` | blocks broken |
-| `-a chat` | messages sent in chat |
-| `-a click` | player interactions |
-| `-a command` | commands used |
-| `-a container` | items taken from or put in chests |
-| `-a +container` | items put in chests |
-| `-a -container` | items taken from chests |
-| `-a inventory` | items added or removed from player inventories |
-| `-a +inventory` | items added to player inventories |
-| `-a -inventory` | items removed from player inventories |
-| `-a item` | items dropped, thrown, picked up, deposited, or withdrawn by players |
-| `-a +item` | items picked up or withdrawn by players |
-| `-a -item` | items dropped, thrown, or deposited by players |
-| `-a kill` | mobs/animals killed |
-| `-a spawn` | entities placed or spawned by players |
-| `-a session` | player logins/logouts |
-| `-a +session` | player logins |
-| `-a -session` | player logouts |
-| `-a sign` | messages written on signs |
-| `-a username` | username changes |
+The target namespace must not already contain ServerProtect data. A DuckDB target must use a new database file, and `database-lock` must remain enabled. By default, migration validates table statistics and samples large history tables; `--full-validation` compares every copied row.
+
+After a successful migration, ServerProtect updates `database-type` in `config.toml` before queued writes resume. Read the [Database Migration guide](/database-migration/) before migrating a live server.
+
+The command is console-only and requires `serverprotect.migrate`.
 
 ---
 
-### `-i <include>`
+## Network diagnostics
 
-*Can be used to specify a block/item/entity.* 
+```text
+/co network-debug
+```
 
-* Example: `-i stone` *(only include stone)*
-* Example: `-i stone,oak_wood,bedrock` *(specify multiple blocks)*
-
-> You can find a list of block names at [https://serverprotect.net/wiki-blocks](https://serverprotect.net/wiki-blocks).  
-> You can find a list of entity names at [https://serverprotect.net/wiki-entities](https://serverprotect.net/wiki-entities).
+Runs the plugin-channel diagnostic test. The command requires `serverprotect.networking` and the `network-debug` configuration option to be enabled. It is intended for troubleshooting integrations, not routine administration.
 
 ---
 
-### `-e <exclude>`
+## Give
 
-*Can be used to exclude a block/item/entity/user.*
+```text
+/co give <itemId>
+```
 
-* Example: `-e tnt` *(exclude TNT)*
-
----
-
-### `-f <filter>`
-
-*Filter message prefixes when using `-a chat`, `-a command`, or `-a sign`.*
-
-* Example: `-a command -f /ban` *(commands starting with "/ban")*
-* Example: `-a command -f /ban,/kick` *(commands starting with either prefix)*
-* Example: `-a command -f /ban,-/banlist` *(include "/ban" and exclude "/banlist")*
-* Example: `-a chat -f -hello` *(exclude messages starting with "hello")*
-* Example: `-a sign -f Diamond Shop,-Diamond Shop Closed` *(filter prefixes on the recorded sign face)*
-
-> Separate filters with commas. Included prefixes are alternatives; any matching excluded prefix removes the result. Exclusions can be used on their own. Each prefix requires at least three characters, excluding the leading `-` marker. Spaces are allowed, and `*`, `%`, `_`, and `~` are matched literally.
+Gives the player a supported ServerProtect item identified by its numeric item ID. The command is player-only and requires `serverprotect.give`, which is disabled by default. Do not grant this permission to ordinary staff groups.
 
 ---
 
-### `#<hashtag>`
+## Status and reload
 
-Add a hashtag to the end of your command to perform additional actions.
+```text
+/co status
+/co reload
+```
 
-* Example: `/serverprotect rollback -t 1s -r 5 #preview` *(preview a rollback)*
+- `status` displays the plugin version, database backend/state, consumer queue information, auto-purge statistics and system information.
+- `reload` reloads the plugin configuration. It may be temporarily unavailable while a purge or database migration is in progress.
 
-#### Hashtags
+---
+
+## Help
+
+Use `/co help` to display available commands. For focused help, use a topic:
+
+```text
+/co help lookup
+/co help rollback
+/co help restore
+/co help params
+/co help purge
+/co help inspect
+/co help teleport
+```
+
+---
+
+## Hashtags
+
+Hashtags add special behavior to supported commands.
+
 | Hashtag | Effect |
 | --- | --- |
-| `#preview` | Preview a rollback/restore |
-| `#count` | Return the number of rows found in a lookup query |
-| `#summary` | Return the row count and per-user material totals |
-| `#verbose` | Display additional information during a rollback/restore |
-| `#silent` | Display minimal information during a rollback/restore |
-
-___
-
-## Example Commands
-
-### Example Rollback Commands
-
-By default, if no radius is specified, a radius of 10 will be applied, restricting the rollback to within 10 blocks of you. Use `-r #global` to do a global rollback.
-
-* `/co rollback -u Notch -t 1h`  
-  *(rollback Notch 1 hour (with default radius of 10))*
-* `/co rollback -u Notch,Intelli -t 1h #preview`  
-  *(PREVIEW rolling back both Notch & Intelli 1 hour (with default radius of 10))*
-* `/co rollback -u Notch -t 23h17m`  
-  *(rollback Notch 23 hours and 17 minutes (with default radius of 10))*
-* `/co rollback -u Notch -t 1h -i stone`  
-  *(rollback ONLY stone placed/broken by Notch within the last hour (with default radius of 10))*
-* `/co rollback -u Notch -t 1h -i stone -a -block`  
-  *(rollback ONLY stone BROKEN by Notch within the last hour (with default radius of 10))*
-* `/co rollback -u Notch -t 1h -r #global -e stone,dirt`  
-  *(rollback EVERYTHING Notch did in the last hour EXCEPT for stone and dirt placed/broken)*
-* `/co rollback -u Notch -t 1h -r 20`  
-  *(rollback griefing Notch did in the last hour that is within 20 blocks of you)*
-* `/co rollback -u Notch -t 1h -r #nether`  
-  *(rollback griefing Notch did in the last hour ONLY in the Nether)*
-* `/co rollback -u Notch -t 5m -a inventory`  
-  *(rollback inventory transactions by Notch in the last 5 minutes)*
-* `/co rollback -t 15m -r 30`  
-  *(rollback everything done in the last 15 minutes by anyone within 30 blocks of you)*
-* `/co rollback -t 15m -r #worldedit`  
-  *(rollback everything done in the last 15 minutes in a WorldEdit selection)*
+| `#preview` | Preview a rollback or restore instead of immediately applying it. |
+| `#count` | Return the number of rows found by a lookup. |
+| `#sum` | Alias for the lookup count/summary output mode. |
+| `#summary` | Show the row count and per-user material totals. |
+| `#verbose` | Show additional information during a rollback or restore. |
+| `#silent` | Show minimal information during a rollback or restore. |
+| `#optimize` | Request additional database optimization during a purge. |
 
 ---
 
-### Example Lookup Commands
+## Legacy syntax
 
-Lookup commands are generally the same as rollback commands. The primary difference is that a default radius is not applied to lookups, meaning all lookup commands do a global search by default.
+The canonical syntax uses dash flags, for example:
 
-* `/co lookup -i diamond_ore -t 1h -a -block`  
-  *(lookup all diamond ore mined in the last hour)*
-* `/co lookup -u Notch -t 30m -a chat`  
-  *(lookup chat messages sent by Notch in the last 30 minutes)*
-* `/co lookup -u Notch -t 3d -a inventory`  
-  *(lookup inventory transactions by Notch in the last 3 days)*
-* `/co lookup -u Notch -a login`  
-  *(lookup all logins ever done by Notch)*
-* `/co lookup -u Notch -a login`  
-  *(lookup all logins ever done by Notch)*
-* `/co lookup -u Notch -a username`  
-  *(lookup previous usernames used by Notch)*
-* `/co lookup -r 50 -t 7d -a block #summary`
-  *(show the matching row count and material totals for each user within the same area and time range)*
+```text
+/co rollback -u Notch -t 1h -r 20
+```
 
-___
+Legacy key-value parameters are still accepted for compatibility:
+
+```text
+/co rollback u:Notch t:1h r:20
+```
+
+This compatibility does not add abbreviated subcommands. Use full subcommand names such as `lookup`, `rollback`, `restore` and `inspect`.
+
+## More information
+
+- [Permissions](/permissions/)
+- [Configuration](/config/)
+- [Database migration](/database-migration/)
+- [Automatic purging](/auto-purge/)
