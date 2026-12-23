@@ -157,7 +157,7 @@ public class Config {
         this.SQLITE_CHECKPOINT_INTERVAL_SECONDS = Math.max(0,
                 this.getInt("sqlite-checkpoint-interval-seconds", 30));
         this.LANGUAGE = this.getString("language");
-        this.MESSAGE_PREFIX = this.getString("prefix", ConfigSchema.DEFAULT_PREFIX);
+        this.MESSAGE_PREFIX = this.getStringPreservingWhitespace("prefix", ConfigSchema.DEFAULT_PREFIX);
         String discordLink = this.getString("discord-link").trim();
         this.DISCORD_LINK = discordLink.isEmpty() ? ConfigSchema.defaultValue("discord-link") : discordLink;
         this.AUTO_PURGE = this.getString("auto-purge");
@@ -391,6 +391,14 @@ public class Config {
             return dfl;
         }
         return configured.strip();
+    }
+
+    private String getStringPreservingWhitespace(final String key, final String dfl) {
+        final String configured = this.get(key);
+        if (ConfigSchema.isBlank(configured)) {
+            return dfl;
+        }
+        return configured;
     }
 
     private String getStringAny(final String dfl, final String primaryKey, final String... aliases) {
