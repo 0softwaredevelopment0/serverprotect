@@ -1,73 +1,27 @@
 package net.serverprotect.config;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
-import org.bukkit.Bukkit;
-import org.bukkit.Keyed;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 
-import net.serverprotect.ServerProtect;
-import net.serverprotect.consumer.Consumer;
-import net.serverprotect.thread.Scheduler;
-import net.serverprotect.utility.VersionUtils;
+import net.serverprotect.config.core.ConfigLoader;
+import net.serverprotect.config.core.ConfigOptionsWriter;
+import net.serverprotect.config.core.ConfigRegistry;
+import net.serverprotect.config.core.ConfigSchema;
 
 public class Config {
 
-    private static final Map<String, String[]> HEADERS = new HashMap<>();
-    private static final Map<String, String> DEFAULT_VALUES = new LinkedHashMap<>();
-    private static final Set<String> HIDDEN_KEYS = Set.of(
-            "enable-ssl",
-            "mysql-allow-public-key-retrieval",
-            "disable-wal",
-            "hover-events",
-            "database-lock",
-            "log-cancelled-chat",
-            "hopper-filter-meta",
-            "duplicate-suppression",
-            "exclude-tnt",
-            "network-debug",
-            "unknown-logging",
-            "maximum-pool-size",
-            "clickhouse-consumer-delay",
-            "use-mysql",
-            "duckdb-consumer-delay",
-            "duckdb-file",
-            "sqlite-database",
-            "sqlite-file",
-            "sqlite-checkpoint-interval-seconds",
-            "auto-purge-time",
-            "container-transactions",
-            "player-usernames");
-    private static final Map<String, Config> EXACT_CONFIG_BY_WORLD_NAME = new ConcurrentHashMap<>();
-    private static final Map<String, Config> CONFIG_BY_WORLD_NAME = new ConcurrentHashMap<>();
-    private static final String DEFAULT_FILE_HEADER = "# ServerProtect Config";
-    public static final String LINE_SEPARATOR = "\n";
-    public static final int DEFAULT_LOOKUP_ROWS = 5;
-    public static final int MIN_LOOKUP_ROWS = 1;
-    public static final int MAX_LOOKUP_ROWS = 15;
+    public static final String LINE_SEPARATOR = ConfigSchema.LINE_SEPARATOR;
+    public static final int DEFAULT_LOOKUP_ROWS = ConfigSchema.DEFAULT_LOOKUP_ROWS;
+    public static final int MIN_LOOKUP_ROWS = ConfigSchema.MIN_LOOKUP_ROWS;
+    public static final int MAX_LOOKUP_ROWS = ConfigSchema.MAX_LOOKUP_ROWS;
 
-    private static volatile Config global = new Config();
     private final HashMap<String, String> config;
     private Config defaults;
 
@@ -157,124 +111,6 @@ public class Config {
     public int LOOKUP_ROWS;
     public int SQLITE_CHECKPOINT_INTERVAL_SECONDS = 30;
 
-    static {
-        DEFAULT_VALUES.put("database-type", "duckdb");
-        DEFAULT_VALUES.put("table-prefix", "co_");
-        DEFAULT_VALUES.put("mysql-host", "127.0.0.1");
-        DEFAULT_VALUES.put("mysql-port", "3306");
-        DEFAULT_VALUES.put("mysql-database", "database");
-        DEFAULT_VALUES.put("mysql-username", "root");
-        DEFAULT_VALUES.put("mysql-password", "");
-        DEFAULT_VALUES.put("clickhouse-host", "127.0.0.1");
-        DEFAULT_VALUES.put("clickhouse-port", "8123");
-        DEFAULT_VALUES.put("clickhouse-database", "default");
-        DEFAULT_VALUES.put("clickhouse-username", "default");
-        DEFAULT_VALUES.put("clickhouse-password", "");
-        DEFAULT_VALUES.put("clickhouse-tls", "false");
-        DEFAULT_VALUES.put("duckdb-memory-limit", "512MB");
-        DEFAULT_VALUES.put("duckdb-threads", "3");
-        DEFAULT_VALUES.put("duckdb-max-temp-directory-size", "10GB");
-        DEFAULT_VALUES.put("language", "en");
-        DEFAULT_VALUES.put("discord-link", "https://discord.com/invite/ASfVV3gCcM");
-        DEFAULT_VALUES.put("auto-purge", "false");
-        DEFAULT_VALUES.put("check-updates", "true");
-        DEFAULT_VALUES.put("error-reporting", "true");
-        DEFAULT_VALUES.put("api-enabled", "true");
-        DEFAULT_VALUES.put("verbose", "true");
-        DEFAULT_VALUES.put("default-radius", "10");
-        DEFAULT_VALUES.put("max-radius", "100");
-        DEFAULT_VALUES.put("lookup-rows", "5");
-        DEFAULT_VALUES.put("rollback-items", "true");
-        DEFAULT_VALUES.put("rollback-entities", "true");
-        DEFAULT_VALUES.put("skip-generic-data", "true");
-        DEFAULT_VALUES.put("block-place", "true");
-        DEFAULT_VALUES.put("block-break", "true");
-        DEFAULT_VALUES.put("natural-break", "true");
-        DEFAULT_VALUES.put("block-movement", "true");
-        DEFAULT_VALUES.put("pistons", "true");
-        DEFAULT_VALUES.put("dispensers", "true");
-        DEFAULT_VALUES.put("block-burn", "true");
-        DEFAULT_VALUES.put("block-ignite", "true");
-        DEFAULT_VALUES.put("fire-extinguish", "false");
-        DEFAULT_VALUES.put("explosions", "true");
-        DEFAULT_VALUES.put("entity-change", "true");
-        DEFAULT_VALUES.put("entity-kills", "true");
-        DEFAULT_VALUES.put("entity-spawns", "true");
-        DEFAULT_VALUES.put("sign-text", "true");
-        DEFAULT_VALUES.put("buckets", "true");
-        DEFAULT_VALUES.put("leaf-decay", "true");
-        DEFAULT_VALUES.put("tree-growth", "true");
-        DEFAULT_VALUES.put("mushroom-growth", "true");
-        DEFAULT_VALUES.put("vine-growth", "true");
-        DEFAULT_VALUES.put("sculk-spread", "true");
-        DEFAULT_VALUES.put("portals", "true");
-        DEFAULT_VALUES.put("water-flow", "true");
-        DEFAULT_VALUES.put("lava-flow", "true");
-        DEFAULT_VALUES.put("liquid-tracking", "true");
-        DEFAULT_VALUES.put("item-transactions", "true");
-        DEFAULT_VALUES.put("item-drops", "true");
-        DEFAULT_VALUES.put("item-pickups", "true");
-        DEFAULT_VALUES.put("hopper-transactions", "true");
-        DEFAULT_VALUES.put("player-interactions", "true");
-        DEFAULT_VALUES.put("player-messages", "true");
-        DEFAULT_VALUES.put("player-commands", "true");
-        DEFAULT_VALUES.put("player-sessions", "true");
-        DEFAULT_VALUES.put("username-changes", "true");
-        DEFAULT_VALUES.put("worldedit", "true");
-
-        HEADERS.put("database-type", new String[] { "# Database engine used by ServerProtect. Valid values are duckdb, clickhouse, sqlite, and mysql.", "# Run /co reload or restart the server after changing the database engine or connection target." });
-        HEADERS.put("mysql-host", new String[] { "# Connection settings for MySQL." });
-        HEADERS.put("clickhouse-host", new String[] { "# Connection settings for ClickHouse 26.1 or newer.", "# The configured database must already exist; ServerProtect creates its prefixed tables and views.", "# Multiple writers require database-lock disabled, the same version and prefix, separate data directories, and direct connections to one physical server.", "# Keep writer clocks synchronized; a shared prefix is one logical namespace for worlds and players.", "# Do not reassign usernames, and record UUID-bearing logins before UUID-less activity under a changed name.", "# Stop every writer before migration or purge; purge requires database-lock on the remaining server.", "# Replicated, distributed, and load-balanced independent ClickHouse nodes are unsupported." });
-        HEADERS.put("duckdb-memory-limit", new String[] { "# Resource limits for the embedded DuckDB database.", "# The memory limit controls DuckDB's buffer manager; the temporary limit caps spill data and is not preallocated." });
-        HEADERS.put("language", new String[] { "# If modified, will automatically attempt to translate languages phrases.", "# List of language codes: https://serverprotect.net/languages/" });
-        HEADERS.put("discord-link", new String[] { "# Discord invite link shown in the status command and the startup message." });
-        HEADERS.put("auto-purge", new String[] { "# Automatically purge data older than the configured time.", "# Examples: 30d, 12w, 6mo. Set to false to disable." });
-        HEADERS.put("check-updates", new String[] { "# If enabled, ServerProtect will check for updates when your server starts up.", "# If an update is available, you'll be notified via your server console.", });
-        HEADERS.put("error-reporting", new String[] { "# Automatically sends errors to the plugin author." });
-        HEADERS.put("api-enabled", new String[] { "# If enabled, other plugins will be able to utilize the ServerProtect API.", });
-        HEADERS.put("verbose", new String[] { "# If enabled, extra data is displayed during rollbacks and restores.", "# Can be manually triggered by adding \"#verbose\" to your rollback command." });
-        HEADERS.put("default-radius", new String[] { "# If no radius is specified in a rollback or restore, this value will be", "# used as the radius. Set to \"0\" to disable automatically adding a radius." });
-        HEADERS.put("max-radius", new String[] { "# The maximum radius that can be used in a command. Set to \"0\" to disable.", "# To run a rollback or restore without a radius, you can use \"-r #global\"." });
-        HEADERS.put("lookup-rows", new String[] { "# Default number of lookup rows per page (min 1, max 15)." });
-        HEADERS.put("rollback-items", new String[] { "# If enabled, items taken from containers (etc) will be included in rollbacks." });
-        HEADERS.put("rollback-entities", new String[] { "# If enabled, entity kills and player-attributed entity spawns will be included in rollbacks." });
-        HEADERS.put("skip-generic-data", new String[] { "# If enabled, generic data, like zombies burning in daylight, won't be logged." });
-        HEADERS.put("block-place", new String[] { "# Logs blocks placed by players." });
-        HEADERS.put("block-break", new String[] { "# Logs blocks broken by players." });
-        HEADERS.put("natural-break", new String[] { "# Logs blocks that break off of other blocks; for example, a sign or torch", "# falling off of a dirt block that a player breaks. This is required for", "# beds/doors to properly rollback." });
-        HEADERS.put("block-movement", new String[] { "# Properly track block movement, such as sand or gravel falling." });
-        HEADERS.put("pistons", new String[] { "# Properly track blocks moved by pistons." });
-        HEADERS.put("dispensers", new String[] { "# Logs block placement and removal events caused by dispensers." });
-        HEADERS.put("block-burn", new String[] { "# Logs blocks that burn up in a fire." });
-        HEADERS.put("block-ignite", new String[] { "# Logs when a block naturally ignites, such as from fire spreading." });
-        HEADERS.put("fire-extinguish", new String[] { "# Logs when fire naturally extinguishes." });
-        HEADERS.put("explosions", new String[] { "# Logs explosions, such as TNT and Creepers." });
-        HEADERS.put("entity-change", new String[] { "# Track when an entity changes a block, such as an Enderman destroying blocks." });
-        HEADERS.put("entity-kills", new String[] { "# Logs killed entities, such as killed cows and enderman." });
-        HEADERS.put("entity-spawns", new String[] { "# Logs entities placed or spawned by players, such as boats and spawn-egg mobs." });
-        HEADERS.put("sign-text", new String[] { "# Logs text on signs. If disabled, signs will be blank when rolled back." });
-        HEADERS.put("buckets", new String[] { "# Logs lava and water sources placed/removed by players who are using buckets." });
-        HEADERS.put("leaf-decay", new String[] { "# Logs natural tree leaf decay." });
-        HEADERS.put("tree-growth", new String[] { "# Logs tree growth. Trees are linked to the player who planted the sapling." });
-        HEADERS.put("mushroom-growth", new String[] { "# Logs mushroom growth." });
-        HEADERS.put("vine-growth", new String[] { "# Logs natural vine growth." });
-        HEADERS.put("sculk-spread", new String[] { "# Logs the spread of sculk blocks from sculk catalysts." });
-        HEADERS.put("portals", new String[] { "# Logs when portals such as Nether portals generate naturally." });
-        HEADERS.put("water-flow", new String[] { "# Logs water flow. If water destroys other blocks, such as torches,", "# this allows it to be properly rolled back." });
-        HEADERS.put("lava-flow", new String[] { "# Logs lava flow. If lava destroys other blocks, such as torches,", "# this allows it to be properly rolled back." });
-        HEADERS.put("liquid-tracking", new String[] { "# Allows liquid to be properly tracked and linked to players.", "# For example, if a player places water which flows and destroys torches,", "# it can all be properly restored by rolling back that single player." });
-        HEADERS.put("item-transactions", new String[] { "# Track item transactions, such as when a player takes items from", "# a chest, furnace, or dispenser." });
-        HEADERS.put("item-drops", new String[] { "# Logs items dropped by players." });
-        HEADERS.put("item-pickups", new String[] { "# Logs items picked up by players." });
-        HEADERS.put("hopper-transactions", new String[] { "# Track all hopper transactions, such as when a hopper removes items from a", "# chest, furnace, or dispenser." });
-        HEADERS.put("player-interactions", new String[] { "# Track player interactions, such as when a player opens a door, presses", "# a button, or opens a chest. Player interactions can't be rolled back." });
-        HEADERS.put("player-messages", new String[] { "# Logs messages that players send in the chat." });
-        HEADERS.put("player-commands", new String[] { "# Logs all commands used by players." });
-        HEADERS.put("player-sessions", new String[] { "# Logs the logins and logouts of players." });
-        HEADERS.put("username-changes", new String[] { "# Logs when a player changes their Minecraft username." });
-        HEADERS.put("worldedit", new String[] { "# Logs changes made via the plugin \"WorldEdit\" if it's in use on your server." });
-    }
-
     private void readValues() {
         this.ENABLE_SSL = this.getBoolean("enable-ssl", false);
         this.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL = this.getBoolean("mysql-allow-public-key-retrieval", false);
@@ -318,7 +154,7 @@ public class Config {
                 this.getInt("sqlite-checkpoint-interval-seconds", 30));
         this.LANGUAGE = this.getString("language");
         String discordLink = this.getString("discord-link").trim();
-        this.DISCORD_LINK = discordLink.isEmpty() ? DEFAULT_VALUES.get("discord-link") : discordLink;
+        this.DISCORD_LINK = discordLink.isEmpty() ? ConfigSchema.defaultValue("discord-link") : discordLink;
         this.AUTO_PURGE = this.getString("auto-purge");
         this.AUTO_PURGE_TIME = this.getString("auto-purge-time");
         this.CHECK_UPDATES = this.getBoolean("check-updates");
@@ -370,83 +206,28 @@ public class Config {
     }
 
     public static void init() throws IOException {
-        parseConfig(loadFiles(ConfigFile.CONFIG));
-        // pass variables to ConfigFile.parseConfig(ConfigFile.loadFiles());
+        ConfigLoader.init();
     }
 
     public static Config getGlobal() {
-        return global;
+        return ConfigRegistry.getGlobal();
     }
 
     public static Set<String> usedKeys() {
-        final Set<String> keys = new LinkedHashSet<>(DEFAULT_VALUES.size() + HIDDEN_KEYS.size());
-        for (final String key : DEFAULT_VALUES.keySet()) {
-            keys.add(normalizeKey(key));
-        }
-        for (final String key : HIDDEN_KEYS) {
-            keys.add(normalizeKey(key));
-        }
-        return Collections.unmodifiableSet(keys);
+        return ConfigSchema.usedKeys();
     }
 
-    private static String normalizeKey(final String key) {
-        return key == null ? "" : key.strip().toLowerCase(Locale.ROOT);
-    }
-
-    private static String normalizeWorldKey(final String key) {
-        return normalizeKey(key);
-    }
-
-    private static boolean isBlank(final String value) {
-        return value == null || value.isBlank();
-    }
-
-    static boolean parseBoolean(final String raw, final boolean defaultValue) {
-        if (isBlank(raw)) {
-            return defaultValue;
-        }
-        final String normalized = raw.strip().toLowerCase(Locale.ROOT);
-        return normalized.equals("true")
-                || normalized.equals("t")
-                || normalized.equals("1")
-                || normalized.equals("yes")
-                || normalized.equals("y");
-    }
-
-    String getRawOption(final String key) {
-        return this.config.get(normalizeKey(key));
+    public String getRawOption(final String key) {
+        return this.config.get(ConfigSchema.normalizeKey(key));
     }
 
     // returns a world specific config if it exists, otherwise the global config
     public static Config getConfig(final World world) {
-        if (world == null || (CONFIG_BY_WORLD_NAME.isEmpty() && EXACT_CONFIG_BY_WORLD_NAME.isEmpty())) {
-            return getGlobal();
-        }
-
-        final Config byName = findConfig(world.getName());
-        if (byName != null) {
-            return byName;
-        }
-
-        if (world instanceof Keyed) {
-            try {
-                final NamespacedKey worldKey = ((Keyed) world).getKey();
-                if (worldKey != null) {
-                    final Config byKey = findConfig(worldKey.toString());
-                    if (byKey != null) {
-                        return byKey;
-                    }
-                }
-            }
-            catch (RuntimeException | LinkageError ignored) {
-            }
-        }
-
-        return getGlobal();
+        return ConfigRegistry.getConfig(world);
     }
 
     public static int clampLookupRows(final int rows) {
-        return Math.max(MIN_LOOKUP_ROWS, Math.min(MAX_LOOKUP_ROWS, rows));
+        return ConfigSchema.clampLookupRows(rows);
     }
 
     public int lookupRowsPerPage() {
@@ -472,72 +253,7 @@ public class Config {
     }
 
     public static Config getConfig(final String worldName) {
-        final Config match = findConfig(worldName);
-        return match != null ? match : getGlobal();
-    }
-
-    private static Config findConfig(final String worldName) {
-        if (CONFIG_BY_WORLD_NAME.isEmpty() && EXACT_CONFIG_BY_WORLD_NAME.isEmpty()) {
-            return null;
-        }
-
-        final String key = normalizeWorldKey(worldName);
-        if (key.isEmpty()) {
-            return null;
-        }
-
-        final Config exactMatch = findConfigInMap(EXACT_CONFIG_BY_WORLD_NAME, worldName);
-        if (exactMatch != null) {
-            return exactMatch;
-        }
-
-        return findConfigInMap(CONFIG_BY_WORLD_NAME, key);
-    }
-
-    private static Config findConfigInMap(final Map<String, Config> configMap, final String key) {
-        if (configMap.isEmpty() || key == null || key.isEmpty()) {
-            return null;
-        }
-
-        final Config exactMatch = configMap.get(key);
-        if (exactMatch != null) {
-            return exactMatch;
-        }
-
-        final String sanitized = key.replace(':', '_');
-        if (!sanitized.equals(key)) {
-            final Config sanitizedMatch = configMap.get(sanitized);
-            if (sanitizedMatch != null) {
-                return sanitizedMatch;
-            }
-        }
-
-        final String slashSanitized = sanitized.replace('/', '_');
-        if (!slashSanitized.equals(sanitized)) {
-            final Config slashSanitizedMatch = configMap.get(slashSanitized);
-            if (slashSanitizedMatch != null) {
-                return slashSanitizedMatch;
-            }
-        }
-
-        final int namespaceSplit = key.indexOf(':');
-        if (namespaceSplit >= 0 && namespaceSplit + 1 < key.length()) {
-            final String stripped = key.substring(namespaceSplit + 1);
-            final Config strippedMatch = configMap.get(stripped);
-            if (strippedMatch != null) {
-                return strippedMatch;
-            }
-
-            final String strippedSlashSanitized = stripped.replace('/', '_');
-            if (!strippedSlashSanitized.equals(stripped)) {
-                final Config strippedSlashMatch = configMap.get(strippedSlashSanitized);
-                if (strippedSlashMatch != null) {
-                    return strippedSlashMatch;
-                }
-            }
-        }
-
-        return null;
+        return ConfigRegistry.getConfig(worldName);
     }
 
     public Config() {
@@ -562,18 +278,18 @@ public class Config {
     }
 
     private String getCredentialString(final String key) {
-        final String normalizedKey = normalizeKey(key);
+        final String normalizedKey = ConfigSchema.normalizeKey(key);
         final String configured = this.getExactConfigured(normalizedKey);
         if (configured != null) {
             return configured;
         }
-        final String defaultValue = DEFAULT_VALUES.get(normalizedKey);
+        final String defaultValue = ConfigSchema.defaultValue(normalizedKey);
         return defaultValue != null ? defaultValue : "";
     }
 
     private String getOwnConfigured(final String normalizedKey) {
         final String configured = this.config.get(normalizedKey);
-        return isBlank(configured) ? null : configured;
+        return ConfigSchema.isBlank(configured) ? null : configured;
     }
 
     private String getConfigured(final String normalizedKey) {
@@ -591,7 +307,7 @@ public class Config {
         }
         if (aliases != null) {
             for (final String alias : aliases) {
-                final String aliasConfigured = this.getOwnConfigured(normalizeKey(alias));
+                final String aliasConfigured = this.getOwnConfigured(ConfigSchema.normalizeKey(alias));
                 if (aliasConfigured != null) {
                     return aliasConfigured;
                 }
@@ -601,34 +317,34 @@ public class Config {
     }
 
     private String get(final String key) {
-        final String normalizedKey = normalizeKey(key);
+        final String normalizedKey = ConfigSchema.normalizeKey(key);
         final String configured = this.getConfigured(normalizedKey);
-        return configured != null ? configured : DEFAULT_VALUES.get(normalizedKey);
+        return configured != null ? configured : ConfigSchema.defaultValue(normalizedKey);
     }
 
     private boolean getBoolean(final String key) {
-        return parseBoolean(this.get(key), false);
+        return ConfigSchema.parseBoolean(this.get(key), false);
     }
 
     private boolean getBoolean(final String key, final boolean dfl) {
-        return parseBoolean(this.get(key), dfl);
+        return ConfigSchema.parseBoolean(this.get(key), dfl);
     }
 
     private boolean getBooleanAny(final boolean dfl, final String primaryKey, final String... aliases) {
-        final String primary = normalizeKey(primaryKey);
+        final String primary = ConfigSchema.normalizeKey(primaryKey);
         final String configured = this.getAnyConfigured(primary, aliases);
         if (configured != null) {
-            return parseBoolean(configured, dfl);
+            return ConfigSchema.parseBoolean(configured, dfl);
         }
-        final String primaryDefault = DEFAULT_VALUES.get(primary);
-        if (!isBlank(primaryDefault)) {
-            return parseBoolean(primaryDefault, dfl);
+        final String primaryDefault = ConfigSchema.defaultValue(primary);
+        if (!ConfigSchema.isBlank(primaryDefault)) {
+            return ConfigSchema.parseBoolean(primaryDefault, dfl);
         }
         if (aliases != null) {
             for (final String alias : aliases) {
-                final String aliasDefault = DEFAULT_VALUES.get(normalizeKey(alias));
-                if (!isBlank(aliasDefault)) {
-                    return parseBoolean(aliasDefault, dfl);
+                final String aliasDefault = ConfigSchema.defaultValue(ConfigSchema.normalizeKey(alias));
+                if (!ConfigSchema.isBlank(aliasDefault)) {
+                    return ConfigSchema.parseBoolean(aliasDefault, dfl);
                 }
             }
         }
@@ -665,26 +381,26 @@ public class Config {
 
     private String getString(final String key, final String dfl) {
         final String configured = this.get(key);
-        if (isBlank(configured)) {
+        if (ConfigSchema.isBlank(configured)) {
             return dfl;
         }
         return configured.strip();
     }
 
     private String getStringAny(final String dfl, final String primaryKey, final String... aliases) {
-        final String primary = normalizeKey(primaryKey);
+        final String primary = ConfigSchema.normalizeKey(primaryKey);
         final String configured = this.getAnyConfigured(primary, aliases);
         if (configured != null) {
             return configured.strip();
         }
-        final String primaryDefault = DEFAULT_VALUES.get(primary);
-        if (!isBlank(primaryDefault)) {
+        final String primaryDefault = ConfigSchema.defaultValue(primary);
+        if (!ConfigSchema.isBlank(primaryDefault)) {
             return primaryDefault.strip();
         }
         if (aliases != null) {
             for (final String alias : aliases) {
-                final String aliasDefault = DEFAULT_VALUES.get(normalizeKey(alias));
-                if (!isBlank(aliasDefault)) {
+                final String aliasDefault = ConfigSchema.defaultValue(ConfigSchema.normalizeKey(alias));
+                if (!ConfigSchema.isBlank(aliasDefault)) {
                     return aliasDefault.strip();
                 }
             }
@@ -697,7 +413,7 @@ public class Config {
     }
 
     public boolean hasOption(String key) {
-        return this.config.containsKey(normalizeKey(key));
+        return this.config.containsKey(ConfigSchema.normalizeKey(key));
     }
 
     public void loadDefaults() {
@@ -716,181 +432,7 @@ public class Config {
         this.readValues();
     }
 
-    private static Map<String, byte[]> loadFiles(String fileName) throws IOException {
-        final ServerProtect plugin = ServerProtect.getInstance();
-        return loadFiles(plugin.getDataFolder(), fileName);
-    }
-
-    static Map<String, byte[]> loadFiles(final File configFolder, final String fileName) throws IOException {
-        if (!configFolder.exists()) {
-            configFolder.mkdirs();
-        }
-
-        final Map<String, byte[]> map = new LinkedHashMap<>();
-        final File globalFile = new File(configFolder, fileName);
-
-        if (globalFile.exists()) {
-            // we always add options to the global config
-            final byte[] data = Files.readAllBytes(globalFile.toPath());
-            map.put("config", data);
-
-            // can't modify GLOBAL, we're likely off-main here
-            final Config temp = new Config();
-            temp.load(new ByteArrayInputStream(data));
-            temp.addMissingOptions(globalFile);
-        }
-        else {
-            final Config temp = new Config();
-            temp.loadDefaults();
-            temp.addMissingOptions(globalFile);
-            map.put("config", Files.readAllBytes(globalFile.toPath()));
-        }
-
-        final File[] worldConfigFiles = configFolder.listFiles(
-                (File file) -> file.isFile() && !file.getName().startsWith(".") && file.getName().toLowerCase(Locale.ROOT).endsWith(".toml"));
-        if (worldConfigFiles != null) {
-            Arrays.sort(worldConfigFiles, Comparator.comparing(File::getName));
-            for (final File worldConfigFile : worldConfigFiles) {
-                final String name = worldConfigFile.getName();
-                if (name.equalsIgnoreCase(fileName) || name.equalsIgnoreCase(ConfigFile.CONFIG) || name.equalsIgnoreCase(ConfigFile.LANGUAGE)) {
-                    continue;
-                }
-
-                final String rawWorldName = name.substring(0, name.length() - ".toml".length());
-                final String worldKey = normalizeWorldKey(rawWorldName);
-                if (worldKey.isEmpty() || worldKey.equals("config") || worldKey.equals("language")) {
-                    continue;
-                }
-
-                map.put(rawWorldName, Files.readAllBytes(worldConfigFile.toPath()));
-            }
-        }
-
-        return map;
-    }
-
-    static void loadFromDirectory(final File configFolder) throws IOException {
-        applyParsedConfig(loadFiles(configFolder, ConfigFile.CONFIG));
-    }
-
-    // this should only be called on the main thread
-    private static void parseConfig(final Map<String, byte[]> data) {
-        if (!Bukkit.isPrimaryThread()) {
-            // we call reloads asynchronously
-            // for now this solution is good enough to ensure we only modify on the main thread
-            final CompletableFuture<Void> complete = new CompletableFuture<>();
-            final CompletableFuture<Void> shutdown = Consumer.databaseReloadShutdownSignal();
-
-            Scheduler.runTask(ServerProtect.getInstance(), () -> {
-                if (shutdown.isDone()) {
-                    return;
-                }
-                try {
-                    applyParsedConfig(data);
-                }
-                catch (final Throwable thr) {
-                    if (thr instanceof ThreadDeath) {
-                        throw (ThreadDeath) thr;
-                    }
-                    complete.completeExceptionally(thr);
-                    return;
-                }
-                complete.complete(null);
-            });
-
-            CompletableFuture.anyOf(complete, shutdown).join();
-            if (!complete.isDone()) {
-                complete.cancel(false);
-                throw new CancellationException("Configuration reload cancelled for shutdown");
-            }
-            complete.join();
-            return;
-        }
-
-        applyParsedConfig(data);
-    }
-
-    static void applyParsedConfig(final Map<String, byte[]> data) {
-        final Config newGlobal = new Config();
-        // we need to load global first since it is used for config defaults
-        final byte[] defaultData = data.get("config");
-        if (defaultData != null) {
-            try {
-                newGlobal.load(new ByteArrayInputStream(defaultData));
-            }
-            catch (final IOException ex) {
-                throw new RuntimeException(ex); // shouldn't happen
-            }
-        }
-        else {
-            newGlobal.loadDefaults();
-        }
-
-        final Map<String, Config> exactWorldConfigs = new HashMap<>();
-        final Map<String, Config> worldConfigs = new HashMap<>();
-        final List<Map.Entry<String, byte[]>> sortedEntries = new ArrayList<>(data.entrySet());
-        sortedEntries.sort(Map.Entry.comparingByKey());
-        for (final Map.Entry<String, byte[]> entry : sortedEntries) {
-            final String rawWorldName = entry.getKey();
-            final String worldName = normalizeWorldKey(rawWorldName);
-            if (worldName.isEmpty() || worldName.equals("config")) {
-                continue;
-            }
-
-            final byte[] fileData = entry.getValue();
-            final Config config = new Config();
-            config.setDefaults(newGlobal);
-
-            try {
-                config.load(new ByteArrayInputStream(fileData));
-            }
-            catch (final IOException ex) {
-                throw new RuntimeException(ex); // shouldn't happen
-            }
-
-            exactWorldConfigs.put(rawWorldName, config);
-            worldConfigs.putIfAbsent(worldName, config);
-        }
-
-        global = newGlobal;
-        // Replace entries instead of clearing first, so a configured world never reads the global config mid reload
-        EXACT_CONFIG_BY_WORLD_NAME.putAll(exactWorldConfigs);
-        EXACT_CONFIG_BY_WORLD_NAME.keySet().retainAll(exactWorldConfigs.keySet());
-        CONFIG_BY_WORLD_NAME.putAll(worldConfigs);
-        CONFIG_BY_WORLD_NAME.keySet().retainAll(worldConfigs.keySet());
-    }
-
     public void addMissingOptions(final File file) throws IOException {
-        final boolean writeHeader = !file.exists() || file.length() == 0;
-        StringBuilder additions = new StringBuilder();
-        if (writeHeader) {
-            additions.append(DEFAULT_FILE_HEADER).append(LINE_SEPARATOR);
-        }
-
-        for (Map.Entry<String, String> entry : DEFAULT_VALUES.entrySet()) {
-            String key = entry.getKey();
-            if (this.config.get(key) != null) {
-                continue;
-            }
-
-            String defaultValue = entry.getValue();
-            if (key.equals("database-type") && !writeHeader) {
-                defaultValue = this.getBoolean("use-mysql") ? "mysql" : "sqlite";
-            }
-
-            String[] header = HEADERS.get(key);
-            if (header != null) {
-                additions.append(LINE_SEPARATOR);
-                for (String headerLine : header) {
-                    additions.append(headerLine).append(LINE_SEPARATOR);
-                }
-            }
-
-            additions.append(key).append(" = ").append(ConfigFile.toTomlValue(defaultValue)).append(LINE_SEPARATOR);
-        }
-
-        if (additions.length() > 0) {
-            Files.writeString(file.toPath(), additions, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        }
+        ConfigOptionsWriter.addMissingOptions(this, file);
     }
 }
