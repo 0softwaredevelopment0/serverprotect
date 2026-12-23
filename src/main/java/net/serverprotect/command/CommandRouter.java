@@ -28,11 +28,11 @@ public final class CommandRouter {
 
     public static CommandRouter createDefault() {
         CommandRouter router = new CommandRouter();
-        router.register(new SimpleSubcommand("help", Collections.emptySet(), "serverprotect.help",
+        router.register(new SimpleSubcommand("help", "serverprotect.help",
                 (sender, command, label, fullArgs) -> HelpCommand.runCommand(sender, sender.hasPermission("serverprotect.help"), label, fullArgs)));
-        router.register(new SimpleSubcommand("rollback", Set.of("rb", "ro"), "serverprotect.rollback",
+        router.register(new SimpleSubcommand("rollback", "serverprotect.rollback",
                 (sender, command, label, fullArgs) -> RollbackRestoreCommand.runCommand(sender, command, sender.hasPermission("serverprotect.rollback"), fullArgs, null, 0, 0)));
-        router.register(new SimpleSubcommand("restore", Set.of("rs", "re"), "serverprotect.restore",
+        router.register(new SimpleSubcommand("restore", "serverprotect.restore",
                 (sender, command, label, fullArgs) -> RollbackRestoreCommand.runCommand(sender, command, sender.hasPermission("serverprotect.restore"), fullArgs, null, 0, 0)));
         router.register(new RollbackOrRestoreSubcommand("apply",
                 (sender, command, label, fullArgs) -> ApplyCommand.runCommand(sender, command, sender.hasPermission("serverprotect.rollback") || sender.hasPermission("serverprotect.restore"), fullArgs)));
@@ -40,27 +40,27 @@ public final class CommandRouter {
                 (sender, command, label, fullArgs) -> CancelCommand.runCommand(sender, command, sender.hasPermission("serverprotect.rollback") || sender.hasPermission("serverprotect.restore"), fullArgs)));
         router.register(new RollbackOrRestoreSubcommand("undo",
                 (sender, command, label, fullArgs) -> UndoCommand.runCommand(sender, command, sender.hasPermission("serverprotect.rollback") || sender.hasPermission("serverprotect.restore"), fullArgs)));
-        router.register(new SimpleSubcommand("purge", Collections.emptySet(), "serverprotect.purge",
+        router.register(new SimpleSubcommand("purge", "serverprotect.purge",
                 (sender, command, label, fullArgs) -> PurgeCommand.runCommand(sender, label, sender.hasPermission("serverprotect.purge"), fullArgs)));
-        router.register(new SimpleSubcommand("inspect", Set.of("i", "inspector"), "serverprotect.inspect",
+        router.register(new SimpleSubcommand("inspect", "serverprotect.inspect",
                 (sender, command, label, fullArgs) -> InspectCommand.runCommand(sender, command, label, sender.hasPermission("serverprotect.inspect"), fullArgs)));
-        router.register(new SimpleSubcommand("lookup", Set.of("l"), "serverprotect.lookup",
+        router.register(new SimpleSubcommand("lookup", "serverprotect.lookup",
                 (sender, command, label, fullArgs) -> LookupCommand.runCommand(sender, command, label, sender.hasPermission("serverprotect.lookup"), fullArgs)));
         router.register(new PageSubcommand());
         router.register(new NearSubcommand());
-        router.register(new SimpleSubcommand("teleport", Set.of("tp"), "serverprotect.teleport",
+        router.register(new SimpleSubcommand("teleport", "serverprotect.teleport",
                 (sender, command, label, fullArgs) -> TeleportCommand.runCommand(sender, label, sender.hasPermission("serverprotect.teleport"), fullArgs)));
-        router.register(new SimpleSubcommand("status", Set.of("stats", "version"), "serverprotect.status",
+        router.register(new SimpleSubcommand("status", "serverprotect.status",
                 (sender, command, label, fullArgs) -> StatusCommand.runCommand(sender, sender.hasPermission("serverprotect.status"), fullArgs)));
-        router.register(new SimpleSubcommand("reload", Collections.emptySet(), "serverprotect.reload",
+        router.register(new SimpleSubcommand("reload", "serverprotect.reload",
                 (sender, command, label, fullArgs) -> ReloadCommand.runCommand(sender, sender.hasPermission("serverprotect.reload"), fullArgs)));
-        router.register(new SimpleSubcommand("consumer", Collections.emptySet(), "serverprotect.consumer",
+        router.register(new SimpleSubcommand("consumer", "serverprotect.consumer",
                 (sender, command, label, fullArgs) -> ConsumerCommand.runCommand(sender, label, sender.hasPermission("serverprotect.consumer"), fullArgs)));
-        router.register(new SimpleSubcommand("network-debug", Collections.emptySet(), "serverprotect.networking",
+        router.register(new SimpleSubcommand("network-debug", "serverprotect.networking",
                 (sender, command, label, fullArgs) -> NetworkDebugCommand.runCommand(sender, sender.hasPermission("serverprotect.networking"), fullArgs)));
-        router.register(new SimpleSubcommand("give", Collections.emptySet(), "serverprotect.give",
+        router.register(new SimpleSubcommand("give", "serverprotect.give",
                 (sender, command, label, fullArgs) -> GiveCommand.runCommand(sender, command, label, sender.hasPermission("serverprotect.give"), fullArgs)));
-        router.register(new SimpleSubcommand("migrate-db", Collections.emptySet(), "serverprotect.migrate",
+        router.register(new SimpleSubcommand("migrate-db", "serverprotect.migrate",
                 (sender, command, label, fullArgs) -> {
                     if (!sender.hasPermission("serverprotect.migrate")) {
                         Chat.sendMessage(sender, Color.DARK_AQUA + "ServerProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
@@ -75,9 +75,6 @@ public final class CommandRouter {
     public void register(Subcommand command) {
         Objects.requireNonNull(command, "command");
         addKey(command.name(), command);
-        for (String alias : command.aliases()) {
-            addKey(alias, command);
-        }
     }
 
     public Set<String> registeredKeys() {
@@ -165,7 +162,7 @@ public final class CommandRouter {
     private void addKey(String key, Subcommand command) {
         String normalized = key == null ? "" : key.trim();
         if (normalized.isEmpty()) {
-            throw new IllegalArgumentException("Command name/alias cannot be blank");
+            throw new IllegalArgumentException("Command name cannot be blank");
         }
         byName.put(normalized.toLowerCase(Locale.ROOT), command);
     }
@@ -187,13 +184,11 @@ public final class CommandRouter {
 
     private static final class SimpleSubcommand implements Subcommand {
         private final String name;
-        private final Set<String> aliases;
         private final String permission;
         private final Executor executor;
 
-        private SimpleSubcommand(String name, Set<String> aliases, String permission, Executor executor) {
+        private SimpleSubcommand(String name, String permission, Executor executor) {
             this.name = name;
-            this.aliases = aliases;
             this.permission = permission;
             this.executor = executor;
         }
@@ -201,11 +196,6 @@ public final class CommandRouter {
         @Override
         public String name() {
             return name;
-        }
-
-        @Override
-        public Set<String> aliases() {
-            return aliases;
         }
 
         @Override
@@ -248,11 +238,6 @@ public final class CommandRouter {
         @Override
         public String name() {
             return "page";
-        }
-
-        @Override
-        public Set<String> aliases() {
-            return Set.of("pg");
         }
 
         @Override

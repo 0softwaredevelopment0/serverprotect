@@ -26,20 +26,13 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.serverprotect.config.Config;
 
 class ServerProtectCommandTreeTest {
-
-    @AfterEach
-    void resetConfig() {
-        Config.getGlobal().COMMAND_ALIASES_IN_COMPLETION = false;
-    }
 
     private static LiteralCommandNode<CommandSourceStack> build(String label) {
         return new ServerProtectCommandTree(label, "serverprotect.co").build();
@@ -59,12 +52,12 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
-    void registersAliasesAsLiterals() {
+    void doesNotRegisterAliasLiterals() {
         LiteralCommandNode<CommandSourceStack> root = build("co");
 
-        assertNotNull(root.getChild("l"));
-        assertNotNull(root.getChild("rb"));
-        assertNotNull(root.getChild("pg"));
+        assertNull(root.getChild("l"));
+        assertNull(root.getChild("rb"));
+        assertNull(root.getChild("pg"));
     }
 
     @Test
@@ -76,7 +69,7 @@ class ServerProtectCommandTreeTest {
                 assertNotNull(child.getChild("options"), child.getName() + " should accept option tokens");
             }
             else {
-                assertEquals("legacy", child.getName(), "only the alias fallback should be an argument");
+                assertEquals("legacy", child.getName(), "only the fallback should be an argument");
             }
         }
     }
@@ -112,10 +105,10 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
-    void buildsAliasSuggestionArgumentArrays() {
+    void buildsTokenArgumentArrays() {
         assertArrayEquals(new String[] { "" }, ServerProtectCommandTree.tokenArguments(""));
-        assertArrayEquals(new String[] { "l", "" }, ServerProtectCommandTree.tokenArguments("l "));
-        assertArrayEquals(new String[] { "l", "-u", "No" }, ServerProtectCommandTree.tokenArguments("l -u No"));
+        assertArrayEquals(new String[] { "lookup", "" }, ServerProtectCommandTree.tokenArguments("lookup "));
+        assertArrayEquals(new String[] { "lookup", "-u", "No" }, ServerProtectCommandTree.tokenArguments("lookup -u No"));
     }
 
     @Test
@@ -178,34 +171,14 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
-    void suggestsLookupParametersAfterTheAlias() {
-        withMockServer(() -> {
-            List<String> texts = texts(complete("co l "));
-            assertTrue(texts.contains("-u"), "expected dash parameter suggestions for the alias, got " + texts);
-            assertTrue(texts.contains("-t"));
-        });
-    }
-
-    @Test
     void suggestsOnlyLiteralsRightAfterTheLabel() {
         withMockServer(() -> {
             List<String> texts = texts(complete("co "));
             assertTrue(texts.contains("lookup"));
             assertTrue(texts.contains("rollback"));
             assertFalse(texts.contains("-u"), "option parameters must not be suggested at the first level");
-            assertFalse(texts.contains("l"), "aliases stay out of the completion list by default");
+            assertFalse(texts.contains("l"));
             assertFalse(texts.contains("rb"));
-        });
-    }
-
-    @Test
-    void showsAliasesWhenTheConfigToggleIsEnabled() {
-        Config.getGlobal().COMMAND_ALIASES_IN_COMPLETION = true;
-        withMockServer(() -> {
-            List<String> texts = texts(complete("co "));
-            assertTrue(texts.contains("l"), "alias l should be shown, got " + texts);
-            assertTrue(texts.contains("rb"));
-            assertTrue(texts.contains("pg"));
         });
     }
 
