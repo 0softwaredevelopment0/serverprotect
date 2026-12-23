@@ -43,6 +43,7 @@ public class Config {
     public String MYSQL_PASSWORD;
     public String LANGUAGE;
     public String DISCORD_LINK;
+    public String TAB_COMPLETION_ALL_USERS = ConfigSchema.DEFAULT_TAB_COMPLETION_ALL_USERS;
     public String AUTO_PURGE;
     public String AUTO_PURGE_TIME;
     public boolean ENABLE_SSL;
@@ -166,6 +167,7 @@ public class Config {
         this.DEFAULT_RADIUS = this.getInt("default-radius");
         this.MAX_RADIUS = this.getInt("max-radius");
         this.LOOKUP_ROWS = clampLookupRows(this.getInt("lookup-rows", DEFAULT_LOOKUP_ROWS));
+        this.TAB_COMPLETION_ALL_USERS = this.getString("tab-completion-all-users", ConfigSchema.DEFAULT_TAB_COMPLETION_ALL_USERS);
         this.ROLLBACK_ITEMS = this.getBoolean("rollback-items");
         this.ROLLBACK_ENTITIES = this.getBoolean("rollback-entities");
         this.SKIP_GENERIC_DATA = this.getBoolean("skip-generic-data");

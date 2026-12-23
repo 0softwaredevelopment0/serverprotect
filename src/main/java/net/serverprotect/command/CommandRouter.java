@@ -103,7 +103,7 @@ public final class CommandRouter {
             return executeDefault(sender, command, safeLabel);
         }
 
-        String[] safeArgs = CommandArguments.normalizeDashFlags(sanitizeArgs(fullArgs));
+        String[] safeArgs = CommandArguments.stripTabCompletionSentence(CommandArguments.normalizeDashFlags(sanitizeArgs(fullArgs)));
         String rawKey = safeArgs[0];
         String key = rawKey.toLowerCase(Locale.ROOT);
         Subcommand subcommand = byName.get(key);

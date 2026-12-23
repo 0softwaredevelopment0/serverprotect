@@ -9,6 +9,8 @@ import java.util.Set;
 import net.serverprotect.command.parser.ActionParser;
 import net.serverprotect.command.parser.MessageFilterParser;
 import net.serverprotect.command.parser.RollbackStateParser;
+import net.serverprotect.config.Config;
+import net.serverprotect.config.core.ConfigSchema;
 
 public final class CommandArguments {
     private static final Set<String> USER_KEYS = Set.of("u:", "user:", "users:", "p:");
@@ -108,6 +110,47 @@ public final class CommandArguments {
             case "-n", "--row", "--rows", "--limit" -> "rows:";
             default -> null;
         };
+    }
+
+    /**
+     * Removes the configured tab-completion sentence from the arguments. The sentence may be split across
+     * whitespace-separated tokens and may be attached to the end of a comma-separated value, so matching is done on
+     * the joined option text and the remaining text is tokenized again.
+     */
+    public static String[] stripTabCompletionSentence(String[] args) {
+        if (args == null || args.length <= 1) {
+            return args;
+        }
+        String sentence = Config.getGlobal().TAB_COMPLETION_ALL_USERS;
+        if (sentence == null || sentence.isBlank()) {
+            sentence = ConfigSchema.DEFAULT_TAB_COMPLETION_ALL_USERS;
+        }
+        String joined = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
+        String lowerJoined = joined.toLowerCase(Locale.ROOT);
+        String lowerSentence = sentence.trim().toLowerCase(Locale.ROOT);
+        int first = lowerJoined.indexOf(lowerSentence);
+        if (first < 0) {
+            return args;
+        }
+        StringBuilder cleaned = new StringBuilder(joined.length());
+        int cursor = 0;
+        int match;
+        while ((match = lowerJoined.indexOf(lowerSentence, cursor)) >= 0) {
+            cleaned.append(joined, cursor, match);
+            cursor = match + lowerSentence.length();
+        }
+        cleaned.append(joined, cursor, joined.length());
+        List<String> tokens = new ArrayList<>(args.length);
+        tokens.add(args[0]);
+        String trimmed = cleaned.toString().trim();
+        if (!trimmed.isEmpty()) {
+            for (String token : trimmed.split("\\s+")) {
+                if (!token.isEmpty()) {
+                    tokens.add(token);
+                }
+            }
+        }
+        return tokens.toArray(new String[0]);
     }
 
     public static List<String> mergeSeparatedValues(List<String> args) {

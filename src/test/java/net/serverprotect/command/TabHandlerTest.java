@@ -77,13 +77,13 @@ class TabHandlerTest {
             bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player, online));
 
             List<String> afterComma = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001," });
-            assertEquals(List.of("rizer001,Tester", "rizer001,Rizer001"), afterComma);
+            assertEquals(List.of("rizer001,Tester"), afterComma);
 
             List<String> secondComma = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001,tester," });
-            assertEquals(List.of("rizer001,tester,Tester", "rizer001,tester,Rizer001"), secondComma);
+            assertEquals(List.of("rizer001,tester,Every online players are affected"), secondComma);
 
-            List<String> filtered = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001,tester,ri" });
-            assertEquals(List.of("rizer001,tester,Rizer001"), filtered);
+            List<String> filtered = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001,te" });
+            assertEquals(List.of("rizer001,Tester"), filtered);
         }
     }
 }

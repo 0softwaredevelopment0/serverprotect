@@ -73,6 +73,14 @@ Secondary configuration files override the value specified in config.toml. If yo
 * If you'd like to disable all logging for the End, copy the `config.toml` file to `world_the_end.toml` (matching the folder name for the world). Then, simply disable all logging options within the new file.
 * If you just want to disable entity death logging in the Nether, but keep all other logging options the same, simply create a file named `world_nether.toml` containing the text "rollback-entities = false".
 
+## Tab Completion
+
+When a comma-separated user list (`-u`) is completed, online players that were already typed earlier in the list are excluded. If every online player is already listed, tab completion suggests the text configured by `tab-completion-all-users` (default `"Every online players are affected"`). That sentence is ignored if it is passed to the command.
+
+```toml
+tab-completion-all-users = "Every online players are affected"
+```
+
 ## Disabling Logging
 
 To disable logging for specific users, blocks or commands, simply do the following:
