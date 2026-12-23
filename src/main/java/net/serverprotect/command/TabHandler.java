@@ -406,10 +406,25 @@ public class TabHandler implements CommandSuggestions {
     }
 
     private List<String> handleUserParamCompletions(String currentArg) {
-        int separator = currentArg.indexOf(':');
-        String prefix = separator < 0 ? "" : currentArg.substring(0, separator + 1);
-        List<String> completions = Bukkit.getOnlinePlayers().stream().map(player -> prefix + player.getName()).collect(Collectors.toList());
-        return StringUtil.copyPartialMatches(currentArg, completions, new ArrayList<>(completions.size()));
+        int lastComma = currentArg.lastIndexOf(',');
+        String prefix;
+        String filter;
+        if (lastComma >= 0) {
+            // Comma-separated user lists keep suggesting online players after every comma.
+            prefix = currentArg.substring(0, lastComma + 1);
+            filter = currentArg.substring(lastComma + 1);
+        }
+        else {
+            int separator = currentArg.indexOf(':');
+            prefix = separator < 0 ? "" : currentArg.substring(0, separator + 1);
+            filter = separator < 0 ? currentArg : currentArg.substring(separator + 1);
+        }
+        List<String> completions = Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
+        List<String> matches = StringUtil.copyPartialMatches(filter, completions, new ArrayList<>(completions.size()));
+        for (int index = 0; index < matches.size(); index++) {
+            matches.set(index, prefix + matches.get(index));
+        }
+        return matches;
     }
 
     private List<String> handleTimeParamCompletions(String currentArg, String lastArg) {

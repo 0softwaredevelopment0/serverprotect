@@ -4,11 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.mockito.MockedStatic;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -64,5 +67,23 @@ class TabHandlerTest {
         assertTrue(!completions.contains("-t"), "already used flag must not be suggested again");
 
         assertTrue(completions.contains("-c"), "expected coordinate flag, got " + completions);
+    }
+
+    @Test
+    void suggestsAllOnlinePlayersAgainAfterEachCommaInUserList() {
+        Player online = mock(Player.class);
+        when(online.getName()).thenReturn("Rizer001");
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player, online));
+
+            List<String> afterComma = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001," });
+            assertEquals(List.of("rizer001,Tester", "rizer001,Rizer001"), afterComma);
+
+            List<String> secondComma = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001,tester," });
+            assertEquals(List.of("rizer001,tester,Tester", "rizer001,tester,Rizer001"), secondComma);
+
+            List<String> filtered = tabHandler.suggest(player, new String[] { "lookup", "-u", "rizer001,tester,ri" });
+            assertEquals(List.of("rizer001,tester,Rizer001"), filtered);
+        }
     }
 }
