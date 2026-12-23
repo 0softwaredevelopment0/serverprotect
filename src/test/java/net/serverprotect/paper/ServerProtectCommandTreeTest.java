@@ -130,6 +130,27 @@ class ServerProtectCommandTreeTest {
     }
 
     @Test
+    void exposesDashFlagsAsLiteralChildren() {
+        LiteralCommandNode<CommandSourceStack> root = build("co");
+        CommandNode<CommandSourceStack> lookup = root.getChild("lookup");
+        CommandNode<CommandSourceStack> rollback = root.getChild("rollback");
+        CommandNode<CommandSourceStack> purge = root.getChild("purge");
+
+        for (String flag : List.of("-u", "-t", "-r", "-c", "-a", "-i", "-e", "-f", "-p")) {
+            CommandNode<CommandSourceStack> child = lookup.getChild(flag);
+            assertNotNull(child, "missing literal flag " + flag + " on lookup");
+            assertTrue(child instanceof LiteralCommandNode, flag + " should be a literal");
+        }
+        for (String flag : List.of("-u", "-t", "-r", "-c", "-a", "-i", "-e")) {
+            assertNotNull(rollback.getChild(flag), "missing literal flag " + flag + " on rollback");
+        }
+        for (String flag : List.of("-t", "-r", "-i", "-e", "-a")) {
+            assertNotNull(purge.getChild(flag), "missing literal flag " + flag + " on purge");
+        }
+        assertNull(purge.getChild("-u"), "purge does not accept a user flag");
+    }
+
+    @Test
     void suggestsLookupParametersAfterTheLiteral() {
         withMockServer(() -> {
             List<String> texts = texts(complete("co lookup "));
@@ -139,7 +160,23 @@ class ServerProtectCommandTreeTest {
             assertTrue(texts.contains("-a"));
             assertTrue(texts.contains("-i"));
             assertTrue(texts.contains("-e"));
+            assertEquals(1, Collections.frequency(texts, "-t"), "flag suggestions must not duplicate, got " + texts);
             assertFalse(texts.contains("lookup"), "the literal itself must not be suggested again");
+        });
+    }
+
+    @Test
+    void suggestsFlagsAfterTheRollbackLiteralWithOneSpace() {
+        withMockServer(() -> {
+            List<String> texts = texts(complete("co rollback "));
+            assertTrue(texts.contains("-u"), "expected dash parameter suggestions, got " + texts);
+            assertTrue(texts.contains("-t"));
+            assertTrue(texts.contains("-r"));
+            assertTrue(texts.contains("-c"));
+            assertTrue(texts.contains("-a"));
+            assertTrue(texts.contains("-i"));
+            assertTrue(texts.contains("-e"));
+            assertEquals(1, Collections.frequency(texts, "-u"), "flag suggestions must not duplicate, got " + texts);
         });
     }
 

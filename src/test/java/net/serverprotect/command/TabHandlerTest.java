@@ -62,5 +62,7 @@ class TabHandlerTest {
         assertTrue(completions.contains("-r"), "expected remaining dash flags, got " + completions);
         assertTrue(completions.contains("-u"), "expected remaining dash flags, got " + completions);
         assertTrue(!completions.contains("-t"), "already used flag must not be suggested again");
+
+        assertTrue(completions.contains("-c"), "expected coordinate flag, got " + completions);
     }
 }

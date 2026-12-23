@@ -29,7 +29,7 @@ public class TabHandler implements CommandSuggestions {
 
     private static final String[] HELP = { "inspect", "i", "rollback", "restore", "lookup", "near", "page", "purge", "teleport", "tp", "status", "stats", "version",
             "params", "users", "time", "radius", "-c", "action", "include", "-i", "exclude", "filter" };
-    private static final String[] PARAMS = new String[] { "-u", "-t", "-r", "-a", "-i", "-e", "-f", "#container" };
+    private static final String[] PARAMS = new String[] { "-u", "-t", "-r", "-c", "-a", "-i", "-e", "-f", "#container" };
     private static final String[] ACTIONS = new String[] { "block", "+block", "-block", "click", "kill", "spawn", "+container", "-container", "container", "chat", "command", "+inventory", "-inventory", "inventory", "item", "+item", "-item", "sign", "session", "+session", "-session", "username" };
     private static final String[] NUMBERS = new String[] { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
     private static final String[] TIMES = new String[] { "w", "d", "h", "m", "s" };
@@ -267,6 +267,7 @@ public class TabHandler implements CommandSuggestions {
         boolean hasExclude;
         boolean hasFilter;
         boolean hasRadius;
+        boolean hasCoordinate;
         boolean hasTime;
         boolean hasContainer;
         boolean hasCount;
@@ -336,6 +337,13 @@ public class TabHandler implements CommandSuggestions {
             else if (arg.startsWith("r:") || arg.startsWith("radius:")) {
                 state.hasRadius = true;
             }
+            else if (arg.startsWith("c:") || arg.startsWith("coord:") || arg.startsWith("coords:")
+                    || arg.startsWith("cord:") || arg.startsWith("cords:")
+                    || arg.startsWith("coordinate:") || arg.startsWith("coordinates:")
+                    || arg.startsWith("cordinate:") || arg.startsWith("cordinates:")
+                    || arg.startsWith("location:") || arg.startsWith("position:")) {
+                state.hasCoordinate = true;
+            }
         }
 
         if (!state.hasContainer) {
@@ -367,6 +375,9 @@ public class TabHandler implements CommandSuggestions {
                 break;
             case "t:":
                 state.hasTime = true;
+                break;
+            case "c:":
+                state.hasCoordinate = true;
                 break;
             case "page:":
                 state.hasPage = true;
@@ -630,6 +641,9 @@ public class TabHandler implements CommandSuggestions {
         ArrayList<String> params = new ArrayList<>();
         for (String param : PARAMS) {
             if (param.equals("-u") && !state.hasUser) {
+                params.add(param);
+            }
+            else if (param.equals("-c") && !state.hasCoordinate) {
                 params.add(param);
             }
             else if (param.equals("-a") && !state.hasAction) {

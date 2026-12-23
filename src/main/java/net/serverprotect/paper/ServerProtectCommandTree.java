@@ -5,7 +5,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.logging.Level;
@@ -135,6 +137,13 @@ public final class ServerProtectCommandTree {
             builder.then(buildFlag(canonical, flag));
         }
 
+        // The dash flags are real literal children so the client renders them locally right after the subcommand
+        // (a single trailing space), without depending on a server round-trip through the greedy options argument.
+        // The greedy options argument stays as the fallback for the legacy key:value syntax and long aliases.
+        for (String flag : literalFlagsFor(canonical)) {
+            builder.then(buildLiteralFlag(canonical, flag));
+        }
+
         builder.then(Commands.argument(OPTIONS_ARGUMENT, StringArgumentType.greedyString())
                 .suggests((context, builder1) -> suggestOptions(context.getSource(), canonical, subcommand.flags(), builder1))
                 .executes(context -> dispatch(context.getSource(), arguments(canonical, context.getArgument(OPTIONS_ARGUMENT, String.class)))));
@@ -150,6 +159,29 @@ public final class ServerProtectCommandTree {
             aliasNode.addChild(child);
         }
         return aliasNode;
+    }
+
+    /**
+     * Returns the canonical dash flags a subcommand accepts. They are literal child nodes so the client can suggest
+     * them after one space following the subcommand, independently of server suggestion providers.
+     */
+    static List<String> literalFlagsFor(String canonical) {
+        return switch (canonical) {
+            case "lookup" -> List.of("-u", "-t", "-r", "-c", "-a", "-i", "-e", "-f", "-p");
+            case "page" -> List.of("-p");
+            case "near" -> List.of("-u", "-t", "-r", "-c", "-a", "-i", "-e");
+            case "rollback", "restore" -> List.of("-u", "-t", "-r", "-c", "-a", "-i", "-e");
+            case "purge" -> List.of("-t", "-r", "-i", "-e", "-a");
+            default -> List.of();
+        };
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> buildLiteralFlag(String canonical, String flag) {
+        return Commands.literal(flag)
+                .then(Commands.argument(OPTIONS_ARGUMENT, StringArgumentType.greedyString())
+                        .suggests((context, builder) -> suggestAfterFlag(context.getSource(), canonical, flag, builder))
+                        .executes(context -> dispatch(context.getSource(),
+                                arguments(canonical, flag, context.getArgument(OPTIONS_ARGUMENT, String.class)))));
     }
 
     private RequiredArgumentBuilder<CommandSourceStack, String> buildFlag(String canonical, Flag flag) {
@@ -204,7 +236,7 @@ public final class ServerProtectCommandTree {
                 }
             }
         }
-        return suggest(source, builder, suggestionArguments(name, builder.getRemaining()));
+        return suggest(source, builder, suggestionArguments(name, builder.getRemaining()), new HashSet<>(literalFlagsFor(name)));
     }
 
     private CompletableFuture<Suggestions> suggestAfterFlag(CommandSourceStack source, String name, String flag, SuggestionsBuilder builder) {
@@ -224,6 +256,10 @@ public final class ServerProtectCommandTree {
     }
 
     private CompletableFuture<Suggestions> suggest(CommandSourceStack source, SuggestionsBuilder builder, String[] args) {
+        return suggest(source, builder, args, Set.of());
+    }
+
+    private CompletableFuture<Suggestions> suggest(CommandSourceStack source, SuggestionsBuilder builder, String[] args, Set<String> excludedTexts) {
         CommandSender sender = source.getSender();
         Plugin plugin = getPlugin();
         if (plugin == null) {
@@ -236,8 +272,12 @@ public final class ServerProtectCommandTree {
             Object result = sharedSuggestMethod.invoke(suggestionProvider, sender, (Object) args);
             if (result instanceof Collection<?> suggestions) {
                 for (Object suggestion : suggestions) {
-                    if (suggestion != null) {
-                        offsetBuilder.suggest(suggestion.toString());
+                    if (suggestion == null) {
+                        continue;
+                    }
+                    String text = suggestion.toString();
+                    if (!excludedTexts.contains(text)) {
+                        offsetBuilder.suggest(text);
                     }
                 }
             }
